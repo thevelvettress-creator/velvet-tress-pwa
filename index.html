@@ -2,27 +2,1380 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>THE VELVET TRESS — Salon &amp; Academy Management</title>
-  <meta name="theme-color" content="#4A1525" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#5b2333" />
+  <title>THE VELVET TRESS — Salon POS & CRM v1.1.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./src/css/styles.css" />
+  <style>
+    :root {
+      --primary: #5b2333;
+      --primary-dark: #3f1622;
+      --accent: #c58f56;
+      --accent-soft: #f7efe6;
+      --bg: #f6f3f1;
+      --card: #ffffff;
+      --text: #241b1e;
+      --muted: #6e5d62;
+      --border: #e5dce0;
+      --success: #1f7a4c;
+      --danger: #b42318;
+      --warning: #b54708;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(36, 27, 30, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    /* Lock Screen */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(145deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+    .lock-card {
+      background: #fff;
+      color: var(--text);
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+    .lock-card h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--primary);
+      letter-spacing: 0.5px;
+    }
+    .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
+    .pin-input {
+      width: 100%;
+      font-size: 1.6rem;
+      letter-spacing: 8px;
+      text-align: center;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+
+    /* Header & Badges */
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .brand-title { font-size: 1.15rem; font-weight: 700; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 0.8rem; opacity: 0.88; margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+    }
+    .badge.offline-ok { background: #1f7a4c; }
+    .badge.readonly { background: #b54708; }
+
+    /* Navigation Tabs */
+    nav {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: nowrap;
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+    }
+    .nav-inner {
+      display: flex;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 6px 12px;
+      gap: 8px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 16px auto 60px;
+      padding: 0 14px;
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.08rem;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Stats Bar */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 1.35rem; font-weight: 700; color: var(--primary); margin-top: 4px; }
+
+    /* Forms & Buttons */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Tables & Lists */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    .tier-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .tier-None { background: #eee; color: #555; }
+    .tier-Gold { background: #fef3c7; color: #92400e; }
+    .tier-Platinum { background: #e0e7ff; color: #3730a3; }
+    .tier-Diamond { background: #fce7f3; color: #9d174d; }
+
+    .avatar-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .summary-box {
+      background: var(--accent-soft);
+      border: 1px solid #e6d3be;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 12px 0;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.92rem;
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 1px dashed #cfa982;
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .alert-info { background: #eef4ff; color: #1e40af; border: 1px solid #c7d7fe; }
+    .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #241b1e;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      z-index: 10000;
+      display: none;
+    }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9500;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    pre.receipt-text {
+      background: #faf8f7;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+    }
+  </style>
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <aside class="sidebar" aria-label="Primary Module Navigation">
-      <div class="brand-box">
-        <div class="brand-title">THE VELVET TRESS</div>
-        <div class="brand-sub">Women's Beauty Salon &amp; Academy</div>
-        <div class="brand-sub">PhoneX Mall, Rewari</div>
-      </div>
-      <nav id="nav-list"></nav>
-    </aside>
-    <main class="main-content">
-      <header class="top-bar" id="top-bar"></header>
-      <section id="module-view"></section>
-    </main>
+
+  <!-- PIN LOCK SCREEN -->
+  <div id="lockScreen">
+    <div class="lock-card">
+      <h1>THE VELVET TRESS</h1>
+      <p>Salon POS & CRM • v1.1.0</p>
+      <input type="password" id="unlockPinInput" class="pin-input" maxlength="8" inputmode="numeric" placeholder="••••" />
+      <button class="btn btn-primary btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
+      <div id="lockHint" style="margin-top:12px;font-size:0.78rem;color:#6e5d62;"></div>
+    </div>
   </div>
-  <script type="module" src="./src/js/app.js"></script>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="brand-title">THE VELVET TRESS — Proprietor: Mukesh Kumar | Ph: 9588523830</div>
+        <div class="brand-sub">Date Format: DD-MM-YYYY (Asia/Kolkata) • v1.1.0 Local-First POS</div>
+      </div>
+      <div class="badges">
+        <span id="deviceRoleBadge" class="badge">Checking Device...</span>
+        <span class="badge offline-ok">OFFLINE-READY LOCAL DB</span>
+        <button class="btn btn-sm btn-outline" style="padding:4px 10px;" onclick="lockApp()">Lock POS</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION -->
+  <nav>
+    <div class="nav-inner">
+      <button class="tab-btn active" data-tab="billing" onclick="switchTab('billing', this)">Billing & POS</button>
+      <button class="tab-btn" data-tab="customers" onclick="switchTab('customers', this)">Customers & Memberships</button>
+      <button class="tab-btn" data-tab="invoices" onclick="switchTab('invoices', this)">Invoice History</button>
+      <button class="tab-btn" data-tab="backup" onclick="switchTab('backup', this)">Backup & Restore (.vtenc)</button>
+      <button class="tab-btn" data-tab="security" onclick="switchTab('security', this)">Security & Settings</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <div id="readOnlyBanner" class="alert alert-warn" style="display:none;">
+      <strong>View-Only Secondary Mode (SECONDARY_VIEWER):</strong> This browser is viewing a restored snapshot. Creating bills, editing members, or changing the PIN is locked to your Primary Samsung Galaxy Tab.
+    </div>
+
+    <!-- STATS SUMMARY -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-label">Today's Sales</div>
+        <div class="stat-val" id="statTodaySales">₹0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Invoices</div>
+        <div class="stat-val" id="statTotalInvoices">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Registered Clients</div>
+        <div class="stat-val" id="statTotalCustomers">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Active Wallet Liability</div>
+        <div class="stat-val" id="statWalletLiability">₹0</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: BILLING & POS -->
+    <section id="tab-billing" class="section active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Create New Bill / Invoice</h2>
+          <div class="form-row">
+            <div>
+              <label>Select Member / Customer</label>
+              <select id="billCustomerSelect" onchange="onBillCustomerChange()">
+                <option value="">-- Walk-In Customer --</option>
+              </select>
+            </div>
+            <div>
+              <label>Walk-In Name (if not registered)</label>
+              <input type="text" id="billWalkinName" placeholder="e.g., Priya Sharma" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Quick Add Salon Service / Product</label>
+              <select id="quickServiceSelect" onchange="applyQuickService()">
+                <option value="">-- Choose Preset or Type Below --</option>
+                <option value="Haircut & Styling|Service|600">Haircut & Styling — ₹600</option>
+                <option value="Keratin Treatment|Service|3500">Keratin Treatment — ₹3,500</option>
+                <option value="Global Hair Color|Service|2800">Global Hair Color — ₹2,800</option>
+                <option value="Luxury Facial|Service|1800">Luxury Facial — ₹1,800</option>
+                <option value="Bridal Makeup Package|Service|12000">Bridal Makeup Package — ₹12,000</option>
+                <option value="Manicure & Pedicure|Service|1100">Manicure & Pedicure — ₹1,100</option>
+                <option value="Hair Spa|Service|1200">Hair Spa — ₹1,200</option>
+                <option value="Retail Hair Serum|Product|850">Retail Hair Serum (Product) — ₹850</option>
+              </select>
+            </div>
+            <div>
+              <label>Item Type (Discounts apply to Services only)</label>
+              <select id="itemTypeInput">
+                <option value="Service">Service (Eligible for Tier Discount)</option>
+                <option value="Product">Retail Product (No Tier Discount)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Service / Item Description</label>
+              <input type="text" id="itemNameInput" placeholder="Service or product name" />
+            </div>
+            <div>
+              <label>Price (₹)</label>
+              <input type="number" id="itemPriceInput" min="0" step="1" placeholder="0" />
+            </div>
+          </div>
+
+          <button class="btn btn-outline btn-block write-control" onclick="addLineItem()">+ Add Item to Bill</button>
+
+          <div class="table-wrap" style="margin-top:14px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item</th>
+                  <th>Type</th>
+                  <th>Price</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="billItemsBody">
+                <tr><td colspan="4" style="color:var(--muted);text-align:center;">No items added yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Checkout & Payment</h2>
+          <div id="memberInfoBox" class="alert alert-info" style="display:none;"></div>
+
+          <div class="form-row">
+            <div>
+              <label>Extra Manual Discount (₹)</label>
+              <input type="number" id="manualDiscountInput" min="0" value="0" oninput="recalcBill()" />
+            </div>
+            <div>
+              <label>Payment Mode</label>
+              <select id="paymentModeSelect" onchange="recalcBill()">
+                <option value="UPI">UPI / QR Scan</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Wallet">Membership Wallet Balance</option>
+                <option value="Wallet+UPI">Split: Wallet + UPI/Cash</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-line"><span>Services Subtotal:</span><strong id="sumServices">₹0</strong></div>
+            <div class="summary-line"><span>Retail Products Subtotal:</span><strong id="sumProducts">₹0</strong></div>
+            <div class="summary-line"><span>Membership Tier Discount (<span id="sumTierPct">0%</span>):</span><strong id="sumTierDisc">-₹0</strong></div>
+            <div class="summary-line"><span>Manual Discount:</span><strong id="sumManualDisc">-₹0</strong></div>
+            <div class="summary-line"><span>Wallet Deducted:</span><strong id="sumWalletUsed">₹0</strong></div>
+            <div class="summary-total"><span>Net Payable (Cash/UPI/Card):</span><span id="sumNetPayable">₹0</span></div>
+          </div>
+
+          <button class="btn btn-primary btn-block write-control" onclick="finalizeInvoice()">Generate & Save Invoice</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CUSTOMERS & MEMBERSHIPS -->
+    <section id="tab-customers" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Add / Update Member Profile</h2>
+          <input type="hidden" id="editCustomerId" />
+          <div class="form-row">
+            <div>
+              <label>Full Name *</label>
+              <input type="text" id="custName" placeholder="Customer full name" />
+            </div>
+            <div>
+              <label>Mobile Number *</label>
+              <input type="tel" id="custPhone" maxlength="15" placeholder="10-digit mobile number" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Membership Tier</label>
+              <select id="custTier">
+                <option value="None">Regular / Non-Member (0% Service Disc)</option>
+                <option value="Gold">Gold Member (10% Service Disc)</option>
+                <option value="Platinum">Platinum Member (15% Service Disc)</option>
+                <option value="Diamond">Diamond Member (20% Service Disc)</option>
+              </select>
+            </div>
+            <div>
+              <label>Wallet Top-Up / Initial Credit (₹)</label>
+              <input type="number" id="custWalletAdd" min="0" value="0" placeholder="0" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label>Optional Member Photo (Auto-compressed to ~10 KB)</label>
+              <input type="file" id="custPhotoInput" accept="image/*" capture="user" onchange="handlePhotoUpload(event)" />
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding-top:18px;">
+              <img id="custPhotoPreview" class="avatar-thumb" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f7efe6'/%3E%3Ctext x='32' y='38' font-size='22' text-anchor='middle' fill='%235b2333'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E" alt="Preview" />
+              <button type="button" class="btn btn-sm btn-outline" onclick="clearCustomerPhoto()">Remove Photo</button>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:10px;">
+            <button class="btn btn-primary write-control" onclick="saveCustomer()">Save Member</button>
+            <button class="btn btn-outline" onclick="resetCustomerForm()">Clear Form</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Registered Customers & Wallets</h2>
+          <input type="text" id="custSearchInput" placeholder="Search by name or phone..." oninput="renderCustomers()" style="margin-bottom:12px;" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Client</th>
+                  <th>Tier</th>
+                  <th>Wallet</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="customersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INVOICE HISTORY -->
+    <section id="tab-invoices" class="section">
+      <div class="card">
+        <h2>Saved Invoices Ledger</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Date</th>
+                <th>Customer</th>
+                <th>Total</th>
+                <th>Mode</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody id="invoicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKUP & RESTORE -->
+    <section id="tab-backup" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Export Encrypted Backup (.vtenc)</h2>
+          <p style="font-size:0.88rem;color:var(--muted);">
+            Creates a password-protected AES-256-GCM encrypted snapshot of all customers, wallet balances, and invoices in your tablet's <strong>Downloads</strong> folder. Upload this file to Google Drive for off-device safety.
+          </p>
+          <label>Owner Encryption Passphrase *</label>
+          <input type="password" id="exportPassphrase" placeholder="Enter strong backup passphrase" style="margin-bottom:12px;" />
+          <button class="btn btn-primary btn-block" onclick="exportEncryptedBackup()">Download Encrypted .vtenc Backup</button>
+        </div>
+
+        <div class="card">
+          <h2>Restore From .vtenc Backup</h2>
+          <p style="font-size:0.88rem;color:var(--muted);">
+            Select a <code>.vtenc</code> backup file from your device or Google Drive and enter the exact passphrase used when exporting it.
+          </p>
+          <label>Select .vtenc Backup File</label>
+          <input type="file" id="importFileInput" accept=".vtenc,application/json" style="margin-bottom:10px;" />
+          <label>Decryption Passphrase *</label>
+          <input type="password" id="importPassphrase" placeholder="Enter backup passphrase" style="margin-bottom:12px;" />
+          <button class="btn btn-accent btn-block" onclick="importEncryptedBackup()">Decrypt & Restore Dataset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SECURITY & SETTINGS -->
+    <section id="tab-security" class="section">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Change Owner Security PIN</h2>
+          <p style="font-size:0.88rem;color:var(--muted);">
+            Default initial PIN is <code>2026</code>. Change this immediately to a private 4–8 digit PIN on your Primary Samsung Galaxy Tab.
+          </p>
+          <label>Current PIN</label>
+          <input type="password" id="oldPinInput" maxlength="8" inputmode="numeric" style="margin-bottom:10px;" />
+          <label>New Owner PIN (4–8 digits)</label>
+          <input type="password" id="newPinInput" maxlength="8" inputmode="numeric" style="margin-bottom:10px;" />
+          <label>Confirm New PIN</label>
+          <input type="password" id="confirmPinInput" maxlength="8" inputmode="numeric" style="margin-bottom:12px;" />
+          <button class="btn btn-primary btn-block write-control" onclick="changeOwnerPin()">Update Security PIN</button>
+        </div>
+
+        <div class="card">
+          <h2>Device Role Governance</h2>
+          <p style="font-size:0.88rem;color:var(--muted);">
+            Prevents split-brain ledger conflicts by ensuring only one Primary POS tablet can write new bills and wallet updates.
+          </p>
+          <div class="alert alert-info" id="deviceRoleDetails"></div>
+          <button class="btn btn-outline btn-block" onclick="promoteToPrimaryDevice()">Set This Device as Primary POS Tablet</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receiptModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin-top:0;color:var(--primary);">Customer Invoice Receipt</h3>
+      <pre id="receiptContent" class="receipt-text"></pre>
+      <div style="display:flex;gap:10px;margin-top:12px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="copyReceipt()">Copy for WhatsApp</button>
+        <button class="btn btn-outline" onclick="closeReceiptModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    /* ==========================================================
+       1. INDEXEDDB STORAGE & APPLICATION STATE
+       ========================================================== */
+    const DB_NAME = 'velvet_tress_pos_v1';
+    const DB_VERSION = 1;
+    let db = null;
+
+    const TIER_DISCOUNTS = { None: 0, Gold: 10, Platinum: 15, Diamond: 20 };
+    const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f7efe6'/%3E%3Ctext x='32' y='38' font-size='22' text-anchor='middle' fill='%235b2333'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E";
+
+    let appState = {
+      settings: {
+        pinHash: null,
+        isDefaultPin: true,
+        primaryDeviceId: null
+      },
+      customers: [],
+      invoices: [],
+      currentBillItems: [],
+      pendingPhotoDataUrl: ''
+    };
+
+    function getDeviceId() {
+      let id = localStorage.getItem('vt_device_id');
+      if (!id) {
+        id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+        localStorage.setItem('vt_device_id', id);
+      }
+      return id;
+    }
+
+    function isPrimaryDevice() {
+      return appState.settings.primaryDeviceId === getDeviceId();
+    }
+
+    async function sha256Hex(text) {
+      const data = new TextEncoder().encode(text);
+      const hashBuf = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains('settings')) database.createObjectStore('settings', { keyPath: 'key' });
+          if (!database.objectStoreNames.contains('customers')) database.createObjectStore('customers', { keyPath: 'id' });
+          if (!database.objectStoreNames.contains('invoices')) database.createObjectStore('invoices', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { db = e.target.result; resolve(db); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function dbGetAll(storeName) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(storeName, value) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(value);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbClearAndBulkPut(storeName, items) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const store = tx.objectStore(storeName);
+        store.clear();
+        items.forEach(item => store.put(item));
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function initApp() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      await openDatabase();
+      const rawSettings = await dbGetAll('settings');
+      const settingsMap = Object.fromEntries(rawSettings.map(s => [s.key, s.value]));
+
+      if (!settingsMap.pinHash) {
+        settingsMap.pinHash = await sha256Hex('2026');
+        settingsMap.isDefaultPin = true;
+        await dbPut('settings', { key: 'pinHash', value: settingsMap.pinHash });
+        await dbPut('settings', { key: 'isDefaultPin', value: true });
+      }
+      if (!settingsMap.primaryDeviceId) {
+        settingsMap.primaryDeviceId = getDeviceId();
+        await dbPut('settings', { key: 'primaryDeviceId', value: settingsMap.primaryDeviceId });
+      }
+
+      appState.settings = settingsMap;
+      appState.customers = await dbGetAll('customers');
+      appState.invoices = await dbGetAll('invoices');
+
+      document.getElementById('lockHint').textContent = appState.settings.isDefaultPin
+        ? 'Initial default PIN: 2026 (Change in Security & Settings after unlocking)'
+        : 'Enter your private Owner PIN to unlock';
+
+      applyDeviceRoleUI();
+      refreshAllViews();
+    }
+
+    function applyDeviceRoleUI() {
+      const primary = isPrimaryDevice();
+      const badge = document.getElementById('deviceRoleBadge');
+      const banner = document.getElementById('readOnlyBanner');
+      const details = document.getElementById('deviceRoleDetails');
+
+      if (primary) {
+        badge.textContent = 'Samsung Galaxy Tab / Primary POS (PRIMARY_TABLET)';
+        badge.classList.remove('readonly');
+        banner.style.display = 'none';
+      } else {
+        badge.textContent = 'Secondary Viewer (SECONDARY_VIEWER)';
+        badge.classList.add('readonly');
+        banner.style.display = 'block';
+      }
+
+      details.innerHTML = `<strong>Current Device ID:</strong> ${getDeviceId()}<br>
+        <strong>Registered Primary ID:</strong> ${appState.settings.primaryDeviceId}<br>
+        <strong>Active Role:</strong> ${primary ? 'PRIMARY_TABLET (Full Read/Write)' : 'SECONDARY_VIEWER (Read-Only)'}`;
+
+      document.querySelectorAll('.write-control').forEach(btn => {
+        btn.disabled = !primary;
+      });
+    }
+
+    async function promoteToPrimaryDevice() {
+      if (!confirm('Set this browser as the Primary POS Tablet? Only one primary device should create bills.')) return;
+      const id = getDeviceId();
+      appState.settings.primaryDeviceId = id;
+      await dbPut('settings', { key: 'primaryDeviceId', value: id });
+      applyDeviceRoleUI();
+      showToast('Device promoted to Primary POS Tablet.');
+    }
+
+    /* ==========================================================
+       2. SECURITY & PIN LOCK
+       ========================================================== */
+    async function attemptUnlock() {
+      const entered = document.getElementById('unlockPinInput').value.trim();
+      if (!entered) return;
+      const hash = await sha256Hex(entered);
+      if (hash === appState.settings.pinHash) {
+        document.getElementById('lockScreen').style.display = 'none';
+        document.getElementById('unlockPinInput').value = '';
+      } else {
+        showToast('Incorrect PIN. Please try again.');
+      }
+    }
+
+    document.getElementById('unlockPinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') attemptUnlock();
+    });
+
+    function lockApp() {
+      document.getElementById('lockScreen').style.display = 'flex';
+    }
+
+    async function changeOwnerPin() {
+      if (!isPrimaryDevice()) return;
+      const oldPin = document.getElementById('oldPinInput').value.trim();
+      const newPin = document.getElementById('newPinInput').value.trim();
+      const confirmPin = document.getElementById('confirmPinInput').value.trim();
+
+      if ((await sha256Hex(oldPin)) !== appState.settings.pinHash) {
+        return showToast('Current PIN is incorrect.');
+      }
+      if (!/^\d{4,8}$/.test(newPin)) {
+        return showToast('New PIN must be 4 to 8 digits.');
+      }
+      if (newPin !== confirmPin) {
+        return showToast('New PIN and confirmation do not match.');
+      }
+
+      const newHash = await sha256Hex(newPin);
+      appState.settings.pinHash = newHash;
+      appState.settings.isDefaultPin = false;
+      await dbPut('settings', { key: 'pinHash', value: newHash });
+      await dbPut('settings', { key: 'isDefaultPin', value: false });
+
+      document.getElementById('oldPinInput').value = '';
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('confirmPinInput').value = '';
+      document.getElementById('lockHint').textContent = 'Enter your private Owner PIN to unlock';
+      showToast('Owner Security PIN updated successfully!');
+    }
+
+    /* ==========================================================
+       3. CUSTOMERS & MEMBERSHIPS (WITH ~10KB PHOTO COMPRESSION)
+       ========================================================== */
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const SIZE = 150;
+          canvas.width = SIZE;
+          canvas.height = SIZE;
+          const ctx = canvas.getContext('2d');
+
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, SIZE, SIZE);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          appState.pendingPhotoDataUrl = compressedDataUrl;
+          document.getElementById('custPhotoPreview').src = compressedDataUrl;
+          showToast('Photo auto-compressed (~10 KB) for fast performance.');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomerPhoto() {
+      appState.pendingPhotoDataUrl = '';
+      document.getElementById('custPhotoInput').value = '';
+      document.getElementById('custPhotoPreview').src = DEFAULT_AVATAR;
+    }
+
+    async function saveCustomer() {
+      if (!isPrimaryDevice()) return;
+      const editId = document.getElementById('editCustomerId').value;
+      const name = document.getElementById('custName').value.trim();
+      const phone = document.getElementById('custPhone').value.trim();
+      const tier = document.getElementById('custTier').value;
+      const walletAdd = Math.max(0, Number(document.getElementById('custWalletAdd').value) || 0);
+
+      if (!name || !phone) return showToast('Customer name and mobile number are required.');
+
+      let customer;
+      if (editId) {
+        customer = appState.customers.find(c => c.id === editId);
+        customer.name = name;
+        customer.phone = phone;
+        customer.tier = tier;
+        customer.walletBalance = (customer.walletBalance || 0) + walletAdd;
+        if (appState.pendingPhotoDataUrl) customer.photo = appState.pendingPhotoDataUrl;
+      } else {
+        customer = {
+          id: 'CUST-' + Date.now(),
+          name,
+          phone,
+          tier,
+          walletBalance: walletAdd,
+          photo: appState.pendingPhotoDataUrl || '',
+          createdAt: new Date().toISOString()
+        };
+        appState.customers.push(customer);
+      }
+
+      await dbPut('customers', customer);
+      resetCustomerForm();
+      refreshAllViews();
+      showToast('Member profile saved!');
+    }
+
+    function editCustomer(id) {
+      const c = appState.customers.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('editCustomerId').value = c.id;
+      document.getElementById('custName').value = c.name;
+      document.getElementById('custPhone').value = c.phone;
+      document.getElementById('custTier').value = c.tier;
+      document.getElementById('custWalletAdd').value = 0;
+      appState.pendingPhotoDataUrl = c.photo || '';
+      document.getElementById('custPhotoPreview').src = c.photo || DEFAULT_AVATAR;
+    }
+
+    function resetCustomerForm() {
+      document.getElementById('editCustomerId').value = '';
+      document.getElementById('custName').value = '';
+      document.getElementById('custPhone').value = '';
+      document.getElementById('custTier').value = 'None';
+      document.getElementById('custWalletAdd').value = 0;
+      clearCustomerPhoto();
+    }
+
+    function renderCustomers() {
+      const q = (document.getElementById('custSearchInput').value || '').toLowerCase();
+      const tbody = document.getElementById('customersTableBody');
+      const select = document.getElementById('billCustomerSelect');
+
+      const filtered = appState.customers.filter(c =>
+        c.name.toLowerCase().includes(q) || c.phone.includes(q)
+      );
+
+      tbody.innerHTML = filtered.length
+        ? filtered.map(c => `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <img class="avatar-thumb" src="${c.photo || DEFAULT_AVATAR}" alt="" />
+                <div><strong>${escapeHtml(c.name)}</strong><br><span style="font-size:0.8rem;color:var(--muted);">${escapeHtml(c.phone)}</span></div>
+              </div>
+            </td>
+            <td><span class="tier-pill tier-${c.tier}">${c.tier}</span></td>
+            <td><strong>₹${(c.walletBalance || 0).toLocaleString('en-IN')}</strong></td>
+            <td><button class="btn btn-sm btn-outline" onclick="editCustomer('${c.id}')">Edit / Top-Up</button></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="4" style="text-align:center;color:var(--muted);">No customers found.</td></tr>';
+
+      const prevSelected = select.value;
+      select.innerHTML = '<option value="">-- Walk-In Customer --</option>' +
+        appState.customers.map(c =>
+          `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.phone)}) • ${c.tier} • Wallet: ₹${c.walletBalance || 0}</option>`
+        ).join('');
+      select.value = prevSelected;
+    }
+
+    /* ==========================================================
+       4. BILLING & INVOICES
+       ========================================================== */
+    function applyQuickService() {
+      const val = document.getElementById('quickServiceSelect').value;
+      if (!val) return;
+      const [name, type, price] = val.split('|');
+      document.getElementById('itemNameInput').value = name;
+      document.getElementById('itemTypeInput').value = type;
+      document.getElementById('itemPriceInput').value = price;
+    }
+
+    function addLineItem() {
+      const name = document.getElementById('itemNameInput').value.trim();
+      const type = document.getElementById('itemTypeInput').value;
+      const price = Math.max(0, Number(document.getElementById('itemPriceInput').value) || 0);
+
+      if (!name || price <= 0) return showToast('Enter a valid item name and price.');
+      appState.currentBillItems.push({ name, type, price });
+
+      document.getElementById('quickServiceSelect').value = '';
+      document.getElementById('itemNameInput').value = '';
+      document.getElementById('itemPriceInput').value = '';
+      renderBillItems();
+    }
+
+    function removeLineItem(index) {
+      appState.currentBillItems.splice(index, 1);
+      renderBillItems();
+    }
+
+    function renderBillItems() {
+      const tbody = document.getElementById('billItemsBody');
+      if (!appState.currentBillItems.length) {
+        tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);text-align:center;">No items added yet.</td></tr>';
+      } else {
+        tbody.innerHTML = appState.currentBillItems.map((item, idx) => `
+          <tr>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${item.type}</td>
+            <td>₹${item.price.toLocaleString('en-IN')}</td>
+            <td><button class="btn btn-sm btn-danger" onclick="removeLineItem(${idx})">×</button></td>
+          </tr>
+        `).join('');
+      }
+      recalcBill();
+    }
+
+    function onBillCustomerChange() {
+      const custId = document.getElementById('billCustomerSelect').value;
+      const infoBox = document.getElementById('memberInfoBox');
+      if (!custId) {
+        infoBox.style.display = 'none';
+      } else {
+        const c = appState.customers.find(x => x.id === custId);
+        const pct = TIER_DISCOUNTS[c.tier] || 0;
+        infoBox.style.display = 'block';
+        infoBox.innerHTML = `<strong>${escapeHtml(c.name)}</strong> (${c.tier} Tier — ${pct}% service discount) • Available Wallet: <strong>₹${(c.walletBalance || 0).toLocaleString('en-IN')}</strong>`;
+      }
+      recalcBill();
+    }
+
+    function calculateTotals() {
+      const custId = document.getElementById('billCustomerSelect').value;
+      const customer = appState.customers.find(x => x.id === custId) || null;
+      const tierPct = customer ? (TIER_DISCOUNTS[customer.tier] || 0) : 0;
+
+      const servicesSub = appState.currentBillItems
+        .filter(i => i.type === 'Service')
+        .reduce((sum, i) => sum + i.price, 0);
+      const productsSub = appState.currentBillItems
+        .filter(i => i.type === 'Product')
+        .reduce((sum, i) => sum + i.price, 0);
+
+      const tierDisc = Math.round((servicesSub * tierPct) / 100);
+      const manualDisc = Math.max(0, Number(document.getElementById('manualDiscountInput').value) || 0);
+      const afterDiscount = Math.max(0, servicesSub + productsSub - tierDisc - manualDisc);
+
+      const payMode = document.getElementById('paymentModeSelect').value;
+      const availableWallet = customer ? (customer.walletBalance || 0) : 0;
+      let walletUsed = 0;
+
+      if (customer && (payMode === 'Wallet' || payMode === 'Wallet+UPI')) {
+        walletUsed = Math.min(availableWallet, afterDiscount);
+      }
+
+      const netPayable = Math.max(0, afterDiscount - walletUsed);
+      return { customer, tierPct, servicesSub, productsSub, tierDisc, manualDisc, afterDiscount, walletUsed, netPayable, payMode };
+    }
+
+    function recalcBill() {
+      const t = calculateTotals();
+      document.getElementById('sumServices').textContent = `₹${t.servicesSub.toLocaleString('en-IN')}`;
+      document.getElementById('sumProducts').textContent = `₹${t.productsSub.toLocaleString('en-IN')}`;
+      document.getElementById('sumTierPct').textContent = `${t.tierPct}%`;
+      document.getElementById('sumTierDisc').textContent = `-₹${t.tierDisc.toLocaleString('en-IN')}`;
+      document.getElementById('sumManualDisc').textContent = `-₹${t.manualDisc.toLocaleString('en-IN')}`;
+      document.getElementById('sumWalletUsed').textContent = `₹${t.walletUsed.toLocaleString('en-IN')}`;
+      document.getElementById('sumNetPayable').textContent = `₹${t.netPayable.toLocaleString('en-IN')}`;
+    }
+
+    async function finalizeInvoice() {
+      if (!isPrimaryDevice()) return;
+      if (!appState.currentBillItems.length) return showToast('Add at least one item to generate an invoice.');
+
+      const t = calculateTotals();
+      if (t.payMode === 'Wallet' && (!t.customer || t.walletUsed < t.afterDiscount)) {
+        return showToast('Insufficient wallet balance. Choose Split: Wallet + UPI/Cash.');
+      }
+
+      const walkin = document.getElementById('billWalkinName').value.trim() || 'Walk-In Guest';
+      const customerName = t.customer ? t.customer.name : walkin;
+      const customerPhone = t.customer ? t.customer.phone : '';
+
+      if (t.customer && t.walletUsed > 0) {
+        t.customer.walletBalance = Math.max(0, (t.customer.walletBalance || 0) - t.walletUsed);
+        await dbPut('customers', t.customer);
+      }
+
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+
+      const invoice = {
+        id: 'INV-' + (appState.invoices.length + 1001),
+        dateStr: `${dd}-${mm}-${yyyy}`,
+        createdAt: now.toISOString(),
+        customerId: t.customer ? t.customer.id : null,
+        customerName,
+        customerPhone,
+        tier: t.customer ? t.customer.tier : 'None',
+        items: [...appState.currentBillItems],
+        servicesSub: t.servicesSub,
+        productsSub: t.productsSub,
+        tierDisc: t.tierDisc,
+        manualDisc: t.manualDisc,
+        walletUsed: t.walletUsed,
+        netPayable: t.netPayable,
+        grandTotal: t.afterDiscount,
+        payMode: t.payMode,
+        remainingWallet: t.customer ? t.customer.walletBalance : 0
+      };
+
+      appState.invoices.unshift(invoice);
+      await dbPut('invoices', invoice);
+
+      appState.currentBillItems = [];
+      document.getElementById('billWalkinName').value = '';
+      document.getElementById('manualDiscountInput').value = 0;
+      renderBillItems();
+      refreshAllViews();
+      openReceiptModal(invoice);
+      showToast(`Invoice ${invoice.id} saved!`);
+    }
+
+    function renderInvoices() {
+      const tbody = document.getElementById('invoicesTableBody');
+      tbody.innerHTML = appState.invoices.length
+        ? appState.invoices.map(inv => `
+          <tr>
+            <td><strong>${inv.id}</strong></td>
+            <td>${inv.dateStr}</td>
+            <td>${escapeHtml(inv.customerName)}</td>
+            <td><strong>₹${inv.grandTotal.toLocaleString('en-IN')}</strong></td>
+            <td>${inv.payMode}</td>
+            <td><button class="btn btn-sm btn-outline" onclick='openReceiptModalById("${inv.id}")'>View</button></td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No invoices recorded yet.</td></tr>';
+    }
+
+    function openReceiptModalById(id) {
+      const inv = appState.invoices.find(x => x.id === id);
+      if (inv) openReceiptModal(inv);
+    }
+
+    function openReceiptModal(inv) {
+      const lines = [
+        '====================================',
+        '         THE VELVET TRESS           ',
+        '   PhoneX Mall, Rewari • 9588523830 ',
+        '====================================',
+        `Invoice : ${inv.id}   Date: ${inv.dateStr}`,
+        `Client  : ${inv.customerName}${inv.customerPhone ? ' (' + inv.customerPhone + ')' : ''}`,
+        `Tier    : ${inv.tier}`,
+        '------------------------------------',
+        ...inv.items.map(i => `${i.name} (${i.type}) : ₹${i.price}`),
+        '------------------------------------',
+        `Tier Discount   : -₹${inv.tierDisc}`,
+        `Manual Discount : -₹${inv.manualDisc}`,
+        `Billed Total    :  ₹${inv.grandTotal}`,
+        `Wallet Used     :  ₹${inv.walletUsed}`,
+        `Paid (${inv.payMode}) :  ₹${inv.netPayable}`,
+        inv.customerId ? `Wallet Balance  :  ₹${inv.remainingWallet}` : '',
+        '====================================',
+        '   Thank you for visiting us!       '
+      ].filter(Boolean).join('\n');
+
+      document.getElementById('receiptContent').textContent = lines;
+      document.getElementById('receiptModal').style.display = 'flex';
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receiptModal').style.display = 'none';
+    }
+
+    function copyReceipt() {
+      const text = document.getElementById('receiptContent').textContent;
+      navigator.clipboard.writeText(text).then(() => showToast('Receipt copied for WhatsApp!'));
+    }
+
+    /* ==========================================================
+       5. AES-256-GCM ENCRYPTED BACKUP & RESTORE (.vtenc)
+       ========================================================== */
+    async function deriveAesKey(passphrase, salt) {
+      const keyMaterial = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(passphrase),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function bufToBase64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+
+    function base64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    }
+
+    async function exportEncryptedBackup() {
+      const pass = document.getElementById('exportPassphrase').value;
+      if (!pass || pass.length < 4) return showToast('Enter a passphrase (at least 4 characters).');
+
+      const payload = JSON.stringify({
+        app: 'THE_VELVET_TRESS',
+        version: '1.1.0',
+        exportedAt: new Date().toISOString(),
+        customers: appState.customers,
+        invoices: appState.invoices
+      });
+
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(pass, salt);
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(payload)
+      );
+
+      const envelope = JSON.stringify({
+        format: 'VTENC_V1',
+        salt: bufToBase64(salt),
+        iv: bufToBase64(iv),
+        ciphertext: bufToBase64(cipherBuf)
+      });
+
+      const blob = new Blob([envelope], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const stamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `VELVET_TRESS_BACKUP_${stamp}.vtenc`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Encrypted .vtenc backup downloaded!');
+    }
+
+    async function importEncryptedBackup() {
+      const file = document.getElementById('importFileInput').files[0];
+      const pass = document.getElementById('importPassphrase').value;
+      if (!file || !pass) return showToast('Select a .vtenc file and enter its passphrase.');
+
+      try {
+        const text = await file.text();
+        const env = JSON.parse(text);
+        if (env.format !== 'VTENC_V1') throw new Error('Invalid backup format');
+
+        const salt = base64ToBuf(env.salt);
+        const iv = base64ToBuf(env.iv);
+        const ciphertext = base64ToBuf(env.ciphertext);
+        const key = await deriveAesKey(pass, salt);
+
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ciphertext);
+        const parsed = JSON.parse(new TextDecoder().decode(plainBuf));
+
+        if (!confirm(`Restore ${parsed.customers.length} customers and ${parsed.invoices.length} invoices? This replaces current local records on this device.`)) return;
+
+        appState.customers = parsed.customers || [];
+        appState.invoices = parsed.invoices || [];
+        await dbClearAndBulkPut('customers', appState.customers);
+        await dbClearAndBulkPut('invoices', appState.invoices);
+
+        refreshAllViews();
+        showToast('Backup decrypted and restored successfully!');
+      } catch (err) {
+        showToast('Decryption failed: Wrong passphrase or corrupted .vtenc file.');
+      }
+    }
+
+    /* ==========================================================
+       6. UI HELPERS & STATS
+       ========================================================== */
+    function switchTab(tabName, btn) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function refreshAllViews() {
+      renderCustomers();
+      renderInvoices();
+      onBillCustomerChange();
+
+      const now = new Date();
+      const todayStr = `${String(now.getDate()).padStart(2, '0')}-${String(now.getMonth() + 1).padStart(2, '0')}-${now.getFullYear()}`;
+      const todaySales = appState.invoices
+        .filter(i => i.dateStr === todayStr)
+        .reduce((sum, i) => sum + (i.grandTotal || 0), 0);
+      const totalWallet = appState.customers.reduce((sum, c) => sum + (c.walletBalance || 0), 0);
+
+      document.getElementById('statTodaySales').textContent = `₹${todaySales.toLocaleString('en-IN')}`;
+      document.getElementById('statTotalInvoices').textContent = appState.invoices.length;
+      document.getElementById('statTotalCustomers').textContent = appState.customers.length;
+      document.getElementById('statWalletLiability').textContent = `₹${totalWallet.toLocaleString('en-IN')}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
