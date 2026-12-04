@@ -1,30 +1,22 @@
 {
-  "name": "THE VELVET TRESS \u2014 Salon & Academy ERP",
-  "short_name": "Velvet Tress",
-  "description": "Luxury Women's Beauty Salon & Academy Management PWA (Rewari, Haryana)",
+  "name": "THE VELVET TRESS — Salon POS & CRM",
+  "short_name": "VELVET TRESS",
+  "description": "Offline-capable Salon POS, Billing, and Membership Management for THE VELVET TRESS",
   "start_url": "./index.html",
-  "scope": "./",
   "display": "standalone",
+  "background_color": "#faf7f5",
+  "theme_color": "#5b2333",
   "orientation": "any",
-  "background_color": "#FAF6F0",
-  "theme_color": "#4A1525",
-  "categories": [
-    "business",
-    "finance",
-    "lifestyle"
-  ],
   "icons": [
     {
-      "src": "src/assets/icon-192.svg",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%235b2333'/%3E%3Ctext x='96' y='118' font-family='Georgia,serif' font-size='76' font-weight='bold' fill='%23f3d5b5' text-anchor='middle'%3EVT%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     },
     {
-      "src": "src/assets/icon-512.svg",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%235b2333'/%3E%3Ctext x='256' y='310' font-family='Georgia,serif' font-size='200' font-weight='bold' fill='%23f3d5b5' text-anchor='middle'%3EVT%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }
