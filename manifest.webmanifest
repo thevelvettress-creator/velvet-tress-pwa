@@ -1,7 +1,7 @@
 {
   "name": "THE VELVET TRESS — Salon & Academy POS",
   "short_name": "VELVET TRESS",
-  "description": "Offline-first Salon & Academy POS, CRM, Membership, Staff, Students, Courses, Live Google Sheet Sync & Rolling Drive Backup for THE VELVET TRESS",
+  "description": "Complete Offline-First Salon & Academy POS, CRM, Membership, Staff, Students, Courses, Live Master Google Sheet Sync & Rolling Encrypted Drive Backup for THE VELVET TRESS",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f6efe4",
