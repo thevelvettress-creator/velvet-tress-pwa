@@ -1,20 +1,20 @@
 {
-  "name": "THE VELVET TRESS — Salon POS & CRM",
+  "name": "THE VELVET TRESS — Salon & Academy POS",
   "short_name": "VELVET TRESS",
-  "description": "Offline-capable Salon POS, Billing, and Membership Management for THE VELVET TRESS",
+  "description": "Offline-first Salon & Academy POS, CRM, Membership, Staff, Students, Courses, Live Google Sheet Sync & Rolling Drive Backup for THE VELVET TRESS",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#faf7f5",
-  "theme_color": "#5b2333",
+  "background_color": "#f6efe4",
+  "theme_color": "#380b16",
   "orientation": "any",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%235b2333'/%3E%3Ctext x='96' y='118' font-family='Georgia,serif' font-size='76' font-weight='bold' fill='%23f3d5b5' text-anchor='middle'%3EVT%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%23380b16'/%3E%3Ccircle cx='96' cy='96' r='74' fill='none' stroke='%23d4af37' stroke-width='5'/%3E%3Ctext x='96' y='115' font-family='Georgia,serif' font-size='64' font-weight='bold' fill='%23f3d69c' text-anchor='middle'%3EVT%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%235b2333'/%3E%3Ctext x='256' y='310' font-family='Georgia,serif' font-size='200' font-weight='bold' fill='%23f3d5b5' text-anchor='middle'%3EVT%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23380b16'/%3E%3Ccircle cx='256' cy='256' r='198' fill='none' stroke='%23d4af37' stroke-width='12'/%3E%3Ctext x='256' y='305' font-family='Georgia,serif' font-size='170' font-weight='bold' fill='%23f3d69c' text-anchor='middle'%3EVT%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml"
     }
