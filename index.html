@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.0.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.0.1</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -131,7 +131,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.0.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.0.1</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -773,7 +773,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.0.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.0.1</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -961,11 +961,7 @@
         const res = await resp.json();
         if (!res.ok || !res.data) return toast('Pull failed: ' + (res.error || 'Unknown error'));
         const d = res.data;
-        alert(`Master Google Sheet Snapshot (${res.pulledAt}):
-• Invoices: ${(d.Invoices || []).length}
-• Customers: ${(d.Customers || []).length}
-• Service / Product: ${(d.Service_Product || []).length}
-• Staff: ${(d.Staff || []).length} | Students: ${(d.Students || []).length} | Courses: ${(d.Courses || []).length}`);
+        alert(`Master Google Sheet Snapshot (${res.pulledAt}):\n• Invoices: ${(d.Invoices || []).length}\n• Customers: ${(d.Customers || []).length}\n• Service / Product: ${(d.Service_Product || []).length}\n• Staff: ${(d.Staff || []).length} | Students: ${(d.Students || []).length} | Courses: ${(d.Courses || []).length}`);
       } catch (e) { toast('Could not pull snapshot from Google Sheet.'); }
     }
 
@@ -1205,7 +1201,8 @@
       try {
         if (file.name.toLowerCase().endsWith('.json')) rows = JSON.parse(text);
         else {
-          const lines = text.split(/?
+          const lines = text.split(/
+?
 /).map(l => l.trim()).filter(Boolean);
           rows = lines.map((line, i) => {
             const p = line.split(',').map(x => x.trim());
@@ -1488,9 +1485,7 @@
       const btn = document.getElementById('btnSaveInvoice'); if (btn.disabled) return;
       if (!state.billLines.length) return toast('Add at least one line item.');
       const calc = computeBillCalculation();
-      if (calc.remainingAmount > 0) { alert(`ERROR: Remaining Amount is ₹${calc.remainingAmount}.
-
-Please enter full Amount Paid (₹${calc.customerPayable}) so Remaining Amount becomes ₹0. Invoice was NOT saved.`); return; }
+      if (calc.remainingAmount > 0) { alert(`ERROR: Remaining Amount is ₹${calc.remainingAmount}.\n\nPlease enter full Amount Paid (₹${calc.customerPayable}) so Remaining Amount becomes ₹0. Invoice was NOT saved.`); return; }
       const custName = calc.c ? calc.c.name : (document.getElementById('invWalkinName').value.trim() || ''), custPhone = calc.c ? calc.c.phone : (document.getElementById('invWalkinPhone').value.trim() || '');
       if (!calc.c && !custName) return toast('Select a customer or enter Walk-In name.');
 
@@ -1519,14 +1514,8 @@ Please enter full Amount Paid (₹${calc.customerPayable}) so Remaining Amount b
       if (!activeBillForModal) return;
       const inv = activeBillForModal, phoneDigits = (inv.customerPhone || '').replace(/\D/g, ''), waPhone = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
       const memText = inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber}) | Wallet Left: ₹${inv.walletAfter ?? 0}` : 'MEMBERSHIP: NO';
-      const itemSummary = inv.lines.map(l => `• ${l.name} (${l.type}) x${l.qty}: ₹${l.lineTotal}`).join('
-');
-      const msg = `*THE VELVET TRESS* (PhoneX Mall, Rewari)
-Invoice: *${inv.id}* | Date: ${inv.dateStr}
-Customer: ${inv.customerName} | ${memText}
-${itemSummary}
-Total: ₹${inv.grossBill} | Paid: ₹${inv.amountPaid} | Remaining: ₹0
-Authorised Signatory: Mukesh Kumari`;
+      const itemSummary = inv.lines.map(l => `• ${l.name} (${l.type}) x${l.qty}: ₹${l.lineTotal}`).join('\n');
+      const msg = `*THE VELVET TRESS* (PhoneX Mall, Rewari)\nInvoice: *${inv.id}* | Date: ${inv.dateStr}\nCustomer: ${inv.customerName} | ${memText}\n${itemSummary}\nTotal: ₹${inv.grossBill} | Paid: ₹${inv.amountPaid} | Remaining: ₹0\nAuthorised Signatory: Mukesh Kumari`;
       downloadBillPdfFile();
       setTimeout(() => { window.open(waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank'); }, 400);
     }
