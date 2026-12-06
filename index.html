@@ -1857,9 +1857,7 @@
       try {
         if (file.name.toLowerCase().endsWith('.json')) rows = JSON.parse(text);
         else {
-          const lines = text.split(/
-?
-/).map(l => l.trim()).filter(Boolean);
+          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
           rows = lines.map((line, i) => {
             const p = line.split(',').map(x => x.trim());
             if (i === 0 && p[0].toLowerCase() === 'name') return null;
