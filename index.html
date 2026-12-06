@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.0.5</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.2.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -31,7 +31,6 @@
     .nav-item { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 3px; border: none; border-radius: 10px; background: transparent; color: #f3e4cd; font-size: 0.88rem; font-weight: 600; cursor: pointer; text-align: left; }
     .nav-item:hover { background: rgba(212, 175, 55, 0.14); }
     .nav-item.active { background: linear-gradient(90deg, #f3d79e 0%, #d4a656 100%); color: #2b0911; }
-    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
     .sidebar-footer { padding: 10px 14px 42px; text-align: center; border-top: 1px solid rgba(212, 175, 55, 0.2); font-family: Georgia, serif; font-style: italic; font-size: 0.82rem; color: #e4c589; }
     .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-bottom: 44px; }
     .top-banner { background: linear-gradient(105deg, #4b1120 0%, #6d1b30 55%, #3d0c18 100%); color: #fff; padding: 14px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid var(--gold); }
@@ -46,14 +45,20 @@
     .content-area { padding: 18px 22px; max-width: 1460px; width: 100%; margin: 0 auto; }
     .view-section { display: none; }
     .view-section.active { display: block; }
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-    @media (max-width: 1120px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
-    .kpi-card { background: linear-gradient(135deg, #fffdf8 0%, #f8eedc 100%); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-hd); }
+
+    /* Strict 3-Card Row Grid for Dashboard */
+    .dash-section-label { font-family: Georgia, serif; font-size: 0.95rem; font-weight: 700; color: var(--maroon); margin: 6px 0 8px; display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.4px; }
+    .grid-3-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 980px) { .grid-3-cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .grid-3-cards { grid-template-columns: 1fr; } }
+    .kpi-card { background: linear-gradient(135deg, #fffdf8 0%, #f8eedc 100%); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 14px 16px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-hd); transition: transform 0.12s ease, border-color 0.12s ease; }
+    .kpi-card.clickable { cursor: pointer; }
+    .kpi-card.clickable:hover { transform: translateY(-2px); border-color: var(--gold); background: linear-gradient(135deg, #fffdf8 0%, #f3e1c3 100%); }
     .kpi-icon { width: 44px; height: 44px; border-radius: 50%; background: var(--maroon); color: #f5d89e; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 700; font-size: 1.15rem; }
-    .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .kpi-value { font-size: 1.36rem; font-weight: 800; color: var(--maroon-deep); margin: 2px 0; }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-value { font-size: 1.38rem; font-weight: 800; color: var(--maroon-deep); margin: 2px 0; }
     .kpi-note { font-size: 0.73rem; color: var(--green); font-weight: 600; }
+
     .panel { background: var(--card-bg); border: 1px solid var(--border-gold); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-hd); margin-bottom: 16px; }
     .panel-header { background: linear-gradient(90deg, #4b1120 0%, #681a2e 100%); color: #f9e5be; padding: 11px 16px; font-size: 0.94rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .panel-body { padding: 16px; }
@@ -64,6 +69,7 @@
     @media (max-width: 980px) { .grid-2-equal, .grid-invoice { grid-template-columns: 1fr; } aside.sidebar { width: 72px; min-width: 72px; } .nav-item span, .brand-name, .brand-tagline, .sidebar-footer { display: none; } .nav-item { justify-content: center; padding: 12px; } }
     .customer-strip { background: linear-gradient(135deg, #fffdf8 0%, #f6ead4 100%); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; box-shadow: var(--shadow-hd); }
     .avatar-hd { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); background: #efe2cc; }
+    .passport-photo { width: 96px; height: 116px; border-radius: 10px; object-fit: cover; border: 2.5px solid var(--gold); background: #efe2cc; flex-shrink: 0; }
     .sig-preview { max-height: 54px; max-width: 170px; border: 1px dashed var(--border-gold); border-radius: 8px; background: #fff; padding: 4px; }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
     label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--maroon); margin-bottom: 4px; }
@@ -104,10 +110,10 @@
     .dot-green { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #22c55e; margin-right: 6px; }
     .dot-amber { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #f59e0b; margin-right: 6px; }
     .modal-bg { position: fixed; inset: 0; background: rgba(20, 4, 8, 0.68); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9000; }
-    .modal-box { background: #fffdf9; border: 2px solid var(--gold); border-radius: 16px; max-width: 580px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; }
+    .modal-box { background: #fffdf9; border: 2px solid var(--gold); border-radius: 16px; max-width: 720px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 60px rgba(0,0,0,0.45); }
     .bill-sheet { background: #fff; border: 1.5px solid #d4af37; border-radius: 10px; padding: 16px; color: #261217; font-size: 0.85rem; }
     #toast { position: fixed; bottom: 48px; right: 20px; background: #380b16; color: #f8e3ba; border: 1px solid var(--gold); padding: 11px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; z-index: 9999; }
-    @media print { aside.sidebar, .top-banner, .content-area, footer.status-bar, #toast { display: none !important; } #billModal { display: block !important; position: static; background: #fff; padding: 0; } .modal-box { max-width: 100%; border: none; box-shadow: none; padding: 0; } .no-print { display: none !important; } }
+    @media print { aside.sidebar, .top-banner, .content-area, footer.status-bar, #toast, #detailPopupModal { display: none !important; } #billModal { display: block !important; position: static; background: #fff; padding: 0; } .modal-box { max-width: 100%; border: none; box-shadow: none; padding: 0; } .no-print { display: none !important; } }
   </style>
 </head>
 <body>
@@ -115,7 +121,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.0.5</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.2.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -137,10 +143,11 @@
         <button type="button" class="nav-item" onclick="navigate('customers', 'Customer Database', 'Clients, Gallery Photos, Membership & History', this)"><span>Customers</span></button>
         <button type="button" class="nav-item" onclick="navigate('membership', 'Membership Engine', 'GOLD, PLATINUM & DIAMOND Rules & Edit', this)"><span>Membership</span></button>
         <button type="button" class="nav-item" onclick="navigate('accounting', 'Reports & Accounting', 'Visual Charts, Ledger, Cash & Audit Logs', this)"><span>Reports & Ledger</span></button>
-        <button type="button" class="nav-item" onclick="navigate('backup', 'Cloud Sync & Encrypted Backup', 'Live Master Google Sheet & Rolling Google Drive .vtenc', this)"><span>Sync & Backup</span></button>
-        <button type="button" class="nav-item" onclick="navigate('settings', 'Security, Branding & Cloud Bridge', 'Google Sheet Web App URL, Logo, Signature & PIN', this)"><span>Settings & Branding</span></button>
         <button type="button" class="nav-item" onclick="navigate('staffStudents', 'Staff & Students', 'Salon Team & Beauty Academy Students', this)"><span>Staff & Students</span></button>
         <button type="button" class="nav-item" onclick="navigate('courses', 'Academy Courses', 'Course, Fees & Duration Management', this)"><span>Course</span></button>
+        <button type="button" id="navAiSeoBtn" class="nav-item" onclick="navigate('aiSeo', 'AI SEO & Review Advisor', 'Privacy-Safe Local SEO (Anonymized Summaries & Public Reviews Only)', this)"><span>AI SEO Advisor</span></button>
+        <button type="button" class="nav-item" onclick="navigate('backup', 'Cloud Sync & Encrypted Backup', 'Live Master Google Sheet & Rolling Google Drive .vtenc', this)"><span>Sync & Backup</span></button>
+        <button type="button" class="nav-item" onclick="navigate('settings', 'Security, Branding & Cloud Bridge', 'Google Sheet Web App URL, Logo, Signature & PIN', this)"><span>Settings & Branding</span></button>
       </div>
     </div>
     <div class="sidebar-footer">Beauty is our business</div>
@@ -165,33 +172,147 @@
     </div>
 
     <div class="content-area">
+      <!-- DASHBOARD: STRICT 3-CARD ROWS + QUICK EXPENDITURE -->
       <section id="view-dashboard" class="view-section active">
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-icon">₹</div><div><div class="kpi-label">Today's Sales</div><div class="kpi-value" id="kpiTodaySales">₹0</div><div class="kpi-note" id="kpiTodayInvoicesCount">Today's Invoices: 0</div></div></div>
-          <div class="kpi-card"><div class="kpi-icon">🎓</div><div><div class="kpi-label">Active Students</div><div class="kpi-value" id="kpiActiveStudents">0</div><div class="kpi-note" id="kpiStudentDueNote">Fee Due Students: 0</div></div></div>
-          <div class="kpi-card"><div class="kpi-icon">👑</div><div><div class="kpi-label">Expiring Next Month</div><div class="kpi-value" id="kpiNextMonthExpiries">0</div><div class="kpi-note" id="kpiActiveMembersNote">Active Members: 0</div></div></div>
-          <div class="kpi-card"><div class="kpi-icon">⭐</div><div><div class="kpi-label">High-Spend Customers</div><div class="kpi-value" id="kpiHighSpenders">0</div><div class="kpi-note">FY Spend &gt; ₹20,000 / ₹25,000</div></div></div>
+        <!-- 1st Row: Financial Information (3 Cards) -->
+        <div class="dash-section-label">
+          <span>1. Financial Information</span>
+          <button type="button" class="btn btn-sm btn-maroon write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
         </div>
+        <div class="grid-3-cards">
+          <div class="kpi-card clickable" onclick="openCashInHandModal()" title="Click to inspect Cash-in-Hand transactions by date">
+            <div class="kpi-icon">💵</div>
+            <div>
+              <div class="kpi-label">Cash in Hand</div>
+              <div class="kpi-value" id="kpiCashInHand">₹0</div>
+              <div class="kpi-note">Tap for date-wise cash ledger</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">₹</div>
+            <div>
+              <div class="kpi-label">Today's Sale</div>
+              <div class="kpi-value" id="kpiTodaySales">₹0</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">📉</div>
+            <div>
+              <div class="kpi-label">Today's Expenditure</div>
+              <div class="kpi-value" id="kpiTodayExpenditure">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2nd Row: Membership (3 Cards per Row -> 2 Rows of 3 Cards = 6 Items) -->
+        <div class="dash-section-label">
+          <span>2. Membership Overview (Tap Any Card for Member List)</span>
+        </div>
+        <div class="grid-3-cards">
+          <div class="kpi-card clickable" onclick="openMembershipListModal('ALL')">
+            <div class="kpi-icon">👑</div>
+            <div>
+              <div class="kpi-label">Total Members</div>
+              <div class="kpi-value" id="kpiTotalMembers">0</div>
+              <div class="kpi-note">Tap to view all members</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openMembershipListModal('DIAMOND')">
+            <div class="kpi-icon">💎</div>
+            <div>
+              <div class="kpi-label">Diamond Membership</div>
+              <div class="kpi-value" id="kpiDiamondMembers">0</div>
+              <div class="kpi-note">Tap to view Diamond members</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openMembershipListModal('PLATINUM')">
+            <div class="kpi-icon">✨</div>
+            <div>
+              <div class="kpi-label">Platinum Membership</div>
+              <div class="kpi-value" id="kpiPlatinumMembers">0</div>
+              <div class="kpi-note">Tap to view Platinum members</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openMembershipListModal('GOLD')">
+            <div class="kpi-icon">🏅</div>
+            <div>
+              <div class="kpi-label">Gold Membership</div>
+              <div class="kpi-value" id="kpiGoldMembers">0</div>
+              <div class="kpi-note">Tap to view Gold members</div>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">🏦</div>
+            <div>
+              <div class="kpi-label">Total Liability of Membership</div>
+              <div class="kpi-value" id="kpiMembershipLiability">₹0</div>
+              <div class="kpi-note">Sum of all active member wallets</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openMembershipListModal('EXPIRING')">
+            <div class="kpi-icon">⏳</div>
+            <div>
+              <div class="kpi-label">Expires Next Month (<span id="nextMonthLabel"></span>)</div>
+              <div class="kpi-value" id="kpiNextMonthExpiries">0</div>
+              <div class="kpi-note">Tap for expiring member details</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3rd Row: Staff and Students (Max 3 Cards) -->
+        <div class="dash-section-label">
+          <span>3. Staff &amp; Students (Tap Card for Details)</span>
+        </div>
+        <div class="grid-3-cards">
+          <div class="kpi-card clickable" onclick="openStaffListModal()">
+            <div class="kpi-icon">💇‍♀️</div>
+            <div>
+              <div class="kpi-label">Staff</div>
+              <div class="kpi-value" id="kpiTotalStaff">0</div>
+              <div class="kpi-note">Name, Mobile, Joining &amp; Package</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openStudentsListModal()">
+            <div class="kpi-icon">🎓</div>
+            <div>
+              <div class="kpi-label">Students</div>
+              <div class="kpi-value" id="kpiActiveStudents">0</div>
+              <div class="kpi-note">Name, Mobile, Course, End &amp; Due</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4th Row: Top Yearly Performing Customer (Max 3 Cards) -->
+        <div class="dash-section-label">
+          <span>4. Top Yearly Performing Customer (FY 1 Apr – 31 Mar)</span>
+        </div>
+        <div class="grid-3-cards">
+          <div class="kpi-card clickable" onclick="openHighSpendersModal(20000)">
+            <div class="kpi-icon">⭐</div>
+            <div>
+              <div class="kpi-label">Spending More Than ₹20,000</div>
+              <div class="kpi-value" id="kpiSpendOver20k">0</div>
+              <div class="kpi-note">Tap to view customers &gt; ₹20,000</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openHighSpendersModal(25000)">
+            <div class="kpi-icon">🏆</div>
+            <div>
+              <div class="kpi-label">More Than ₹25,000</div>
+              <div class="kpi-value" id="kpiSpendOver25k">0</div>
+              <div class="kpi-note">Tap to view customers &gt; ₹25,000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Invoices Quick Ledger -->
         <div class="panel">
           <div class="panel-header"><span>Today's Invoices (<span id="dashTodayDateTag"></span>) • Final Bills Non-Cancellable</span><button type="button" class="btn btn-sm btn-gold write-control" onclick="document.querySelectorAll('.nav-item')[1].click()">+ New Invoice</button></div>
           <div class="panel-body table-wrap"><table><thead><tr><th>Invoice #</th><th>Time</th><th>Customer</th><th>Membership</th><th>Total</th><th>Paid</th><th>Bill</th></tr></thead><tbody id="dashTodayInvoicesBody"></tbody></table></div>
         </div>
-        <div class="grid-2-equal">
-          <div class="panel">
-            <div class="panel-header"><span>Memberships Expiring Next Month (<span id="nextMonthLabel"></span>)</span><span id="expiryCountTag" style="font-size:0.78rem;">0 Expiring</span></div>
-            <div class="panel-body table-wrap"><table><thead><tr><th>Customer</th><th>Tier & No.</th><th>Expiry Date</th><th>Action</th></tr></thead><tbody id="dashNextMonthExpiriesBody"></tbody></table></div>
-          </div>
-          <div class="panel">
-            <div class="panel-header"><span>Academy Students — Fee Payment Due</span><button type="button" class="btn btn-sm btn-gold" onclick="document.querySelectorAll('.nav-item')[8].click()">Manage Students</button></div>
-            <div class="panel-body table-wrap"><table><thead><tr><th>Student</th><th>Course</th><th>Total Fee</th><th>Paid</th><th>Remaining Payment</th></tr></thead><tbody id="dashDueStudentsBody"></tbody></table></div>
-          </div>
-        </div>
-        <div class="panel">
-          <div class="panel-header"><span>Top Yearly Spending Customers (&gt; ₹20,000 &amp; &gt; ₹25,000 in FY)</span><span style="font-size:0.78rem;">Financial Year: 1 Apr – 31 Mar</span></div>
-          <div class="panel-body table-wrap"><table><thead><tr><th>Customer</th><th>Mobile</th><th>Membership</th><th>Yearly Spend (FY)</th><th>Spending Tier</th></tr></thead><tbody id="dashHighSpendersBody"></tbody></table></div>
-        </div>
       </section>
 
+      <!-- INVOICE SECTION (INTACT + INSTALLED WHATSAPP BUSINESS PDF SHARE) -->
       <section id="view-invoice" class="view-section">
         <div class="customer-strip">
           <div style="display:flex;align-items:center;gap:14px;flex:1.4;min-width:290px;">
@@ -265,8 +386,8 @@
                   <div>
                     <label>Payment Mode</label>
                     <select id="invPayMode" onchange="recalcInvoice()">
-                      <option value="UPI">UPI</option>
                       <option value="Cash">Cash</option>
+                      <option value="UPI">UPI</option>
                       <option value="Card">Card / Bank</option>
                       <option value="Wallet">Wallet + Cash/UPI</option>
                     </select>
@@ -298,6 +419,7 @@
         </div>
       </section>
 
+      <!-- SERVICE / PRODUCT -->
       <section id="view-serviceProduct" class="view-section">
         <div class="grid-2-equal">
           <div class="panel">
@@ -345,7 +467,22 @@
         </div>
       </section>
 
+      <!-- CUSTOMERS (WITH LOOKUP + OK POPUP WITH PASSPORT SIZE PHOTO & DETAILS) -->
       <section id="view-customers" class="view-section">
+        <div class="panel">
+          <div class="panel-header"><span>Quick Customer Lookup (Select &amp; Click OK for Passport Photo &amp; Profile Popup)</span></div>
+          <div class="panel-body">
+            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+              <div style="flex:1;min-width:240px;" class="lookup-wrap">
+                <label>Search Customer by Name, Mobile No., ID or Membership No.</label>
+                <input type="text" id="custQuickLookupInput" placeholder="Type name or mobile number..." oninput="filterCustQuickLookup()" onfocus="filterCustQuickLookup()" />
+                <div id="custQuickLookupResults" class="lookup-results"></div>
+              </div>
+              <button type="button" class="btn btn-maroon" onclick="openSelectedCustomerProfilePopup()">OK — View Passport Profile</button>
+            </div>
+          </div>
+        </div>
+
         <div class="grid-2-equal">
           <div class="panel">
             <div class="panel-header"><span>Add / Edit Customer (With Optional Direct Membership Enrollment)</span></div>
@@ -370,8 +507,16 @@
               <div id="custInitMemBox" style="display:none;background:#fbf4e6;border:1px solid var(--border-gold);padding:10px;border-radius:10px;margin-bottom:12px;">
                 <div class="form-grid" style="margin-bottom:0;">
                   <div><label>Initial Deposit (₹) *</label><input type="number" id="custInitDeposit" min="0" value="3000" /></div>
+                  <div>
+                    <label>Payment Mode *</label>
+                    <select id="custInitPayMode">
+                      <option value="Cash">Cash</option>
+                      <option value="UPI">UPI</option>
+                      <option value="Card">Card / Bank</option>
+                    </select>
+                  </div>
                   <div><label>Start Date (Today)</label><input type="text" id="custInitStartDate" readonly /></div>
-                  <div><label>Expiry Date (Auto +10 Months)</label><input type="text" id="custInitExpiryDate" readonly /></div>
+                  <div><label>Expiry Date (+10 Months)</label><input type="text" id="custInitExpiryDate" readonly /></div>
                 </div>
               </div>
               <div class="form-grid" id="custPhotoUploadRow">
@@ -391,10 +536,10 @@
           <div class="panel">
             <div class="panel-header"><span>Customer Directory (FY Spend &gt; ₹20,000 / ₹25,000 Highlighted)</span></div>
             <div class="panel-body">
-              <input type="text" id="custSearchInput" placeholder="Search by Name, Mobile, Customer ID, or Membership No..." oninput="renderCustomers()" style="margin-bottom:10px;" />
+              <input type="text" id="custSearchInput" placeholder="Filter directory by Name, Mobile, Customer ID, or Membership No..." oninput="renderCustomers()" style="margin-bottom:10px;" />
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Customer</th><th>Membership</th><th>Wallet</th><th>Cumulative Spend / Threshold</th><th>FY Spend</th><th></th></tr></thead>
+                  <thead><tr><th>Customer</th><th>Membership</th><th>Wallet</th><th>Threshold</th><th>FY Spend</th><th></th></tr></thead>
                   <tbody id="customersBody"></tbody>
                 </table>
               </div>
@@ -403,16 +548,18 @@
         </div>
       </section>
 
+      <!-- MEMBERSHIP (WITH LOOKUP + OK POPUP WITH PASSPORT PHOTO & DETAILS + PAYMENT MODE) -->
       <section id="view-membership" class="view-section">
         <div class="panel">
           <div class="panel-header"><span>Membership Lookup, Enrollment, Edit & Renewal</span></div>
           <div class="panel-body">
-            <div class="form-grid">
-              <div style="grid-column: 1 / -1;" class="lookup-wrap">
+            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+              <div style="flex:1;min-width:240px;" class="lookup-wrap">
                 <label>Search Member / Customer (By Name, Mobile No., or Membership No.)</label>
                 <input type="text" id="memLookupInput" placeholder="Type mobile no., customer name, or VT-GOLD / PLAT / DIA..." oninput="filterMembershipLookup()" onfocus="filterMembershipLookup()" />
                 <div id="memLookupResults" class="lookup-results"></div>
               </div>
+              <button type="button" class="btn btn-gold" onclick="openSelectedMembershipProfilePopup()">OK — View Member Passport Card</button>
             </div>
             <div class="form-grid">
               <div>
@@ -424,8 +571,16 @@
                 </select>
               </div>
               <div><label>Deposit / Renewal Payment (₹)</label><input type="number" id="memDepositInput" min="0" value="3000" /></div>
+              <div>
+                <label>Payment Mode *</label>
+                <select id="memPayModeSelect">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI">UPI</option>
+                  <option value="Card">Card / Bank</option>
+                </select>
+              </div>
               <div><label>Start Date</label><input type="date" id="memStartDateInput" onchange="autoSetMemExpiryFromStart()" /></div>
-              <div><label>Expiry Date (10 Months for Free Services / GOLD Wallet)</label><input type="date" id="memExpiryDateInput" /></div>
+              <div><label>Expiry Date (10 Months)</label><input type="date" id="memExpiryDateInput" /></div>
             </div>
 
             <div id="memEditFieldsBox" style="display:none;background:#fbf4e6;border:1px solid var(--border-gold);padding:10px;border-radius:10px;margin-bottom:12px;">
@@ -452,6 +607,7 @@
         </div>
       </section>
 
+      <!-- REPORTS & LEDGER -->
       <section id="view-accounting" class="view-section">
         <div class="grid-3-equal">
           <div class="panel"><div class="panel-header"><span>1. Service vs. Product Comparison</span></div><div class="panel-body chart-box" id="chartServiceVsProduct"></div></div>
@@ -461,12 +617,12 @@
 
         <div class="grid-2-equal">
           <div class="panel">
-            <div class="panel-header"><span>Record Salon Expenditure</span></div>
+            <div class="panel-header"><span>Record Salon Expenditure (Updates Cash-in-Hand if Paid in Cash)</span></div>
             <div class="panel-body">
               <div class="form-grid">
-                <div><label>Expense Description</label><input type="text" id="expDesc" placeholder="e.g., Electricity / Staff Salary / Supplies" /></div>
-                <div><label>Amount (₹)</label><input type="number" id="expAmt" min="1" placeholder="0" /></div>
-                <div><label>Paid Via</label><select id="expMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
+                <div><label>Expense Description *</label><input type="text" id="expDesc" placeholder="e.g., Electricity / Staff Salary / Supplies" /></div>
+                <div><label>Amount (₹) *</label><input type="number" id="expAmt" min="1" placeholder="0" /></div>
+                <div><label>Payment Mode *</label><select id="expMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
               </div>
               <button type="button" class="btn btn-maroon write-control" onclick="recordExpense()">Post Expenditure Entry</button>
             </div>
@@ -495,6 +651,225 @@
         </div>
       </section>
 
+      <!-- STAFF & STUDENTS (WITH LOOKUP + OK POPUP WITH PASSPORT PHOTO & DETAILS + PAYMENT MODES) -->
+      <section id="view-staffStudents" class="view-section">
+        <div class="grid-2-equal">
+          <div class="panel">
+            <div class="panel-header"><span>Staff Management</span></div>
+            <div class="panel-body">
+              <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:12px;">
+                <div style="flex:1;" class="lookup-wrap">
+                  <label>Quick Staff Lookup (Select &amp; Click OK for Passport Card)</label>
+                  <input type="text" id="staffQuickLookupInput" placeholder="Search staff name or mobile..." oninput="filterStaffQuickLookup()" onfocus="filterStaffQuickLookup()" />
+                  <div id="staffQuickLookupResults" class="lookup-results"></div>
+                </div>
+                <button type="button" class="btn btn-gold" onclick="openSelectedStaffProfilePopup()">OK</button>
+              </div>
+
+              <input type="hidden" id="staffEditId" />
+              <div class="form-grid">
+                <div><label>Name *</label><input type="text" id="staffName" placeholder="Staff Full Name" /></div>
+                <div><label>Mobile No. *</label><input type="tel" id="staffPhone" maxlength="15" placeholder="Mobile number" /></div>
+                <div><label>Emergency Contact No.</label><input type="tel" id="staffEmergencyPhone" maxlength="15" placeholder="Emergency contact" /></div>
+              </div>
+              <div class="form-grid">
+                <div><label>Address</label><input type="text" id="staffAddress" placeholder="Full address" /></div>
+                <div><label>Date of Joining *</label><input type="date" id="staffJoiningDate" /></div>
+                <div><label>Date of Birth (DOB)</label><input type="date" id="staffDob" /></div>
+              </div>
+              <div class="form-grid">
+                <div><label>Salary Package (₹)</label><input type="number" id="staffSalary" min="0" value="15000" /></div>
+                <div><label>Payment Done On</label><input type="date" id="staffPaymentDoneOn" /></div>
+                <div>
+                  <label>Salary Payment Mode</label>
+                  <select id="staffPayMode">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Card">Card / Bank</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div><label>Photo of Staff (Gallery)</label><input type="file" id="staffPhotoInput" accept="image/*" onchange="handleStaffPhoto(event)" /></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+                <img id="staffPhotoPreview" class="avatar-hd" src="" alt="Staff" />
+                <button type="button" class="btn btn-sm btn-outline" onclick="clearStaffPhoto()">Clear Photo</button>
+                <button type="button" class="btn btn-maroon write-control" onclick="saveStaff()">Save Staff</button>
+                <button type="button" class="btn btn-outline" onclick="resetStaffForm()">Reset</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Photo &amp; Name</th><th>Mobile</th><th>Joining Date</th><th>Salary Package</th><th>Paid On / Mode</th><th></th></tr></thead>
+                  <tbody id="staffTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><span>Students Management</span></div>
+            <div class="panel-body">
+              <div style="display:flex;gap:8px;align-items:flex-end;margin-bottom:12px;">
+                <div style="flex:1;" class="lookup-wrap">
+                  <label>Quick Student Lookup (Select &amp; Click OK for Passport Card)</label>
+                  <input type="text" id="stuQuickLookupInput" placeholder="Search student name, mobile, or course..." oninput="filterStuQuickLookup()" onfocus="filterStuQuickLookup()" />
+                  <div id="stuQuickLookupResults" class="lookup-results"></div>
+                </div>
+                <button type="button" class="btn btn-gold" onclick="openSelectedStuProfilePopup()">OK</button>
+              </div>
+
+              <input type="hidden" id="studentEditId" />
+              <div class="form-grid">
+                <div><label>Name *</label><input type="text" id="stuName" placeholder="Student Full Name" /></div>
+                <div><label>Mobile No. *</label><input type="tel" id="stuPhone" maxlength="15" placeholder="Mobile number" /></div>
+                <div><label>Emergency Contact No.</label><input type="tel" id="stuEmergencyPhone" maxlength="15" placeholder="Emergency contact" /></div>
+              </div>
+              <div class="form-grid">
+                <div><label>Address</label><input type="text" id="stuAddress" placeholder="Full address" /></div>
+                <div><label>Course *</label><select id="stuCourseSelect" onchange="onStudentCourseChanged()"><option value="">-- Select Course --</option></select></div>
+              </div>
+              <div class="form-grid">
+                <div><label>Start Date</label><input type="date" id="stuStartDate" onchange="recalcStudentDatesAndFees()" /></div>
+                <div><label>End Date</label><input type="date" id="stuEndDate" /></div>
+              </div>
+              <div class="form-grid">
+                <div><label>Fees (₹)</label><input type="number" id="stuTotalFee" min="0" value="25000" oninput="recalcStudentDatesAndFees()" /></div>
+                <div><label>Payment Done (₹)</label><input type="number" id="stuPaidFee" min="0" value="0" oninput="recalcStudentDatesAndFees()" /></div>
+                <div>
+                  <label>Fee Payment Mode *</label>
+                  <select id="stuPayMode">
+                    <option value="Cash">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="Card">Card / Bank</option>
+                  </select>
+                </div>
+                <div><label>Remaining Payment (₹)</label><input type="text" id="stuRemainingDisplay" readonly value="₹25,000" /></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                <div><label>Photo of Student (Gallery)</label><input type="file" id="stuPhotoInput" accept="image/*" onchange="handleStuPhoto(event)" /></div>
+                <img id="stuPhotoPreview" class="avatar-hd" src="" alt="Student" />
+                <button type="button" class="btn btn-sm btn-outline" onclick="clearStuPhoto()">Clear Photo</button>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+                <button type="button" class="btn btn-maroon write-control" onclick="saveStudent()">Save Student</button>
+                <button type="button" class="btn btn-gold write-control" onclick="collectStudentFeeInstallment()">Add Fee Payment</button>
+                <button type="button" class="btn btn-outline" onclick="resetStudentForm()">Reset</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Photo &amp; Name</th><th>Mobile</th><th>Course &amp; End Date</th><th>Fees / Paid / Due</th><th></th></tr></thead>
+                  <tbody id="studentsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ACADEMY COURSES -->
+      <section id="view-courses" class="view-section">
+        <div class="grid-2-equal">
+          <div class="panel">
+            <div class="panel-header"><span>Add / Edit Course (Course, Fees, Duration)</span></div>
+            <div class="panel-body">
+              <input type="hidden" id="courseEditId" />
+              <div class="form-grid">
+                <div><label>Course *</label><input type="text" id="courseNameInput" placeholder="e.g., Diploma in Cosmetology" /></div>
+                <div><label>Fees (₹) *</label><input type="number" id="courseFeesInput" min="0" value="25000" /></div>
+                <div><label>Duration (Months) *</label><input type="number" id="courseDurationMonthsInput" min="1" value="6" /></div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-maroon write-control" onclick="saveCourse()">Save Course</button>
+                <button type="button" class="btn btn-outline" onclick="resetCourseForm()">Reset</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header"><span>Available Courses List</span></div>
+            <div class="panel-body table-wrap">
+              <table>
+                <thead><tr><th>Sl no.</th><th>Course</th><th>Fees</th><th>Duration</th><th></th></tr></thead>
+                <tbody id="coursesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRIVACY-SAFE AI SEO ADVISOR -->
+      <section id="view-aiSeo" class="view-section">
+        <div id="aiSeoDisabledBanner" class="panel" style="display:none;">
+          <div class="panel-header"><span>AI SEO Advisor is Currently Turned OFF</span></div>
+          <div class="panel-body">
+            <p style="margin:0 0 10px;color:var(--text-muted);">No AI or SEO analysis runs while turned off. Your POS billing, memberships, and 9-tab Master Google Sheet sync continue working normally.</p>
+            <button type="button" class="btn btn-maroon" onclick="setAiSeoEnabled(true)">Turn ON AI SEO Advisor</button>
+          </div>
+        </div>
+
+        <div id="aiSeoActiveWorkspace">
+          <div class="grid-3-cards">
+            <div class="kpi-card"><div class="kpi-icon">📈</div><div><div class="kpi-label">Local SEO Readiness</div><div class="kpi-value" id="seoScoreVal">82 / 100</div><div class="kpi-note" id="seoLastRunNote">Last Run: Built-in Local Check</div></div></div>
+            <div class="kpi-card"><div class="kpi-icon">📍</div><div><div class="kpi-label">Google Business Profile</div><div class="kpi-value" id="seoGbpStatusVal" style="font-size:1.05rem;">Link Later (60-Day Wait)</div><div class="kpi-note">Manual Review Reply Ready Now</div></div></div>
+            <div class="kpi-card"><div class="kpi-icon">🔒</div><div><div class="kpi-label">Privacy Guardrail</div><div class="kpi-value" style="font-size:1.05rem;color:var(--green);">Zero Customer PII</div><div class="kpi-note"><button type="button" class="btn btn-sm btn-outline" style="padding:2px 8px;margin-top:2px;" onclick="setAiSeoEnabled(false)">Turn OFF Advisor</button></div></div></div>
+          </div>
+
+          <div class="grid-2-equal">
+            <div class="panel">
+              <div class="panel-header"><span>1. Anonymized Salon Performance & Local SEO Generator</span><button type="button" class="btn btn-sm btn-gold" onclick="runPrivacySafeSeoAnalysis()">Run SEO Analysis Now</button></div>
+              <div class="panel-body">
+                <div style="background:#fbf4e6;border:1px solid var(--border-gold);padding:10px;border-radius:10px;font-size:0.82rem;margin-bottom:10px;">
+                  <strong>Data Sent to AI (100% Anonymized):</strong> Only total invoice count, total service vs. product revenue, top/slow service names, and your Rewari location. <em>Zero customer names, mobile numbers, addresses, or PINs are ever included.</em>
+                </div>
+                <label>Optional Social / Campaign Focus Note (No Customer Details)</label>
+                <input type="text" id="seoFocusNoteInput" placeholder="e.g., Promote Bridal Makeup & Keratin packages this weekend in Rewari" style="margin-bottom:10px;" />
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                  <button type="button" class="btn btn-maroon" onclick="runPrivacySafeSeoAnalysis()">Generate Local SEO & Social Plan</button>
+                  <button type="button" class="btn btn-outline" onclick="pullLatestScheduledSeo()">Load Scheduled Sheet Result</button>
+                </div>
+                <div id="seoPreviewPayloadBox" style="font-size:0.76rem;color:var(--text-muted);background:#fff;border:1px dashed var(--border-gold);padding:8px;border-radius:8px;"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header"><span>2. Public Google Review Reply Drafter (Works Before & After 60 Days)</span></div>
+              <div class="panel-body">
+                <div class="form-grid">
+                  <div>
+                    <label>Star Rating</label>
+                    <select id="seoReviewRating">
+                      <option value="5">★★★★★ (5 Stars)</option>
+                      <option value="4">★★★★☆ (4 Stars)</option>
+                      <option value="3">★★★☆☆ (3 Stars — Manual Approval)</option>
+                      <option value="2">★★☆☆☆ (2 Stars — Manual Approval)</option>
+                      <option value="1">★☆☆☆☆ (1 Star — Manual Approval)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Google Business Profile Status</label>
+                    <input type="text" id="seoGbpTagInput" readonly value="Pending 60-Day Link (Copy-Paste Mode)" />
+                  </div>
+                </div>
+                <label>Paste Public Google Review Text</label>
+                <textarea id="seoPublicReviewInput" rows="3" placeholder="Paste customer's public Google review here (do not paste phone numbers)..." style="margin-bottom:10px;"></textarea>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                  <button type="button" class="btn btn-maroon" onclick="draftPublicReviewReply()">Draft SEO-Friendly Reply</button>
+                  <button type="button" class="btn btn-outline" onclick="copyReviewReplyDraft()">Copy Reply</button>
+                </div>
+                <label>Suggested Owner Reply (Includes Local Rewari Keywords)</label>
+                <textarea id="seoReviewReplyOutput" rows="3" readonly placeholder="Your drafted reply will appear here..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header"><span>3. Actionable Local SEO, GBP, Instagram & WhatsApp Suggestions</span></div>
+            <div class="panel-body" id="seoRecommendationsBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SYNC & BACKUP (SECOND TO LAST IN SIDEBAR) -->
       <section id="view-backup" class="view-section">
         <div class="grid-2-equal">
           <div class="panel">
@@ -525,6 +900,7 @@
         </div>
       </section>
 
+      <!-- SETTINGS & BRANDING (LAST IN SIDEBAR) -->
       <section id="view-settings" class="view-section">
         <div class="grid-2-equal">
           <div class="panel">
@@ -539,6 +915,14 @@
               <div class="switch-row">
                 <span>Auto-Sync Google Sheet After Every Invoice & Save</span>
                 <input type="checkbox" id="toggleAutoSync" checked />
+              </div>
+              <div class="switch-row">
+                <span>Enable AI SEO & Review Advisor (Anonymized Data Only)</span>
+                <input type="checkbox" id="toggleAiSeoEnabled" checked onchange="setAiSeoEnabled(this.checked)" />
+              </div>
+              <div class="switch-row">
+                <span>Google Business Profile API Linked (Turn ON After 60 Days)</span>
+                <input type="checkbox" id="toggleGbpLinked" onchange="toggleGbpLinkedStatus(this.checked)" />
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-maroon" onclick="saveCloudBridgeSettings()">Save & Test Connection</button>
@@ -576,139 +960,44 @@
           </div>
         </div>
       </section>
-
-      <section id="view-staffStudents" class="view-section">
-        <div class="grid-2-equal">
-          <div class="panel">
-            <div class="panel-header"><span>Staff Management</span></div>
-            <div class="panel-body">
-              <input type="hidden" id="staffEditId" />
-              <div class="form-grid">
-                <div><label>Name *</label><input type="text" id="staffName" placeholder="Staff Full Name" /></div>
-                <div><label>Mobile No. *</label><input type="tel" id="staffPhone" maxlength="15" placeholder="Mobile number" /></div>
-                <div><label>Emergency Contact No.</label><input type="tel" id="staffEmergencyPhone" maxlength="15" placeholder="Emergency contact" /></div>
-              </div>
-              <div class="form-grid">
-                <div><label>Address</label><input type="text" id="staffAddress" placeholder="Full address" /></div>
-                <div><label>Date of Birth (DOB)</label><input type="date" id="staffDob" /></div>
-              </div>
-              <div class="form-grid">
-                <div><label>Salary Package (₹)</label><input type="number" id="staffSalary" min="0" value="15000" /></div>
-                <div><label>Payment Done On</label><input type="date" id="staffPaymentDoneOn" /></div>
-                <div><label>Photo of Staff (Gallery)</label><input type="file" id="staffPhotoInput" accept="image/*" onchange="handleStaffPhoto(event)" /></div>
-              </div>
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-                <img id="staffPhotoPreview" class="avatar-hd" src="" alt="Staff" />
-                <button type="button" class="btn btn-sm btn-outline" onclick="clearStaffPhoto()">Clear Photo</button>
-                <button type="button" class="btn btn-maroon write-control" onclick="saveStaff()">Save Staff</button>
-                <button type="button" class="btn btn-outline" onclick="resetStaffForm()">Reset</button>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Photo &amp; Name</th><th>Mobile / Emergency</th><th>Address &amp; DOB</th><th>Salary Package</th><th>Payment Done On</th><th></th></tr></thead>
-                  <tbody id="staffTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-header"><span>Students Management</span></div>
-            <div class="panel-body">
-              <input type="hidden" id="studentEditId" />
-              <div class="form-grid">
-                <div><label>Name *</label><input type="text" id="stuName" placeholder="Student Full Name" /></div>
-                <div><label>Mobile No. *</label><input type="tel" id="stuPhone" maxlength="15" placeholder="Mobile number" /></div>
-                <div><label>Emergency Contact No.</label><input type="tel" id="stuEmergencyPhone" maxlength="15" placeholder="Emergency contact" /></div>
-              </div>
-              <div class="form-grid">
-                <div><label>Address</label><input type="text" id="stuAddress" placeholder="Full address" /></div>
-                <div><label>Course *</label><select id="stuCourseSelect" onchange="onStudentCourseChanged()"><option value="">-- Select Course --</option></select></div>
-              </div>
-              <div class="form-grid">
-                <div><label>Start Date</label><input type="date" id="stuStartDate" onchange="recalcStudentDatesAndFees()" /></div>
-                <div><label>End Date</label><input type="date" id="stuEndDate" /></div>
-              </div>
-              <div class="form-grid">
-                <div><label>Fees (₹)</label><input type="number" id="stuTotalFee" min="0" value="25000" oninput="recalcStudentDatesAndFees()" /></div>
-                <div><label>Payment Done (₹)</label><input type="number" id="stuPaidFee" min="0" value="0" oninput="recalcStudentDatesAndFees()" /></div>
-                <div><label>Remaining Payment (₹)</label><input type="text" id="stuRemainingDisplay" readonly value="₹25,000" /></div>
-              </div>
-              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-                <div><label>Photo of Student (Gallery)</label><input type="file" id="stuPhotoInput" accept="image/*" onchange="handleStuPhoto(event)" /></div>
-                <img id="stuPhotoPreview" class="avatar-hd" src="" alt="Student" />
-                <button type="button" class="btn btn-sm btn-outline" onclick="clearStuPhoto()">Clear Photo</button>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-                <button type="button" class="btn btn-maroon write-control" onclick="saveStudent()">Save Student</button>
-                <button type="button" class="btn btn-gold write-control" onclick="collectStudentFeeInstallment()">Add Fee Payment</button>
-                <button type="button" class="btn btn-outline" onclick="resetStudentForm()">Reset</button>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Photo &amp; Name</th><th>Mobile / Emergency</th><th>Address</th><th>Course &amp; Dates</th><th>Fees / Paid / Remaining</th><th></th></tr></thead>
-                  <tbody id="studentsTableBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="view-courses" class="view-section">
-        <div class="grid-2-equal">
-          <div class="panel">
-            <div class="panel-header"><span>Add / Edit Course (Course, Fees, Duration)</span></div>
-            <div class="panel-body">
-              <input type="hidden" id="courseEditId" />
-              <div class="form-grid">
-                <div><label>Course *</label><input type="text" id="courseNameInput" placeholder="e.g., Diploma in Cosmetology" /></div>
-                <div><label>Fees (₹) *</label><input type="number" id="courseFeesInput" min="0" value="25000" /></div>
-                <div><label>Duration (Months) *</label><input type="number" id="courseDurationMonthsInput" min="1" value="6" /></div>
-              </div>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-maroon write-control" onclick="saveCourse()">Save Course</button>
-                <button type="button" class="btn btn-outline" onclick="resetCourseForm()">Reset</button>
-              </div>
-            </div>
-          </div>
-          <div class="panel">
-            <div class="panel-header"><span>Available Courses List</span></div>
-            <div class="panel-body table-wrap">
-              <table>
-                <thead><tr><th>Sl no.</th><th>Course</th><th>Fees</th><th>Duration</th><th></th></tr></thead>
-                <tbody id="coursesTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   </div>
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.0.5</div>
+    <div><strong>THE VELVET TRESS</strong> v2.2.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
+  <!-- INVOICE BILL MODAL (WITH INSTALLED WHATSAPP BUSINESS PDF SHARE) -->
   <div id="billModal" class="modal-bg">
     <div class="modal-box">
       <div id="billSheetContainer" class="bill-sheet"></div>
       <div class="no-print" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
         <button type="button" class="btn btn-maroon" style="flex:1;" onclick="downloadBillPdfFile()">Download / Save PDF</button>
-        <button type="button" class="btn btn-green" style="flex:1;" onclick="shareBillPdfOnWhatsApp()">Send PDF Bill on WhatsApp</button>
+        <button type="button" class="btn btn-green" style="flex:1;" onclick="shareBillPdfOnWhatsAppBusiness()">Share PDF via WhatsApp Business</button>
         <button type="button" class="btn btn-outline" onclick="document.getElementById('billModal').style.display='none'">Close</button>
       </div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL DETAIL / PASSPORT / CASH LEDGER / QUICK EXPENSE POPUP MODAL -->
+  <div id="detailPopupModal" class="modal-bg" onclick="if(event.target===this) this.style.display='none'">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold);padding-bottom:8px;margin-bottom:12px;">
+        <h3 id="detailPopupTitle" style="margin:0;font-family:Georgia,serif;color:var(--maroon);">Details</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('detailPopupModal').style.display='none'">Close ×</button>
+      </div>
+      <div id="detailPopupBody"></div>
     </div>
   </div>
 
   <div id="toast"></div>
 
   <script>
-    const DB_NAME = 'velvet_tress_pos_v205';
+    const DB_NAME = 'velvet_tress_pos_v220';
     const DB_VERSION = 1;
-    let db = null, activeBillForModal = null, selectedInvoiceCustomerId = '', selectedMembershipCustomerId = '', failedPinAttempts = 0, pinLockUntil = 0, fallbackPinHash = null;
+    let db = null, activeBillForModal = null, selectedInvoiceCustomerId = '', selectedMembershipCustomerId = '', selectedCustLookupId = '', selectedStaffLookupId = '', selectedStuLookupId = '', failedPinAttempts = 0, pinLockUntil = 0, fallbackPinHash = null;
 
     const DEFAULT_LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='37' fill='%234a1220' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M27 55C27 41 33 25 45 22C41 30 42 37 49 41C44 44 41 50 42 56' stroke='%23f3d69c' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E";
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f3e2c4'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2363192c'/%3E%3Cpath d='M16 70c4-15 14-21 24-21s20 6 24 21' fill='%2363192c'/%3E%3C/svg%3E";
@@ -731,14 +1020,14 @@
       settings: {
         pinHash: null, isDefaultPin: true, primaryDeviceId: null, lastBackup: null, lastAutoDriveBackupDate: '',
         lastSheetSync: null, pendingSyncQueueCount: 0, scriptUrl: '', apiPin: 'VT_2026_MASTER_KEY',
-        autoBackupPass: '', autoSyncEnabled: true, invoiceSeq: 1, showLogo: true, showCustPhoto: true,
-        showSignature: true, logoUrl: '', signatureUrl: ''
+        autoBackupPass: '', autoSyncEnabled: true, aiSeoEnabled: true, gbpLinked: false, lastAiSeoRun: null, lastAiSeoAdvice: null,
+        invoiceSeq: 1, showLogo: true, showCustPhoto: true, showSignature: true, logoUrl: '', signatureUrl: ''
       },
       customers: [], catalogue: [], invoices: [], expenses: [], journal: [], audit: [],
       staff: [], students: [], courses: [], billLines: [], pendingCustPhoto: '', pendingStaffPhoto: '', pendingStuPhoto: ''
     };
 
-    function getDeviceId() { let id = localStorage.getItem('vt_device_id_v205'); if (!id) { id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase(); localStorage.setItem('vt_device_id_v205', id); } return id; }
+    function getDeviceId() { let id = localStorage.getItem('vt_device_id_v220'); if (!id) { id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase(); localStorage.setItem('vt_device_id_v220', id); } return id; }
     function isPrimary() { return !state.settings.primaryDeviceId || state.settings.primaryDeviceId === getDeviceId(); }
     function simpleHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
     async function sha256(str) { try { if (window.crypto && window.crypto.subtle) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); } } catch (e) {} return 'fb_' + simpleHash(str); }
@@ -766,6 +1055,7 @@
     async function addAudit(ev, det) { const e = { id: 'AUD-' + Date.now() + '-' + Math.floor(Math.random()*999), time: `${formatTodayDDMMYYYY()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`, event: ev, details: det }; state.audit.unshift(e); await dbPut('audit', e); }
     async function postJournal(refId, debit, credit, amount, memo) { if (!amount || amount <= 0) return; const j = { id: 'JRN-' + Date.now() + '-' + Math.floor(Math.random()*999), date: formatTodayDDMMYYYY(), refId, debit, credit, amount: Math.round(amount), memo }; state.journal.unshift(j); await dbPut('journal', j); }
     function formatTodayDDMMYYYY() { const d = new Date(); return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`; }
+    function isoToDDMMYYYY(iso) { if (!iso || !iso.includes('-')) return iso || formatTodayDDMMYYYY(); const [y, m, d] = iso.split('-'); return `${d}-${m}-${y}`; }
     function todayIso() { return new Date().toISOString().slice(0, 10); }
     function addMonthsIso(isoStr, months) { const d = isoStr ? new Date(isoStr + 'T00:00:00') : new Date(); d.setMonth(d.getMonth() + Number(months || 0)); return d.toISOString().slice(0, 10); }
     function getNextCalendarMonthInfo() { const now = new Date(); const nm = (now.getMonth() + 1) % 12; const ny = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(); const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return { prefix: `${ny}-${String(nm+1).padStart(2,'0')}`, label: `${mNames[nm]} ${ny}` }; }
@@ -773,6 +1063,365 @@
     function isWalletActive(m) { if (!m || m.closed) return false; if (m.tier === 'PLATINUM' || m.tier === 'DIAMOND') return true; return m.expiryDate ? new Date() <= new Date(m.expiryDate + 'T23:59:59') : false; }
     function areFreeServicesValid(m) { if (!m || m.closed || !m.expiryDate) return false; return new Date() <= new Date(m.expiryDate + 'T23:59:59'); }
 
+    /* ================= CASH IN HAND ENGINE ================= */
+    function computeCashLedger() {
+      const entries = [];
+      // 1. Invoice Cash Receipts
+      for (const inv of state.invoices) {
+        const amt = Number(inv.amountPaid) || 0;
+        if (amt > 0 && (inv.payMode === 'Cash' || inv.payMode === 'Wallet')) {
+          entries.push({
+            dateStr: inv.dateStr,
+            type: 'IN (+)',
+            source: `Invoice ${inv.id} (${inv.customerName})`,
+            mode: inv.payMode,
+            amount: amt,
+            signed: amt
+          });
+        }
+      }
+      // 2. Journal Cash Entries (Membership Deposits/Renewals, Student Fees, Expenditures, Staff Salary)
+      for (const j of state.journal) {
+        const amt = Number(j.amount) || 0;
+        if (amt <= 0) continue;
+        if (j.debit === 'CASH' && j.credit !== 'SALON_REVENUE') {
+          entries.push({
+            dateStr: j.date,
+            type: 'IN (+)',
+            source: `${j.memo || j.credit} (${j.refId})`,
+            mode: 'Cash',
+            amount: amt,
+            signed: amt
+          });
+        } else if (j.credit === 'CASH') {
+          entries.push({
+            dateStr: j.date,
+            type: 'OUT (-)',
+            source: `${j.memo || j.debit} (${j.refId})`,
+            mode: 'Cash',
+            amount: amt,
+            signed: -amt
+          });
+        }
+      }
+      const totalCash = entries.reduce((s, e) => s + e.signed, 0);
+      return { totalCash, entries };
+    }
+
+    function openCashInHandModal() {
+      const { totalCash, entries } = computeCashLedger();
+      const todayIsoStr = todayIso();
+      document.getElementById('detailPopupTitle').textContent = `Cash in Hand Ledger — Total: ₹${totalCash.toLocaleString('en-IN')}`;
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div class="form-grid" style="align-items:end;margin-bottom:12px;">
+          <div>
+            <label>Filter by Particular Date</label>
+            <input type="date" id="cashFilterDateInput" value="${todayIsoStr}" onchange="renderCashModalRows()" />
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-sm btn-maroon" onclick="renderCashModalRows()">Show Selected Date</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('cashFilterDateInput').value='';renderCashModalRows()">Show All Dates</button>
+          </div>
+        </div>
+        <div id="cashDateSummaryBar" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.85rem;font-weight:700;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Transaction Details</th><th>Mode</th><th>Amount</th></tr></thead>
+            <tbody id="cashLedgerRowsBody"></tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+      renderCashModalRows();
+    }
+
+    function renderCashModalRows() {
+      const { totalCash, entries } = computeCashLedger();
+      const isoVal = document.getElementById('cashFilterDateInput')?.value || '';
+      const targetDDMM = isoVal ? isoToDDMMYYYY(isoVal) : '';
+      const filtered = targetDDMM ? entries.filter(e => e.dateStr === targetDDMM) : entries;
+      const netSelected = filtered.reduce((s, e) => s + e.signed, 0);
+      document.getElementById('cashDateSummaryBar').textContent = targetDDMM
+        ? `Date: ${targetDDMM} • Transactions: ${filtered.length} • Net Cash Movement: ₹${netSelected.toLocaleString('en-IN')} (Overall Cash in Hand: ₹${totalCash.toLocaleString('en-IN')})`
+        : `All Dates • Total Cash Transactions: ${filtered.length} • Overall Cash in Hand: ₹${totalCash.toLocaleString('en-IN')}`;
+      document.getElementById('cashLedgerRowsBody').innerHTML = filtered.length
+        ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><span class="pill ${e.signed >= 0 ? 'pill-paid' : 'pill-partial'}">${e.type}</span></td><td>${esc(e.source)}</td><td>${esc(e.mode)}</td><td><strong>${e.signed >= 0 ? '+' : '-'}₹${e.amount.toLocaleString('en-IN')}</strong></td></tr>`).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No cash transactions found for ${targetDDMM || 'selected filter'}.</td></tr>`;
+    }
+
+    /* ================= QUICK EXPENDITURE POPUP ================= */
+    function openQuickExpenseModal() {
+      if (!isPrimary()) return toast('Only Primary POS Tablet can add expenditure.');
+      document.getElementById('detailPopupTitle').textContent = 'Add Salon Expenditure';
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div class="form-grid">
+          <div><label>Date</label><input type="date" id="modalExpDate" value="${todayIso()}" /></div>
+          <div><label>Payment Mode *</label><select id="modalExpMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
+        </div>
+        <div class="form-grid">
+          <div><label>Expenditure Description *</label><input type="text" id="modalExpDesc" placeholder="e.g., Tea/Refreshments, Supplies, Rent, Electricity" /></div>
+          <div><label>Amount (₹) *</label><input type="number" id="modalExpAmt" min="1" placeholder="0" /></div>
+        </div>
+        <button type="button" class="btn btn-maroon btn-block" onclick="saveQuickExpenseFromModal()">Save Expenditure</button>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    async function saveQuickExpenseFromModal() {
+      const dateIso = document.getElementById('modalExpDate').value || todayIso();
+      const dateStr = isoToDDMMYYYY(dateIso);
+      const desc = document.getElementById('modalExpDesc').value.trim();
+      const amt = Math.max(0, Number(document.getElementById('modalExpAmt').value) || 0);
+      const mode = document.getElementById('modalExpMode').value;
+      if (!desc || amt <= 0) return toast('Enter description and valid amount.');
+      const exp = { id: 'EXP-' + Date.now(), dateStr, desc, amount: amt, mode };
+      state.expenses.unshift(exp);
+      await dbPut('expenses', exp);
+      const j = { id: 'JRN-' + Date.now(), date: dateStr, refId: exp.id, debit: 'SALON_EXPENSE', credit: mode === 'Cash' ? 'CASH' : 'BANK_UPI', amount: Math.round(amt), memo: `Expenditure: ${desc}` };
+      state.journal.unshift(j);
+      await dbPut('journal', j);
+      await addAudit('EXPENSE_POST', `${desc} — ₹${amt} (${mode})`);
+      document.getElementById('detailPopupModal').style.display = 'none';
+      refreshAll();
+      await queueOrAutoSync();
+      toast(`Expenditure of ₹${amt} (${mode}) recorded!`);
+    }
+
+    /* ================= DASHBOARD DRILLDOWN POPUPS ================= */
+    function openMembershipListModal(filterType) {
+      const nextMo = getNextCalendarMonthInfo();
+      const activeMembers = state.customers.filter(c => c.membership && !c.membership.closed);
+      let list = activeMembers;
+      let title = `All Active Members (${activeMembers.length})`;
+      if (filterType === 'GOLD' || filterType === 'PLATINUM' || filterType === 'DIAMOND') {
+        list = activeMembers.filter(c => c.membership.tier === filterType);
+        title = `${filterType} Membership Members (${list.length})`;
+      } else if (filterType === 'EXPIRING') {
+        list = activeMembers.filter(c => c.membership.expiryDate && c.membership.expiryDate.startsWith(nextMo.prefix));
+        title = `Memberships Expiring Next Month — ${nextMo.label} (${list.length})`;
+      }
+      document.getElementById('detailPopupTitle').textContent = title;
+      document.getElementById('detailPopupBody').innerHTML = list.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Photo</th><th>Name &amp; Mobile</th><th>Tier &amp; No.</th><th>Wallet Balance</th><th>Start / Expiry</th></tr></thead>
+            <tbody>
+              ${list.map(c => {
+                const m = c.membership;
+                const wBal = isWalletActive(m) ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
+                return `<tr>
+                  <td><img src="${c.photo || DEFAULT_AVATAR}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /></td>
+                  <td><strong>${esc(c.name)}</strong><br><span style="font-size:0.76rem;color:var(--text-muted);">${esc(c.phone)}</span></td>
+                  <td><span class="pill pill-${m.tier}">${m.tier}</span><br><span style="font-size:0.75rem;">${esc(m.number)}</span></td>
+                  <td><strong>₹${wBal.toLocaleString('en-IN')}</strong></td>
+                  <td>Start: ${esc(m.startDateIso || '-')}<br><strong>Exp: ${esc(m.expiryDate || '-')}</strong></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>` : `<p style="color:var(--text-muted);">No members found in this category.</p>`;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    function openStaffListModal() {
+      document.getElementById('detailPopupTitle').textContent = `Salon Staff Directory (${state.staff.length})`;
+      document.getElementById('detailPopupBody').innerHTML = state.staff.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Mobile No.</th><th>Date of Joining</th><th>Package</th></tr></thead>
+            <tbody>
+              ${state.staff.map(st => `<tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /><strong>${esc(st.name)}</strong></div></td>
+                <td>${esc(st.phone)}</td>
+                <td>${esc(st.joiningDate || st.dob || '-')}</td>
+                <td><strong>₹${Number(st.salary || 0).toLocaleString('en-IN')}</strong></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<p style="color:var(--text-muted);">No staff members added yet.</p>`;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    function openStudentsListModal() {
+      document.getElementById('detailPopupTitle').textContent = `Academy Students Directory (${state.students.length})`;
+      document.getElementById('detailPopupBody').innerHTML = state.students.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Mobile</th><th>Course</th><th>End Date</th><th>Payment Due</th></tr></thead>
+            <tbody>
+              ${state.students.map(stu => {
+                const due = Math.max(0, (Number(stu.totalFee) || 0) - (Number(stu.paidFee) || 0));
+                return `<tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /><strong>${esc(stu.name)}</strong></div></td>
+                  <td>${esc(stu.phone)}</td>
+                  <td>${esc(stu.course)}</td>
+                  <td>${esc(stu.endDate || '-')}</td>
+                  <td><span class="pill ${due > 0 ? 'pill-partial' : 'pill-paid'}">₹${due.toLocaleString('en-IN')}</span></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>` : `<p style="color:var(--text-muted);">No academy students enrolled yet.</p>`;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    function openHighSpendersModal(threshold) {
+      const list = state.customers.filter(c => (Number(c.fySpend) || 0) > threshold).sort((a, b) => (b.fySpend || 0) - (a.fySpend || 0));
+      document.getElementById('detailPopupTitle').textContent = `Top Yearly Customers — Spending > ₹${threshold.toLocaleString('en-IN')} (${list.length})`;
+      document.getElementById('detailPopupBody').innerHTML = list.length ? `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Customer</th><th>Mobile</th><th>Membership</th><th>FY Spend</th></tr></thead>
+            <tbody>
+              ${list.map(c => {
+                const hasMem = c.membership && !c.membership.closed;
+                return `<tr>
+                  <td><strong>${esc(c.name)}</strong></td>
+                  <td>${esc(c.phone)}</td>
+                  <td>${hasMem ? `${c.membership.tier} (${c.membership.number})` : 'Non-Member'}</td>
+                  <td><strong>₹${(c.fySpend || 0).toLocaleString('en-IN')}</strong></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>` : `<p style="color:var(--text-muted);">No customers with FY spending above ₹${threshold.toLocaleString('en-IN')} yet.</p>`;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    /* ================= PASSPORT SIZE PHOTO & PROFILE POPUPS (CUSTOMERS, MEMBERSHIP, STAFF, STUDENTS) ================= */
+    function showPassportProfileModal(title, photoUrl, rows) {
+      document.getElementById('detailPopupTitle').textContent = title;
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div style="display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap;background:#fbf4e6;border:1.5px solid var(--gold);border-radius:12px;padding:16px;">
+          <img src="${photoUrl || DEFAULT_AVATAR}" class="passport-photo" alt="Passport Photo" />
+          <div style="flex:1;min-width:220px;">
+            ${rows.map(([k, v]) => `<div class="sum-row"><span>${esc(k)}:</span><strong>${esc(v)}</strong></div>`).join('')}
+          </div>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    function filterCustQuickLookup() {
+      const box = document.getElementById('custQuickLookupResults');
+      const q = (document.getElementById('custQuickLookupInput').value || '').trim().toLowerCase();
+      const matches = state.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || c.id.toLowerCase().includes(q) || ((c.membership && c.membership.number) || '').toLowerCase().includes(q)).slice(0, 12);
+      box.innerHTML = matches.length ? matches.map(c => `<div class="lookup-item" onclick="selectCustQuickLookup('${c.id}')"><div><strong>${esc(c.name)}</strong> • ${esc(c.phone)}</div><div>${c.membership && !c.membership.closed ? c.membership.tier : 'Non-Member'}</div></div>`).join('') : '<div class="lookup-item" style="color:var(--text-muted);">No matching customer.</div>';
+      box.style.display = 'block';
+    }
+    function selectCustQuickLookup(id) {
+      selectedCustLookupId = id;
+      const c = state.customers.find(x => x.id === id);
+      if (c) document.getElementById('custQuickLookupInput').value = `${c.name} (${c.phone})`;
+      document.getElementById('custQuickLookupResults').style.display = 'none';
+    }
+    function openSelectedCustomerProfilePopup() {
+      const q = (document.getElementById('custQuickLookupInput').value || '').trim().toLowerCase();
+      let c = state.customers.find(x => x.id === selectedCustLookupId);
+      if (!c && q) c = state.customers.find(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q));
+      if (!c) return toast('Search and select a customer first.');
+      const hasMem = c.membership && !c.membership.closed;
+      const wBal = (hasMem && isWalletActive(c.membership)) ? ((c.membership.walletBalance || 0) + (c.membership.carryWallet || 0)) : 0;
+      showPassportProfileModal(`Customer Profile — ${c.name}`, c.photo, [
+        ['Customer ID', c.id],
+        ['Full Name', c.name],
+        ['Mobile Number', c.phone],
+        ['Address', c.address || 'Not provided'],
+        ['Registered Date', c.regDate || '-'],
+        ['Membership', hasMem ? `${c.membership.tier} (${c.membership.number})` : 'MEMBERSHIP: NO'],
+        ['Wallet Balance', `₹${wBal.toLocaleString('en-IN')}`],
+        ['FY Spend / Total Spend', `₹${(c.fySpend || 0).toLocaleString('en-IN')} / ₹${(c.totalSpend || 0).toLocaleString('en-IN')}`]
+      ]);
+    }
+
+    function openSelectedMembershipProfilePopup() {
+      const c = state.customers.find(x => x.id === selectedMembershipCustomerId);
+      if (!c) return toast('Search and select a member in the lookup box first.');
+      const m = c.membership;
+      if (!m) {
+        return showPassportProfileModal(`Customer Profile — ${c.name}`, c.photo, [
+          ['Full Name', c.name],
+          ['Mobile Number', c.phone],
+          ['Membership Status', 'No Membership Active']
+        ]);
+      }
+      const wBal = isWalletActive(m) ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
+      showPassportProfileModal(`Member Passport Card — ${c.name}`, c.photo, [
+        ['Member Name', c.name],
+        ['Mobile Number', c.phone],
+        ['Membership Tier & No.', `${m.tier} (${m.number})`],
+        ['Status', m.closed ? 'CLOSED' : 'ACTIVE'],
+        ['Start Date', m.startDateIso || '-'],
+        ['Expiry Date', m.expiryDate || '-'],
+        ['Wallet Balance', `₹${wBal.toLocaleString('en-IN')}`],
+        ['Threshold Progress', `₹${(m.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(m.thresholdTarget || 0).toLocaleString('en-IN')}`]
+      ]);
+    }
+
+    function filterStaffQuickLookup() {
+      const box = document.getElementById('staffQuickLookupResults');
+      const q = (document.getElementById('staffQuickLookupInput').value || '').trim().toLowerCase();
+      const matches = state.staff.filter(s => !q || s.name.toLowerCase().includes(q) || (s.phone || '').includes(q)).slice(0, 12);
+      box.innerHTML = matches.length ? matches.map(s => `<div class="lookup-item" onclick="selectStaffQuickLookup('${s.id}')"><div><strong>${esc(s.name)}</strong> • ${esc(s.phone)}</div><div>₹${Number(s.salary || 0).toLocaleString('en-IN')}</div></div>`).join('') : '<div class="lookup-item" style="color:var(--text-muted);">No matching staff.</div>';
+      box.style.display = 'block';
+    }
+    function selectStaffQuickLookup(id) {
+      selectedStaffLookupId = id;
+      const s = state.staff.find(x => x.id === id);
+      if (s) document.getElementById('staffQuickLookupInput').value = `${s.name} (${s.phone})`;
+      document.getElementById('staffQuickLookupResults').style.display = 'none';
+    }
+    function openSelectedStaffProfilePopup() {
+      const q = (document.getElementById('staffQuickLookupInput').value || '').trim().toLowerCase();
+      let s = state.staff.find(x => x.id === selectedStaffLookupId);
+      if (!s && q) s = state.staff.find(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q));
+      if (!s) return toast('Search and select a staff member first.');
+      showPassportProfileModal(`Staff Profile — ${s.name}`, s.photo, [
+        ['Staff ID', s.id],
+        ['Full Name', s.name],
+        ['Mobile Number', s.phone],
+        ['Emergency Contact', s.emergencyPhone || '-'],
+        ['Address', s.address || '-'],
+        ['Date of Joining', s.joiningDate || '-'],
+        ['Date of Birth', s.dob || '-'],
+        ['Salary Package', `₹${Number(s.salary || 0).toLocaleString('en-IN')}`],
+        ['Last Payment', `${s.paymentDoneOn || 'Pending'} (${s.paymentMode || 'Cash'})`]
+      ]);
+    }
+
+    function filterStuQuickLookup() {
+      const box = document.getElementById('stuQuickLookupResults');
+      const q = (document.getElementById('stuQuickLookupInput').value || '').trim().toLowerCase();
+      const matches = state.students.filter(s => !q || s.name.toLowerCase().includes(q) || (s.phone || '').includes(q) || (s.course || '').toLowerCase().includes(q)).slice(0, 12);
+      box.innerHTML = matches.length ? matches.map(s => `<div class="lookup-item" onclick="selectStuQuickLookup('${s.id}')"><div><strong>${esc(s.name)}</strong> • ${esc(s.phone)}</div><div>${esc(s.course)}</div></div>`).join('') : '<div class="lookup-item" style="color:var(--text-muted);">No matching student.</div>';
+      box.style.display = 'block';
+    }
+    function selectStuQuickLookup(id) {
+      selectedStuLookupId = id;
+      const s = state.students.find(x => x.id === id);
+      if (s) document.getElementById('stuQuickLookupInput').value = `${s.name} (${s.phone})`;
+      document.getElementById('stuQuickLookupResults').style.display = 'none';
+    }
+    function openSelectedStuProfilePopup() {
+      const q = (document.getElementById('stuQuickLookupInput').value || '').trim().toLowerCase();
+      let s = state.students.find(x => x.id === selectedStuLookupId);
+      if (!s && q) s = state.students.find(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q));
+      if (!s) return toast('Search and select a student first.');
+      const due = Math.max(0, (Number(s.totalFee) || 0) - (Number(s.paidFee) || 0));
+      showPassportProfileModal(`Student Profile — ${s.name}`, s.photo, [
+        ['Student ID', s.id],
+        ['Full Name', s.name],
+        ['Mobile Number', s.phone],
+        ['Emergency Contact', s.emergencyPhone || '-'],
+        ['Address', s.address || '-'],
+        ['Course Enrolled', s.course],
+        ['Start / End Date', `${s.startDate || '-'} to ${s.endDate || '-'}`],
+        ['Total Fees / Paid', `₹${Number(s.totalFee || 0).toLocaleString('en-IN')} / ₹${Number(s.paidFee || 0).toLocaleString('en-IN')}`],
+        ['Payment Due', `₹${due.toLocaleString('en-IN')}`]
+      ]);
+    }
+
+    /* ================= CLOUD SYNC & BACKUP ================= */
     function buildMasterSheetTablesPayload() {
       return {
         Invoices: state.invoices.map(inv => ({
@@ -801,12 +1450,14 @@
         })),
         Staff: state.staff.map(st => ({
           Staff_ID: st.id, Name: st.name, Mobile: st.phone, Emergency_Contact: st.emergencyPhone || '', Address: st.address || '',
-          DOB: st.dob || '', Salary_Package: st.salary || 0, Payment_Done_On: st.paymentDoneOn || '', Status: st.status || 'Active'
+          Joining_Date: st.joiningDate || '', DOB: st.dob || '', Salary_Package: st.salary || 0, Payment_Done_On: st.paymentDoneOn || '',
+          Payment_Mode: st.paymentMode || 'Cash', Status: st.status || 'Active'
         })),
         Students: state.students.map(stu => ({
           Student_ID: stu.id, Name: stu.name, Mobile: stu.phone, Emergency_Contact: stu.emergencyPhone || '', Address: stu.address || '',
           Course: stu.course || '', Start_Date: stu.startDate || '', End_Date: stu.endDate || '', Fees: stu.totalFee || 0,
-          Payment_Done: stu.paidFee || 0, Remaining_Payment: Math.max(0, (stu.totalFee || 0) - (stu.paidFee || 0)), Status: stu.status || 'Active'
+          Payment_Done: stu.paidFee || 0, Remaining_Payment: Math.max(0, (stu.totalFee || 0) - (stu.paidFee || 0)),
+          Payment_Mode: stu.paymentMode || 'Cash', Status: stu.status || 'Active'
         })),
         Courses: state.courses.map(crs => ({ Course_ID: crs.id, Course_Name: crs.name, Fees: crs.fees || 0, Duration_Months: crs.durationMonths || 0 })),
         Expenses: state.expenses.map(e => ({ Expense_ID: e.id, Date: e.dateStr, Description: e.desc, Amount: e.amount || 0, Payment_Mode: e.mode || '' })),
@@ -820,7 +1471,7 @@
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const key = await deriveAesKey(pass, salt);
       const payload = JSON.stringify({
-        app: 'THE_VELVET_TRESS', version: '2.0.4', exportedAt: new Date().toISOString(),
+        app: 'THE_VELVET_TRESS', version: '2.2.0', exportedAt: new Date().toISOString(),
         customers: state.customers, catalogue: state.catalogue, invoices: state.invoices, expenses: state.expenses,
         journal: state.journal, audit: state.audit, staff: state.staff, students: state.students, courses: state.courses
       });
@@ -939,6 +1590,7 @@
       document.getElementById('lockHint').textContent = 'Default initial PIN: 2026 (Change in Settings after unlocking)';
       document.getElementById('memStartDateInput').value = todayIso();
       document.getElementById('memExpiryDateInput').value = addMonthsIso(todayIso(), 10);
+      document.getElementById('staffJoiningDate').value = todayIso();
       document.getElementById('stuStartDate').value = todayIso();
       document.getElementById('stuEndDate').value = addMonthsIso(todayIso(), 3);
       document.getElementById('staffPhotoPreview').src = DEFAULT_AVATAR;
@@ -960,6 +1612,8 @@
         if (sMap.showCustPhoto === undefined) sMap.showCustPhoto = true;
         if (sMap.showSignature === undefined) sMap.showSignature = true;
         if (sMap.autoSyncEnabled === undefined) sMap.autoSyncEnabled = true;
+        if (sMap.aiSeoEnabled === undefined) sMap.aiSeoEnabled = true;
+        if (sMap.gbpLinked === undefined) sMap.gbpLinked = false;
 
         state.settings = { ...state.settings, ...sMap };
         state.customers = await dbAll('customers');
@@ -1087,15 +1741,32 @@
       if (!isPrimary()) return toast('Read-only device.');
       const editId = document.getElementById('staffEditId').value, name = document.getElementById('staffName').value.trim(), phone = document.getElementById('staffPhone').value.trim();
       const emergencyPhone = document.getElementById('staffEmergencyPhone').value.trim(), address = document.getElementById('staffAddress').value.trim();
-      const dob = document.getElementById('staffDob').value || '', salary = Math.max(0, Number(document.getElementById('staffSalary').value) || 0), paymentDoneOn = document.getElementById('staffPaymentDoneOn').value || '';
+      const joiningDate = document.getElementById('staffJoiningDate').value || todayIso(), dob = document.getElementById('staffDob').value || '';
+      const salary = Math.max(0, Number(document.getElementById('staffSalary').value) || 0), paymentDoneOn = document.getElementById('staffPaymentDoneOn').value || '';
+      const paymentMode = document.getElementById('staffPayMode').value || 'Cash';
       if (!name || !phone) return toast('Staff name and mobile no. are required.');
       let st;
-      if (editId) { st = state.staff.find(x => x.id === editId); st.name = name; st.phone = phone; st.emergencyPhone = emergencyPhone; st.address = address; st.dob = dob; st.salary = salary; st.paymentDoneOn = paymentDoneOn; if (state.pendingStaffPhoto) st.photo = state.pendingStaffPhoto; await addAudit('STAFF_EDIT', `Updated staff ${st.name}`); }
-      else { st = { id: 'STF-' + (101 + state.staff.length), name, phone, emergencyPhone, address, dob, salary, paymentDoneOn, photo: state.pendingStaffPhoto || '', status: 'Active' }; state.staff.push(st); await addAudit('STAFF_ADD', `Added staff ${st.name}`); }
+      if (editId) {
+        st = state.staff.find(x => x.id === editId);
+        const wasPaid = Boolean(st.paymentDoneOn);
+        st.name = name; st.phone = phone; st.emergencyPhone = emergencyPhone; st.address = address; st.joiningDate = joiningDate; st.dob = dob; st.salary = salary; st.paymentDoneOn = paymentDoneOn; st.paymentMode = paymentMode;
+        if (state.pendingStaffPhoto) st.photo = state.pendingStaffPhoto;
+        if (!wasPaid && paymentDoneOn && salary > 0) {
+          await postJournal(st.id, 'STAFF_SALARY', paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', salary, `Salary paid: ${st.name}`);
+        }
+        await addAudit('STAFF_EDIT', `Updated staff ${st.name}`);
+      } else {
+        st = { id: 'STF-' + (101 + state.staff.length), name, phone, emergencyPhone, address, joiningDate, dob, salary, paymentDoneOn, paymentMode, photo: state.pendingStaffPhoto || '', status: 'Active' };
+        state.staff.push(st);
+        if (paymentDoneOn && salary > 0) {
+          await postJournal(st.id, 'STAFF_SALARY', paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', salary, `Salary paid: ${st.name}`);
+        }
+        await addAudit('STAFF_ADD', `Added staff ${st.name}`);
+      }
       await dbPut('staff', st); resetStaffForm(); refreshAll(); await queueOrAutoSync(); toast('Staff record saved!');
     }
-    function editStaff(id) { const st = state.staff.find(x => x.id === id); if (!st) return; document.getElementById('staffEditId').value = st.id; document.getElementById('staffName').value = st.name; document.getElementById('staffPhone').value = st.phone; document.getElementById('staffEmergencyPhone').value = st.emergencyPhone || ''; document.getElementById('staffAddress').value = st.address || ''; document.getElementById('staffDob').value = st.dob || ''; document.getElementById('staffSalary').value = st.salary || 0; document.getElementById('staffPaymentDoneOn').value = st.paymentDoneOn || ''; state.pendingStaffPhoto = st.photo || ''; document.getElementById('staffPhotoPreview').src = st.photo || DEFAULT_AVATAR; }
-    function resetStaffForm() { document.getElementById('staffEditId').value = ''; document.getElementById('staffName').value = ''; document.getElementById('staffPhone').value = ''; document.getElementById('staffEmergencyPhone').value = ''; document.getElementById('staffAddress').value = ''; document.getElementById('staffDob').value = ''; document.getElementById('staffSalary').value = 15000; document.getElementById('staffPaymentDoneOn').value = ''; clearStaffPhoto(); }
+    function editStaff(id) { const st = state.staff.find(x => x.id === id); if (!st) return; document.getElementById('staffEditId').value = st.id; document.getElementById('staffName').value = st.name; document.getElementById('staffPhone').value = st.phone; document.getElementById('staffEmergencyPhone').value = st.emergencyPhone || ''; document.getElementById('staffAddress').value = st.address || ''; document.getElementById('staffJoiningDate').value = st.joiningDate || ''; document.getElementById('staffDob').value = st.dob || ''; document.getElementById('staffSalary').value = st.salary || 0; document.getElementById('staffPaymentDoneOn').value = st.paymentDoneOn || ''; document.getElementById('staffPayMode').value = st.paymentMode || 'Cash'; state.pendingStaffPhoto = st.photo || ''; document.getElementById('staffPhotoPreview').src = st.photo || DEFAULT_AVATAR; }
+    function resetStaffForm() { document.getElementById('staffEditId').value = ''; document.getElementById('staffName').value = ''; document.getElementById('staffPhone').value = ''; document.getElementById('staffEmergencyPhone').value = ''; document.getElementById('staffAddress').value = ''; document.getElementById('staffJoiningDate').value = todayIso(); document.getElementById('staffDob').value = ''; document.getElementById('staffSalary').value = 15000; document.getElementById('staffPaymentDoneOn').value = ''; document.getElementById('staffPayMode').value = 'Cash'; clearStaffPhoto(); }
 
     function onStudentCourseChanged() { const crs = state.courses.find(x => x.name === document.getElementById('stuCourseSelect').value); if (crs) { document.getElementById('stuTotalFee').value = crs.fees; document.getElementById('stuEndDate').value = addMonthsIso(document.getElementById('stuStartDate').value || todayIso(), crs.durationMonths); } recalcStudentDatesAndFees(); }
     function recalcStudentDatesAndFees() { const t = Math.max(0, Number(document.getElementById('stuTotalFee').value) || 0), p = Math.max(0, Number(document.getElementById('stuPaidFee').value) || 0); document.getElementById('stuRemainingDisplay').value = `₹${Math.max(0, t - p).toLocaleString('en-IN')}`; }
@@ -1106,10 +1777,22 @@
       const emergencyPhone = document.getElementById('stuEmergencyPhone').value.trim(), address = document.getElementById('stuAddress').value.trim(), course = document.getElementById('stuCourseSelect').value.trim();
       const startDate = document.getElementById('stuStartDate').value || '', endDate = document.getElementById('stuEndDate').value || '';
       const totalFee = Math.max(0, Number(document.getElementById('stuTotalFee').value) || 0), paidFee = Math.max(0, Number(document.getElementById('stuPaidFee').value) || 0);
+      const paymentMode = document.getElementById('stuPayMode').value || 'Cash';
       if (!name || !phone || !course) return toast('Student name, mobile no., and course are required.');
       let stu;
-      if (editId) { stu = state.students.find(x => x.id === editId); stu.name = name; stu.phone = phone; stu.emergencyPhone = emergencyPhone; stu.address = address; stu.course = course; stu.startDate = startDate; stu.endDate = endDate; stu.totalFee = totalFee; stu.paidFee = paidFee; if (state.pendingStuPhoto) stu.photo = state.pendingStuPhoto; await addAudit('STUDENT_EDIT', `Updated student ${stu.name}`); }
-      else { stu = { id: 'STU-' + (101 + state.students.length), name, phone, emergencyPhone, address, course, startDate, endDate, totalFee, paidFee, photo: state.pendingStuPhoto || '', status: 'Active' }; state.students.push(stu); if (paidFee > 0) await postJournal(stu.id, 'CASH_OR_UPI', 'ACADEMY_FEE_INCOME', paidFee, `Initial academy fee: ${stu.name}`); await addAudit('STUDENT_ENROLL', `Enrolled student ${stu.name}`); }
+      if (editId) {
+        stu = state.students.find(x => x.id === editId);
+        const deltaPaid = Math.max(0, paidFee - (Number(stu.paidFee) || 0));
+        stu.name = name; stu.phone = phone; stu.emergencyPhone = emergencyPhone; stu.address = address; stu.course = course; stu.startDate = startDate; stu.endDate = endDate; stu.totalFee = totalFee; stu.paidFee = paidFee; stu.paymentMode = paymentMode;
+        if (state.pendingStuPhoto) stu.photo = state.pendingStuPhoto;
+        if (deltaPaid > 0) await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', deltaPaid, `Academy fee (${paymentMode}): ${stu.name}`);
+        await addAudit('STUDENT_EDIT', `Updated student ${stu.name}`);
+      } else {
+        stu = { id: 'STU-' + (101 + state.students.length), name, phone, emergencyPhone, address, course, startDate, endDate, totalFee, paidFee, paymentMode, photo: state.pendingStuPhoto || '', status: 'Active' };
+        state.students.push(stu);
+        if (paidFee > 0) await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', paidFee, `Initial academy fee (${paymentMode}): ${stu.name}`);
+        await addAudit('STUDENT_ENROLL', `Enrolled student ${stu.name}`);
+      }
       await dbPut('students', stu); resetStudentForm(); refreshAll(); await queueOrAutoSync(); toast('Student record saved!');
     }
 
@@ -1120,13 +1803,15 @@
       if (due <= 0) return toast('Remaining payment is already ₹0.');
       const amt = Math.max(0, Number(prompt(`Remaining payment for ${stu.name}: ₹${due}. Enter payment received (₹):`, String(due))) || 0);
       if (!amt) return;
-      stu.paidFee = (stu.paidFee || 0) + amt; await dbPut('students', stu);
-      await postJournal(stu.id, 'CASH_OR_UPI', 'ACADEMY_FEE_INCOME', amt, `Academy fee payment: ${stu.name}`);
-      await addAudit('STUDENT_FEE', `Collected ₹${amt} fee from ${stu.name}`); editStudent(stu.id); refreshAll(); await queueOrAutoSync(); toast(`Recorded ₹${amt} payment!`);
+      const modeInput = (prompt('Payment Mode (Cash / UPI / Card):', document.getElementById('stuPayMode').value || 'Cash') || 'Cash').trim();
+      const paymentMode = /^upi/i.test(modeInput) ? 'UPI' : (/^card/i.test(modeInput) ? 'Card' : 'Cash');
+      stu.paidFee = (stu.paidFee || 0) + amt; stu.paymentMode = paymentMode; await dbPut('students', stu);
+      await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', amt, `Academy fee payment (${paymentMode}): ${stu.name}`);
+      await addAudit('STUDENT_FEE', `Collected ₹${amt} (${paymentMode}) fee from ${stu.name}`); editStudent(stu.id); refreshAll(); await queueOrAutoSync(); toast(`Recorded ₹${amt} (${paymentMode}) payment!`);
     }
 
-    function editStudent(id) { const stu = state.students.find(x => x.id === id); if (!stu) return; document.getElementById('studentEditId').value = stu.id; document.getElementById('stuName').value = stu.name; document.getElementById('stuPhone').value = stu.phone; document.getElementById('stuEmergencyPhone').value = stu.emergencyPhone || ''; document.getElementById('stuAddress').value = stu.address || ''; document.getElementById('stuCourseSelect').value = stu.course || ''; document.getElementById('stuStartDate').value = stu.startDate || ''; document.getElementById('stuEndDate').value = stu.endDate || ''; document.getElementById('stuTotalFee').value = stu.totalFee || 0; document.getElementById('stuPaidFee').value = stu.paidFee || 0; state.pendingStuPhoto = stu.photo || ''; document.getElementById('stuPhotoPreview').src = stu.photo || DEFAULT_AVATAR; recalcStudentDatesAndFees(); }
-    function resetStudentForm() { document.getElementById('studentEditId').value = ''; document.getElementById('stuName').value = ''; document.getElementById('stuPhone').value = ''; document.getElementById('stuEmergencyPhone').value = ''; document.getElementById('stuAddress').value = ''; document.getElementById('stuCourseSelect').value = ''; document.getElementById('stuStartDate').value = todayIso(); document.getElementById('stuEndDate').value = addMonthsIso(todayIso(), 3); document.getElementById('stuTotalFee').value = 25000; document.getElementById('stuPaidFee').value = 0; clearStuPhoto(); recalcStudentDatesAndFees(); }
+    function editStudent(id) { const stu = state.students.find(x => x.id === id); if (!stu) return; document.getElementById('studentEditId').value = stu.id; document.getElementById('stuName').value = stu.name; document.getElementById('stuPhone').value = stu.phone; document.getElementById('stuEmergencyPhone').value = stu.emergencyPhone || ''; document.getElementById('stuAddress').value = stu.address || ''; document.getElementById('stuCourseSelect').value = stu.course || ''; document.getElementById('stuStartDate').value = stu.startDate || ''; document.getElementById('stuEndDate').value = stu.endDate || ''; document.getElementById('stuTotalFee').value = stu.totalFee || 0; document.getElementById('stuPaidFee').value = stu.paidFee || 0; document.getElementById('stuPayMode').value = stu.paymentMode || 'Cash'; state.pendingStuPhoto = stu.photo || ''; document.getElementById('stuPhotoPreview').src = stu.photo || DEFAULT_AVATAR; recalcStudentDatesAndFees(); }
+    function resetStudentForm() { document.getElementById('studentEditId').value = ''; document.getElementById('stuName').value = ''; document.getElementById('stuPhone').value = ''; document.getElementById('stuEmergencyPhone').value = ''; document.getElementById('stuAddress').value = ''; document.getElementById('stuCourseSelect').value = ''; document.getElementById('stuStartDate').value = todayIso(); document.getElementById('stuEndDate').value = addMonthsIso(todayIso(), 3); document.getElementById('stuTotalFee').value = 25000; document.getElementById('stuPaidFee').value = 0; document.getElementById('stuPayMode').value = 'Cash'; clearStuPhoto(); recalcStudentDatesAndFees(); }
 
     function toggleSpTypeFields() { const t = document.getElementById('spType').value; document.getElementById('spProductStockRow').style.display = t === 'Product' ? 'grid' : 'none'; document.getElementById('spFreeQuotaRow').style.display = t === 'Service' ? 'block' : 'none'; }
     function editServiceOrProduct(code) { const item = state.catalogue.find(x => x.code === code); if (!item) return; document.getElementById('spType').value = item.type; document.getElementById('spName').value = item.name; document.getElementById('spRate').value = item.rate; document.getElementById('spCode').value = item.code; document.getElementById('spCategory').value = item.category || 'Salon & Care'; document.getElementById('spDisc').value = item.discPct || 0; document.getElementById('spFreeGold').value = item.freeGold || 0; document.getElementById('spFreePlat').value = item.freePlatinum || 0; document.getElementById('spFreeDia').value = item.freeDiamond || 0; document.getElementById('spStockQty').value = item.stockQty || 0; document.getElementById('spMinStock').value = item.minStock || 3; document.getElementById('spCost').value = item.cost || 0; toggleSpTypeFields(); }
@@ -1156,7 +1841,8 @@
       try {
         if (file.name.toLowerCase().endsWith('.json')) rows = JSON.parse(text);
         else {
-          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const lines = text.split(/?
+/).map(l => l.trim()).filter(Boolean);
           rows = lines.map((line, i) => {
             const p = line.split(',').map(x => x.trim());
             if (i === 0 && p[0].toLowerCase() === 'name') return null;
@@ -1184,14 +1870,20 @@
     async function saveCustomer() {
       if (!isPrimary()) return toast('Read-only device.');
       const editId = document.getElementById('custEditId').value, name = document.getElementById('custName').value.trim(), phone = document.getElementById('custPhone').value.trim(), address = document.getElementById('custAddress').value.trim();
-      const initTier = document.getElementById('custInitTier').value, initDeposit = Math.max(0, Number(document.getElementById('custInitDeposit').value) || 0);
+      const initTier = document.getElementById('custInitTier').value, initDeposit = Math.max(0, Number(document.getElementById('custInitDeposit').value) || 0), initPayMode = document.getElementById('custInitPayMode').value || 'Cash';
       if (!name || !phone) return toast('Customer name and mobile number are mandatory.');
       if (!editId && initTier !== 'NONE') { if (initTier === 'GOLD' && initDeposit < 3000) return toast('GOLD minimum deposit is ₹3,000.'); if ((initTier === 'PLATINUM' || initTier === 'DIAMOND') && initDeposit < 5000) return toast(`${initTier} minimum deposit is ₹5,000.`); }
       const dup = state.customers.find(c => c.phone === phone && c.id !== editId);
       if (dup && !confirm(`Mobile ${phone} already exists for "${dup.name}". Save anyway?`)) return;
       let c;
       if (editId) { c = state.customers.find(x => x.id === editId); c.name = name; c.phone = phone; c.address = address; if (state.pendingCustPhoto) c.photo = state.pendingCustPhoto; await addAudit('CUSTOMER_EDIT', `Updated ${c.name}`); }
-      else { const startIso = todayIso(), expiryIso = addMonthsIso(startIso, 10), memObj = initTier !== 'NONE' ? buildMembershipObject(initTier, initDeposit, startIso, expiryIso, null) : null; c = { id: 'CID-' + (1001 + state.customers.length), name, phone, address, regDate: formatTodayDDMMYYYY(), photo: state.pendingCustPhoto || '', membership: memObj, creditEntries: [], totalSpend: memObj ? initDeposit : 0, fySpend: memObj ? initDeposit : 0 }; state.customers.push(c); if (memObj) await postJournal(memObj.number, 'CASH_OR_UPI', 'MEMBERSHIP_LIABILITY', initDeposit, `${initTier} deposit`); await addAudit('CUSTOMER_CREATE', `Registered ${c.name}`); }
+      else {
+        const startIso = todayIso(), expiryIso = addMonthsIso(startIso, 10), memObj = initTier !== 'NONE' ? buildMembershipObject(initTier, initDeposit, startIso, expiryIso, null) : null;
+        c = { id: 'CID-' + (1001 + state.customers.length), name, phone, address, regDate: formatTodayDDMMYYYY(), photo: state.pendingCustPhoto || '', membership: memObj, creditEntries: [], totalSpend: memObj ? initDeposit : 0, fySpend: memObj ? initDeposit : 0 };
+        state.customers.push(c);
+        if (memObj) await postJournal(memObj.number, initPayMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', initDeposit, `${initTier} deposit (${initPayMode})`);
+        await addAudit('CUSTOMER_CREATE', `Registered ${c.name}`);
+      }
       await dbPut('customers', c); resetCustomerForm(); refreshAll(); await queueOrAutoSync(); toast('Customer saved!');
     }
 
@@ -1206,7 +1898,14 @@
       box.style.display = 'block';
     }
 
-    document.addEventListener('click', (e) => { if (!e.target.closest('.lookup-wrap')) { const b1 = document.getElementById('invLookupResults'), b2 = document.getElementById('memLookupResults'); if (b1) b1.style.display = 'none'; if (b2) b2.style.display = 'none'; } });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.lookup-wrap')) {
+        ['invLookupResults', 'memLookupResults', 'custQuickLookupResults', 'staffQuickLookupResults', 'stuQuickLookupResults'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+      }
+    });
 
     function selectCustomerInMembershipTab(custId) {
       selectedMembershipCustomerId = custId; document.getElementById('memLookupResults').style.display = 'none';
@@ -1230,15 +1929,15 @@
     async function enrollNewMembership() {
       if (!isPrimary()) return toast('Read-only device.');
       const c = state.customers.find(x => x.id === selectedMembershipCustomerId); if (!c) return toast('Search and select a customer first.');
-      const plan = document.getElementById('memPlanSelect').value, deposit = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0);
+      const plan = document.getElementById('memPlanSelect').value, deposit = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0), payMode = document.getElementById('memPayModeSelect').value || 'Cash';
       const startIso = document.getElementById('memStartDateInput').value || todayIso(), expiryIso = document.getElementById('memExpiryDateInput').value || addMonthsIso(startIso, 10);
       if (plan === 'GOLD' && deposit < 3000) return toast('GOLD minimum deposit is ₹3,000.');
       if ((plan === 'PLATINUM' || plan === 'DIAMOND') && deposit < 5000) return toast(`${plan} minimum deposit is ₹5,000.`);
-      if (!confirm(`Confirm New ${plan} Membership Enrollment for ${c.name} with ₹${deposit}?`)) return;
+      if (!confirm(`Confirm New ${plan} Membership Enrollment for ${c.name} with ₹${deposit} (${payMode})?`)) return;
       c.membership = buildMembershipObject(plan, deposit, startIso, expiryIso, null);
       c.totalSpend = (c.totalSpend || 0) + deposit; c.fySpend = (c.fySpend || 0) + deposit;
-      await dbPut('customers', c); await postJournal(c.membership.number, 'CASH_OR_UPI', 'MEMBERSHIP_LIABILITY', deposit, `${plan} enrollment`);
-      await addAudit('MEMBERSHIP_ENROLL', `Enrolled ${c.name} in ${plan}`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); toast(`${plan} activated!`);
+      await dbPut('customers', c); await postJournal(c.membership.number, payMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', deposit, `${plan} enrollment (${payMode})`);
+      await addAudit('MEMBERSHIP_ENROLL', `Enrolled ${c.name} in ${plan} (${payMode})`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); toast(`${plan} activated (${payMode})!`);
     }
 
     async function saveEditedMembership() {
@@ -1255,13 +1954,13 @@
       if (!isPrimary()) return toast('Read-only device.');
       const c = state.customers.find(x => x.id === selectedMembershipCustomerId); if (!c || !c.membership) return toast('Select a member first.');
       const plan = document.getElementById('memPlanSelect').value; if (plan !== 'PLATINUM' && plan !== 'DIAMOND') return toast('GOLD is non-renewable.');
-      const pay = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0); if (pay < 5000) return toast(`Minimum renewal is ₹5,000.`);
+      const pay = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0), payMode = document.getElementById('memPayModeSelect').value || 'Cash'; if (pay < 5000) return toast(`Minimum renewal is ₹5,000.`);
       const oldMem = c.membership, carriedWallet = Math.max(0, oldMem.walletBalance || 0) + Math.max(0, oldMem.carryWallet || 0), newWallet = plan === 'PLATINUM' ? 14000 : 30000, newTarget = plan === 'PLATINUM' ? 10000 : 20000, startIso = todayIso(), expiryIso = addMonthsIso(startIso, 10);
-      if (!confirm(`Confirm ${plan} Renewal for ${c.name} with ₹${pay}?`)) return;
+      if (!confirm(`Confirm ${plan} Renewal for ${c.name} with ₹${pay} (${payMode})?`)) return;
       c.membership = { tier: plan, number: oldMem.number, startDateIso: startIso, expiryDate: expiryIso, closed: false, walletBalance: newWallet, carryWallet: carriedWallet, thresholdTarget: newTarget, thresholdProgress: pay, serviceUseCounts: {}, freeServicesUsed: {}, quotas: buildQuotasFromCatalogue(plan) };
       c.totalSpend = (c.totalSpend || 0) + pay; c.fySpend = (c.fySpend || 0) + pay;
-      await dbPut('customers', c); await postJournal(oldMem.number, 'CASH_OR_UPI', 'RENEWAL_LIABILITY', pay, `${plan} renewal`);
-      await addAudit('MEMBERSHIP_RENEW', `Renewed ${c.name} (${oldMem.number})`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); toast(`${plan} renewed!`);
+      await dbPut('customers', c); await postJournal(oldMem.number, payMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'RENEWAL_LIABILITY', pay, `${plan} renewal (${payMode})`);
+      await addAudit('MEMBERSHIP_RENEW', `Renewed ${c.name} (${oldMem.number}, ${payMode})`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); toast(`${plan} renewed (${payMode})!`);
     }
 
     async function closeExpiredGoldMembership() {
@@ -1438,7 +2137,9 @@
       const btn = document.getElementById('btnSaveInvoice'); if (btn.disabled) return;
       if (!state.billLines.length) return toast('Add at least one line item.');
       const calc = computeBillCalculation();
-      if (calc.remainingAmount > 0) { alert(`ERROR: Remaining Amount is ₹${calc.remainingAmount}.\n\nPlease enter full Amount Paid (₹${calc.customerPayable}) so Remaining Amount becomes ₹0. Invoice was NOT saved.`); return; }
+      if (calc.remainingAmount > 0) { alert(`ERROR: Remaining Amount is ₹${calc.remainingAmount}.
+
+Please enter full Amount Paid (₹${calc.customerPayable}) so Remaining Amount becomes ₹0. Invoice was NOT saved.`); return; }
       const custName = calc.c ? calc.c.name : (document.getElementById('invWalkinName').value.trim() || ''), custPhone = calc.c ? calc.c.phone : (document.getElementById('invWalkinPhone').value.trim() || '');
       if (!calc.c && !custName) return toast('Select a customer or enter Walk-In name.');
 
@@ -1463,14 +2164,50 @@
 
     function openSavedInvoiceModal(invId) { const inv = state.invoices.find(x => x.id === invId); if (!inv) return; activeBillForModal = inv; document.getElementById('billSheetContainer').innerHTML = buildReceiptHtml(inv); document.getElementById('billModal').style.display = 'flex'; }
     function downloadBillPdfFile() { if (!activeBillForModal) return; const prevTitle = document.title; document.title = `${activeBillForModal.dateStr}_${activeBillForModal.id}_THE_VELVET_TRESS`; window.print(); setTimeout(() => { document.title = prevTitle; }, 500); }
-    function shareBillPdfOnWhatsApp() {
+
+    /* Installed WhatsApp Business Deep Link + PDF Download + Pre-typed Message */
+    function shareBillPdfOnWhatsAppBusiness() {
       if (!activeBillForModal) return;
-      const inv = activeBillForModal, phoneDigits = (inv.customerPhone || '').replace(/\D/g, ''), waPhone = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
+      const inv = activeBillForModal;
+      const phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
+      const waPhone = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
       const memText = inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber}) | Wallet Left: ₹${inv.walletAfter ?? 0}` : 'MEMBERSHIP: NO';
-      const itemSummary = inv.lines.map(l => `• ${l.name} (${l.type}) x${l.qty}: ₹${l.lineTotal}`).join('\n');
-      const msg = `*THE VELVET TRESS* (PhoneX Mall, Rewari)\nInvoice: *${inv.id}* | Date: ${inv.dateStr}\nCustomer: ${inv.customerName} | ${memText}\n${itemSummary}\nTotal: ₹${inv.grossBill} | Paid: ₹${inv.amountPaid} | Remaining: ₹0\nAuthorised Signatory: Mukesh Kumari`;
+      const itemSummary = inv.lines.map(l => `• ${l.name} (${l.type}) x${l.qty}: ₹${l.lineTotal}`).join('
+');
+      const preTypedMsg = [
+        `Namaste ${inv.customerName}! ✨`,
+        `Thank you for visiting *THE VELVET TRESS* (PhoneX Mall, Rewari).`,
+        ``,
+        `*Bill / Invoice:* ${inv.id} (${inv.dateStr})`,
+        `*Membership:* ${memText}`,
+        `${itemSummary}`,
+        `*Gross Bill:* ₹${inv.grossBill} | *Paid (${inv.payMode}):* ₹${inv.amountPaid} | *Remaining:* ₹0`,
+        ``,
+        `📄 *To see your full signed PDF bill, please open/download the attached PDF receipt (${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.pdf).*`,
+        `Authorised Signatory: Mukesh Kumari`
+      ].join('
+');
+
+      // 1. Trigger Save/Download PDF receipt so it is ready on the tablet
       downloadBillPdfFile();
-      setTimeout(() => { window.open(waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank'); }, 400);
+
+      // 2. Open installed WhatsApp / WhatsApp Business app directly (avoiding web.whatsapp.com)
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const encoded = encodeURIComponent(preTypedMsg);
+      setTimeout(() => {
+        if (isAndroid) {
+          // Android intent targets installed WhatsApp Business (com.whatsapp.w4b) with fallback to standard WhatsApp
+          const intentUrl = waPhone
+            ? `intent://send?phone=${waPhone}&text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
+            : `intent://send?text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+          window.location.href = intentUrl;
+          setTimeout(() => {
+            window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
+          }, 700);
+        } else {
+          window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
+        }
+      }, 450);
     }
 
     function buildDonutSvg(valA, valB, colorA, colorB, centerTitle, centerVal) {
@@ -1503,7 +2240,7 @@
       if (!desc || amt <= 0) return toast('Enter expense description and amount.');
       const exp = { id: 'EXP-' + Date.now(), dateStr: formatTodayDDMMYYYY(), desc, amount: amt, mode };
       state.expenses.unshift(exp); await dbPut('expenses', exp); await postJournal(exp.id, 'SALON_EXPENSE', mode === 'Cash' ? 'CASH' : 'BANK_UPI', amt, `Expense: ${desc}`);
-      await addAudit('EXPENSE_POST', `${desc} — ₹${amt}`); document.getElementById('expDesc').value = ''; document.getElementById('expAmt').value = ''; refreshAll(); await queueOrAutoSync(); toast('Expense posted!');
+      await addAudit('EXPENSE_POST', `${desc} — ₹${amt} (${mode})`); document.getElementById('expDesc').value = ''; document.getElementById('expAmt').value = ''; refreshAll(); await queueOrAutoSync(); toast('Expense posted!');
     }
 
     async function deriveAesKey(pass, salt) { const mat = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' }, mat, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
@@ -1536,25 +2273,39 @@
     function refreshAll() {
       const today = formatTodayDDMMYYYY(); document.getElementById('dashTodayDateTag').textContent = today;
       const todayInvoices = state.invoices.filter(i => i.dateStr === today), todaySales = todayInvoices.reduce((s, i) => s + (i.grossBill || 0), 0);
-      const dueStudents = state.students.filter(s => Math.max(0, (s.totalFee || 0) - (s.paidFee || 0)) > 0);
+      const todayExpenditure = state.expenses.filter(e => e.dateStr === today).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const { totalCash } = computeCashLedger();
+
       const nextMo = getNextCalendarMonthInfo(); document.getElementById('nextMonthLabel').textContent = nextMo.label;
-      const expiringNextMonth = state.customers.filter(c => c.membership && c.membership.expiryDate && !c.membership.closed && c.membership.expiryDate.startsWith(nextMo.prefix));
-      const activeMemsCount = state.customers.filter(c => c.membership && !c.membership.closed).length;
-      const highSpenders = state.customers.filter(c => (c.fySpend || 0) > 20000).sort((a, b) => (b.fySpend || 0) - (a.fySpend || 0));
+      const activeMembers = state.customers.filter(c => c.membership && !c.membership.closed);
+      const diamondCount = activeMembers.filter(c => c.membership.tier === 'DIAMOND').length;
+      const platinumCount = activeMembers.filter(c => c.membership.tier === 'PLATINUM').length;
+      const goldCount = activeMembers.filter(c => c.membership.tier === 'GOLD').length;
+      const totalMemLiability = activeMembers.reduce((s, c) => s + (isWalletActive(c.membership) ? ((Number(c.membership.walletBalance) || 0) + (Number(c.membership.carryWallet) || 0)) : 0), 0);
+      const expiringNextMonth = activeMembers.filter(c => c.membership.expiryDate && c.membership.expiryDate.startsWith(nextMo.prefix));
 
+      const over20kCount = state.customers.filter(c => (Number(c.fySpend) || 0) > 20000).length;
+      const over25kCount = state.customers.filter(c => (Number(c.fySpend) || 0) > 25000).length;
+
+      // Update Dashboard 3-Card Rows
+      document.getElementById('kpiCashInHand').textContent = `₹${totalCash.toLocaleString('en-IN')}`;
       document.getElementById('kpiTodaySales').textContent = `₹${todaySales.toLocaleString('en-IN')}`;
-      document.getElementById('kpiTodayInvoicesCount').textContent = `Today's Invoices: ${todayInvoices.length}`;
-      document.getElementById('kpiActiveStudents').textContent = state.students.length;
-      document.getElementById('kpiStudentDueNote').textContent = `Fee Due Students: ${dueStudents.length}`;
-      document.getElementById('kpiNextMonthExpiries').textContent = expiringNextMonth.length;
-      document.getElementById('kpiActiveMembersNote').textContent = `Active Members: ${activeMemsCount}`;
-      document.getElementById('kpiHighSpenders').textContent = highSpenders.length;
+      document.getElementById('kpiTodayExpenditure').textContent = `₹${todayExpenditure.toLocaleString('en-IN')}`;
 
-      document.getElementById('dashTodayInvoicesBody').innerHTML = todayInvoices.length ? todayInvoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.timeStr || ''}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill.toLocaleString('en-IN')}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (PAID)</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices created today (${today}).</td></tr>`;
-      document.getElementById('expiryCountTag').textContent = `${expiringNextMonth.length} Expiring`;
-      document.getElementById('dashNextMonthExpiriesBody').innerHTML = expiringNextMonth.length ? expiringNextMonth.map(c => `<tr><td><strong>${esc(c.name)}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${esc(c.phone)}</span></td><td><span class="pill pill-${c.membership.tier}">${c.membership.tier}</span> ${c.membership.number}</td><td><strong>${c.membership.expiryDate}</strong></td><td><button type="button" class="btn btn-sm btn-outline" onclick="document.querySelectorAll('.nav-item')[4].click()">Manage</button></td></tr>`).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No memberships expiring in ${nextMo.label}.</td></tr>`;
-      document.getElementById('dashDueStudentsBody').innerHTML = dueStudents.length ? dueStudents.map(stu => { const due = Math.max(0, (stu.totalFee || 0) - (stu.paidFee || 0)); return `<tr><td><strong>${esc(stu.name)}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${esc(stu.phone)}</span></td><td>${esc(stu.course)}</td><td>₹${(stu.totalFee || 0).toLocaleString('en-IN')}</td><td>₹${(stu.paidFee || 0).toLocaleString('en-IN')}</td><td><span class="pill pill-partial">Remaining ₹${due.toLocaleString('en-IN')}</span></td></tr>`; }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No students with remaining payment.</td></tr>';
-      document.getElementById('dashHighSpendersBody').innerHTML = highSpenders.length ? highSpenders.map(c => { const sp = c.fySpend || 0, badge = sp > 25000 ? '<span class="pill pill-DIAMOND">&gt; ₹25,000 Elite Spender</span>' : '<span class="pill pill-GOLD">&gt; ₹20,000 Gold Spender</span>', hasMem = c.membership && !c.membership.closed; return `<tr><td><strong>${esc(c.name)}</strong> (${esc(c.id)})</td><td>${esc(c.phone)}</td><td>${hasMem ? `${c.membership.tier} (${c.membership.number})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${sp.toLocaleString('en-IN')}</strong></td><td>${badge}</td></tr>`; }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No customers above ₹20,000 yearly spend yet.</td></tr>';
+      document.getElementById('kpiTotalMembers').textContent = activeMembers.length;
+      document.getElementById('kpiDiamondMembers').textContent = diamondCount;
+      document.getElementById('kpiPlatinumMembers').textContent = platinumCount;
+      document.getElementById('kpiGoldMembers').textContent = goldCount;
+      document.getElementById('kpiMembershipLiability').textContent = `₹${totalMemLiability.toLocaleString('en-IN')}`;
+      document.getElementById('kpiNextMonthExpiries').textContent = expiringNextMonth.length;
+
+      document.getElementById('kpiTotalStaff').textContent = state.staff.length;
+      document.getElementById('kpiActiveStudents').textContent = state.students.length;
+
+      document.getElementById('kpiSpendOver20k').textContent = over20kCount;
+      document.getElementById('kpiSpendOver25k').textContent = over25kCount;
+
+      document.getElementById('dashTodayInvoicesBody').innerHTML = todayInvoices.length ? todayInvoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.timeStr || ''}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill.toLocaleString('en-IN')}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (${inv.payMode})</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices created today (${today}).</td></tr>`;
 
       const singleSel = document.getElementById('invSingleItemSelect'), pSingle = singleSel.value;
       singleSel.innerHTML = '<option value="">-- Choose Service or Product (e.g., Facial / Shampoo) --</option>' + state.catalogue.map(item => `<option value="${item.code}">${esc(item.name)} — ${item.type} (₹${item.rate})</option>`).join('');
@@ -1571,15 +2322,220 @@
       stuCourseSel.value = pStuCrs;
 
       document.getElementById('coursesTableBody').innerHTML = state.courses.length ? state.courses.map((crs, idx) => `<tr><td>${idx + 1}</td><td><strong>${esc(crs.name)}</strong></td><td>₹${Number(crs.fees || 0).toLocaleString('en-IN')}</td><td>${crs.durationMonths} Months</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editCourse('${crs.id}')">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No courses added yet.</td></tr>';
-      document.getElementById('staffTableBody').innerHTML = state.staff.length ? state.staff.map(st => `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(st.name)}</strong></div></td><td>Mob: ${esc(st.phone)}<br><span style="font-size:0.74rem;color:var(--text-muted);">Emg: ${esc(st.emergencyPhone || '-')}</span></td><td>${esc(st.address || '-')}<br><span style="font-size:0.74rem;color:var(--text-muted);">DOB: ${esc(st.dob || '-')}</span></td><td><strong>₹${Number(st.salary || 0).toLocaleString('en-IN')}</strong></td><td>${esc(st.paymentDoneOn || '-')}</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStaff('${st.id}')">Edit</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No staff records yet.</td></tr>';
-      document.getElementById('studentsTableBody').innerHTML = state.students.length ? state.students.map(stu => { const totalFee = Number(stu.totalFee || 0), paidFee = Number(stu.paidFee || 0), remFee = Math.max(0, totalFee - paidFee); return `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(stu.name)}</strong></div></td><td>Mob: ${esc(stu.phone)}<br><span style="font-size:0.74rem;color:var(--text-muted);">Emg: ${esc(stu.emergencyPhone || '-')}</span></td><td>${esc(stu.address || '-')}</td><td><strong>${esc(stu.course)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">${esc(stu.startDate || '-')} → ${esc(stu.endDate || '-')}</span></td><td>Fees: ₹${totalFee.toLocaleString('en-IN')}<br>Paid: ₹${paidFee.toLocaleString('en-IN')}<br><span class="pill ${remFee > 0 ? 'pill-partial' : 'pill-paid'}">Rem: ₹${remFee.toLocaleString('en-IN')}</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStudent('${stu.id}')">Edit</button></td></tr>`; }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No student records yet.</td></tr>';
-      document.getElementById('allInvoicesLedgerBody').innerHTML = state.invoices.length ? state.invoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.dateStr}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (PAID)</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices recorded yet.</td></tr>';
+      document.getElementById('staffTableBody').innerHTML = state.staff.length ? state.staff.map(st => `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(st.name)}</strong></div></td><td>${esc(st.phone)}</td><td>${esc(st.joiningDate || '-')}</td><td><strong>₹${Number(st.salary || 0).toLocaleString('en-IN')}</strong></td><td>${esc(st.paymentDoneOn || '-')} (${esc(st.paymentMode || 'Cash')})</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStaff('${st.id}')">Edit</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No staff records yet.</td></tr>';
+      document.getElementById('studentsTableBody').innerHTML = state.students.length ? state.students.map(stu => { const totalFee = Number(stu.totalFee || 0), paidFee = Number(stu.paidFee || 0), remFee = Math.max(0, totalFee - paidFee); return `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(stu.name)}</strong></div></td><td>${esc(stu.phone)}</td><td><strong>${esc(stu.course)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">End: ${esc(stu.endDate || '-')}</span></td><td>Fees: ₹${totalFee.toLocaleString('en-IN')}<br>Paid: ₹${paidFee.toLocaleString('en-IN')} (${esc(stu.paymentMode || 'Cash')})<br><span class="pill ${remFee > 0 ? 'pill-partial' : 'pill-paid'}">Due: ₹${remFee.toLocaleString('en-IN')}</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStudent('${stu.id}')">Edit</button></td></tr>`; }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No student records yet.</td></tr>';
+      document.getElementById('allInvoicesLedgerBody').innerHTML = state.invoices.length ? state.invoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.dateStr}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (${inv.payMode})</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices recorded yet.</td></tr>';
 
       const totalExp = state.expenses.reduce((s, e) => s + (e.amount || 0), 0), totalPaid = state.invoices.reduce((s, i) => s + (i.amountPaid || 0), 0);
-      document.getElementById('accountingSummaryBox').innerHTML = `<div class="sum-row"><span>Total Invoice Receipts:</span><strong>₹${totalPaid.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Recorded Expenditure:</span><strong>₹${totalExp.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Journal Entries Posted:</span><strong>${state.journal.length}</strong></div>`;
+      document.getElementById('accountingSummaryBox').innerHTML = `<div class="sum-row"><span>Cash in Hand (Net):</span><strong>₹${totalCash.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Invoice Receipts:</span><strong>₹${totalPaid.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Recorded Expenditure:</span><strong>₹${totalExp.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Journal Entries Posted:</span><strong>${state.journal.length}</strong></div>`;
       document.getElementById('auditBody').innerHTML = state.audit.length ? state.audit.slice(0, 30).map(a => `<tr><td>${a.time}</td><td><strong>${esc(a.event)}</strong></td><td>${esc(a.details)}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No audit entries yet.</td></tr>';
 
-      renderComparisonCharts(); renderBillLines(); renderMembershipView();
+      renderComparisonCharts(); renderBillLines(); renderMembershipView(); renderAiSeoAdvisorUI();
+    }
+
+    async function setAiSeoEnabled(enabled) {
+      await saveSetting('aiSeoEnabled', Boolean(enabled));
+      const chk = document.getElementById('toggleAiSeoEnabled');
+      if (chk) chk.checked = Boolean(enabled);
+      renderAiSeoAdvisorUI();
+      await addAudit('AI_SEO_TOGGLE', enabled ? 'Enabled AI SEO Advisor' : 'Turned OFF AI SEO Advisor');
+      toast(enabled ? 'AI SEO Advisor enabled (anonymized mode).' : 'AI SEO Advisor turned OFF.');
+    }
+
+    async function toggleGbpLinkedStatus(linked) {
+      await saveSetting('gbpLinked', Boolean(linked));
+      renderAiSeoAdvisorUI();
+      toast(linked ? 'Marked Google Business Profile as linked.' : 'GBP set to Link Later (60-day wait mode).');
+    }
+
+    function buildAnonymizedSalonSummary() {
+      let srvRev = 0, prdRev = 0;
+      const serviceCounts = {};
+      for (const inv of state.invoices) {
+        for (const l of (inv.lines || [])) {
+          const amt = Number(l.lineTotal) || 0;
+          if (l.type === 'Service') {
+            srvRev += amt;
+            serviceCounts[l.name] = (serviceCounts[l.name] || 0) + (Number(l.qty) || 1);
+          } else if (l.type === 'Product') {
+            prdRev += amt;
+          }
+        }
+      }
+      const sortedServices = Object.entries(serviceCounts)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count);
+      const allServiceNames = state.catalogue.filter(x => x.type === 'Service').map(x => x.name);
+      const lowDemandServices = allServiceNames.filter(n => !serviceCounts[n]).slice(0, 5);
+      const activeMembersCount = state.customers.filter(c => c.membership && !c.membership.closed).length;
+
+      return {
+        salonName: 'THE VELVET TRESS',
+        location: 'PhoneX Mall, Rewari, Haryana 123401',
+        totalInvoicesCount: state.invoices.length,
+        serviceRevenueTotal: srvRev,
+        productRevenueTotal: prdRev,
+        activeMembersCount,
+        topServices: sortedServices.slice(0, 6),
+        lowDemandServices,
+        gbpLinked: Boolean(state.settings.gbpLinked),
+        socialNotes: (document.getElementById('seoFocusNoteInput')?.value || '').trim().slice(0, 250)
+      };
+    }
+
+    function generateLocalOfflineSeoAdvice(anon) {
+      const slowItem = (anon.lowDemandServices && anon.lowDemandServices[0]) || 'Hair Spa & Keratin Treatment';
+      const topItem = (anon.topServices && anon.topServices[0] && anon.topServices[0].name) || 'Bridal & Skin Care';
+      const score = Math.min(96, 74 + (anon.gbpLinked ? 10 : 0) + (anon.totalInvoicesCount > 0 ? 6 : 0) + (anon.activeMembersCount > 0 ? 4 : 0));
+      return {
+        seoScore: score,
+        gbpPostIdea: `Glow this week at THE VELVET TRESS, PhoneX Mall, Rewari! Book our signature ${slowItem} or Bridal & Skin Rituals with complimentary consultation and free mall parking. Call 9588523830 to reserve your slot.`,
+        instagramReelIdea: `9:16 Before-and-After Reel showcasing ${topItem} & ${slowItem} at PhoneX Mall, Rewari. Hook: "Rewari brides & beauty lovers—see this transformation in 15 seconds!" Hashtags: #TheVelvetTress #RewariSalon #BridalMakeupRewari #HairCareRewari #PhoneXMall`,
+        whatsappPromoTemplate: `Pamper • Care • Glow ✨ Special weekday privilege at THE VELVET TRESS (PhoneX Mall, Rewari): Enjoy priority styling on ${slowItem} & Hair Care. Reply YES to reserve your appointment!`,
+        localKeywords: [
+          'Best ladies beauty salon in Rewari',
+          'Bridal makeup artist PhoneX Mall Rewari',
+          slowItem + ' in Rewari Haryana',
+          'Beauty academy courses in Rewari'
+        ],
+        reviewReplyDraft: ''
+      };
+    }
+
+    function buildLocalReviewReply(rating, reviewText) {
+      const r = Number(rating) || 5;
+      const snippet = String(reviewText || '').trim();
+      const mentionsBridal = /bridal|makeup/i.test(snippet);
+      const mentionsHair = /hair|keratin|spa|color|cut/i.test(snippet);
+      const serviceTag = mentionsBridal ? 'bridal and makeup' : (mentionsHair ? 'hair care and styling' : 'beauty and salon');
+      if (r >= 4) {
+        return `Thank you so much for your ${r}-star review! We are delighted you loved your ${serviceTag} experience at THE VELVET TRESS, PhoneX Mall, Rewari. Our team looks forward to pampering you again soon!`;
+      }
+      return `Thank you for sharing your feedback with THE VELVET TRESS, PhoneX Mall, Rewari. We value every guest experience and would appreciate the opportunity to make things right—please reach us directly at 9588523830 so our salon manager can assist you personally.`;
+    }
+
+    async function runPrivacySafeSeoAnalysis() {
+      if (state.settings.aiSeoEnabled === false) return toast('Turn ON AI SEO Advisor first.');
+      const anon = buildAnonymizedSalonSummary();
+      const pubText = (document.getElementById('seoPublicReviewInput')?.value || '').trim();
+      const pubRating = Number(document.getElementById('seoReviewRating')?.value) || 5;
+      const publicReview = pubText ? { rating: pubRating, reviewText: pubText } : null;
+
+      let advice = generateLocalOfflineSeoAdvice(anon);
+      if (publicReview) advice.reviewReplyDraft = buildLocalReviewReply(pubRating, pubText);
+      let runLabel = `${formatTodayDDMMYYYY()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} (Local Engine)`;
+
+      const url = (state.settings.scriptUrl || '').trim();
+      const apiPin = (state.settings.apiPin || '').trim();
+      if (url && navigator.onLine) {
+        try {
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              pin: apiPin,
+              action: 'ai_seo_analyze',
+              anonymizedSummary: anon,
+              publicReview
+            })
+          });
+          const res = await resp.json();
+          if (res.ok && res.advice) {
+            advice = { ...advice, ...res.advice };
+            runLabel = `${res.timestamp || formatTodayDDMMYYYY()} (Gemini AI + Sheet)`;
+          }
+        } catch (e) {}
+      }
+
+      if (advice.reviewReplyDraft && document.getElementById('seoReviewReplyOutput')) {
+        document.getElementById('seoReviewReplyOutput').value = advice.reviewReplyDraft;
+      }
+      await saveSetting('lastAiSeoRun', runLabel);
+      await saveSetting('lastAiSeoAdvice', advice);
+      await addAudit('AI_SEO_RUN', `Ran anonymized AI SEO analysis (${runLabel})`);
+      renderAiSeoAdvisorUI();
+      toast('Local SEO & marketing suggestions updated!');
+    }
+
+    function draftPublicReviewReply() {
+      if (state.settings.aiSeoEnabled === false) return toast('Turn ON AI SEO Advisor first.');
+      const pubText = (document.getElementById('seoPublicReviewInput')?.value || '').trim();
+      if (!pubText) return toast('Paste a public Google review first.');
+      const pubRating = Number(document.getElementById('seoReviewRating')?.value) || 5;
+      const draft = buildLocalReviewReply(pubRating, pubText);
+      document.getElementById('seoReviewReplyOutput').value = draft;
+      if ((state.settings.scriptUrl || '').trim() && navigator.onLine) {
+        runPrivacySafeSeoAnalysis();
+      } else {
+        toast('SEO-friendly owner reply drafted!');
+      }
+    }
+
+    function copyReviewReplyDraft() {
+      const txt = (document.getElementById('seoReviewReplyOutput')?.value || '').trim();
+      if (!txt) return toast('Draft a reply first.');
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      toast('Review reply copied to clipboard!');
+    }
+
+    async function pullLatestScheduledSeo() {
+      const url = (state.settings.scriptUrl || '').trim();
+      const apiPin = (state.settings.apiPin || '').trim();
+      if (!url) return toast('Link your Google Apps Script Web App URL in Settings & Branding first.');
+      try {
+        const resp = await fetch(`${url}?action=latest_ai_seo&pin=${encodeURIComponent(apiPin)}`);
+        const res = await resp.json();
+        if (!res.ok || !res.latest) return toast('No scheduled AI SEO run found in Google Sheet yet.');
+        const parsedAdvice = JSON.parse(res.latest.recommendations || '{}');
+        await saveSetting('lastAiSeoRun', `${res.latest.timestamp} (${res.latest.mode})`);
+        await saveSetting('lastAiSeoAdvice', parsedAdvice);
+        renderAiSeoAdvisorUI();
+        toast('Loaded latest scheduled AI SEO report from Master Sheet!');
+      } catch (e) {
+        toast('Could not load scheduled AI SEO report.');
+      }
+    }
+
+    function renderAiSeoAdvisorUI() {
+      const enabled = state.settings.aiSeoEnabled !== false;
+      const navBtn = document.getElementById('navAiSeoBtn');
+      const setChk = document.getElementById('toggleAiSeoEnabled');
+      const gbpChk = document.getElementById('toggleGbpLinked');
+      if (navBtn) navBtn.style.display = enabled ? 'flex' : 'none';
+      if (setChk) setChk.checked = enabled;
+      if (gbpChk) gbpChk.checked = Boolean(state.settings.gbpLinked);
+
+      const disBanner = document.getElementById('aiSeoDisabledBanner');
+      const actWork = document.getElementById('aiSeoActiveWorkspace');
+      if (disBanner) disBanner.style.display = enabled ? 'none' : 'block';
+      if (actWork) actWork.style.display = enabled ? 'block' : 'none';
+      if (!enabled) return;
+
+      const anon = buildAnonymizedSalonSummary();
+      const advice = state.settings.lastAiSeoAdvice || generateLocalOfflineSeoAdvice(anon);
+      document.getElementById('seoScoreVal').textContent = `${advice.seoScore || 80} / 100`;
+      document.getElementById('seoLastRunNote').textContent = `Last Run: ${state.settings.lastAiSeoRun || 'Ready (Local)'}`;
+      document.getElementById('seoGbpStatusVal').textContent = state.settings.gbpLinked ? 'GBP Linked (Active)' : 'Link Later (60-Day Wait)';
+      document.getElementById('seoGbpTagInput').value = state.settings.gbpLinked ? 'GBP Linked (Ready)' : 'Pending 60-Day Link (Copy-Paste Mode)';
+
+      const payloadBox = document.getElementById('seoPreviewPayloadBox');
+      if (payloadBox) {
+        payloadBox.textContent = `Anonymized Payload Preview: Invoices=${anon.totalInvoicesCount}, ServiceSales=₹${anon.serviceRevenueTotal}, ProductSales=₹${anon.productRevenueTotal}, ActiveMembers=${anon.activeMembersCount}, TopServices=${anon.topServices.map(x => x.name + '(' + x.count + ')').join(', ') || 'None'}`;
+      }
+
+      const kwHtml = (advice.localKeywords || []).map(k => `<span class="pill pill-GOLD" style="margin:2px 6px 2px 0;">${esc(k)}</span>`).join('');
+      const recBox = document.getElementById('seoRecommendationsBox');
+      if (recBox) {
+        recBox.innerHTML = `
+          <div class="sum-row"><span><strong>Google Business Profile Post Idea:</strong></span></div>
+          <p style="margin:6px 0 12px;background:#fbf4e6;padding:10px;border-radius:8px;border:1px solid var(--border-gold);">${esc(advice.gbpPostIdea || '')}</p>
+          <div class="sum-row"><span><strong>Instagram 9:16 Reel & Local SEO Hook:</strong></span></div>
+          <p style="margin:6px 0 12px;background:#fbf4e6;padding:10px;border-radius:8px;border:1px solid var(--border-gold);">${esc(advice.instagramReelIdea || '')}</p>
+          <div class="sum-row"><span><strong>WhatsApp Broadcast Copy (Opted-In Clients Only):</strong></span></div>
+          <p style="margin:6px 0 12px;background:#fbf4e6;padding:10px;border-radius:8px;border:1px solid var(--border-gold);">${esc(advice.whatsappPromoTemplate || '')}</p>
+          <div class="sum-row"><span><strong>Target Local Rewari Keywords:</strong></span><div>${kwHtml}</div></div>
+        `;
+      }
     }
 
     function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400); }
