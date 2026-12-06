@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.2.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.3.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -66,7 +66,32 @@
     .grid-3-equal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .grid-invoice { display: grid; grid-template-columns: 1.44fr 0.86fr; gap: 16px; }
     @media (max-width: 1050px) { .grid-3-equal { grid-template-columns: 1fr; } }
-    @media (max-width: 980px) { .grid-2-equal, .grid-invoice { grid-template-columns: 1fr; } aside.sidebar { width: 72px; min-width: 72px; } .nav-item span, .brand-name, .brand-tagline, .sidebar-footer { display: none; } .nav-item { justify-content: center; padding: 12px; } }
+    @media (max-width: 980px) {
+      .grid-2-equal, .grid-invoice { grid-template-columns: 1fr; }
+      aside.sidebar { width: 138px; min-width: 138px; flex-shrink: 0; }
+      .brand-crest { padding: 10px 6px; }
+      .brand-logo-img { width: 42px; height: 42px; }
+      .brand-name { font-size: 0.78rem; }
+      .brand-tagline, .sidebar-footer { display: none; }
+      .nav-list { padding: 6px 6px; }
+      .nav-item { padding: 8px 8px; font-size: 0.76rem; line-height: 1.2; white-space: normal; word-break: break-word; }
+      .nav-item span { display: inline !important; }
+      .content-area { padding: 12px 12px; }
+      .top-banner { padding: 10px 12px; }
+      .page-heading { font-size: 1.25rem; }
+    }
+    @media (max-width: 520px) {
+      aside.sidebar { width: 108px; min-width: 108px; }
+      .nav-item { padding: 7px 6px; font-size: 0.71rem; }
+      .brand-name { font-size: 0.70rem; }
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .cal-day-hdr { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--maroon); padding: 4px 0; }
+    .cal-cell { min-height: 54px; border: 1.5px solid var(--border-gold); border-radius: 9px; background: #fff; padding: 5px; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; font-size: 0.82rem; font-weight: 700; color: var(--text-dark); }
+    .cal-cell:hover { border-color: var(--gold); background: #fbf4e6; }
+    .cal-cell.selected { background: linear-gradient(135deg, #4b1120 0%, #6d1b30 100%); color: #f8e2b4; border-color: var(--gold); }
+    .cal-cell.empty { background: transparent; border: none; cursor: default; }
+    .cal-badge { display: inline-block; background: var(--gold); color: #28070f; font-size: 0.68rem; font-weight: 800; border-radius: 999px; padding: 1px 6px; align-self: flex-end; }
     .customer-strip { background: linear-gradient(135deg, #fffdf8 0%, #f6ead4 100%); border: 1px solid var(--border-gold); border-radius: var(--radius); padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; box-shadow: var(--shadow-hd); }
     .avatar-hd { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--gold); background: #efe2cc; }
     .passport-photo { width: 96px; height: 116px; border-radius: 10px; object-fit: cover; border: 2.5px solid var(--gold); background: #efe2cc; flex-shrink: 0; }
@@ -121,7 +146,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.2.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.3.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -177,7 +202,10 @@
         <!-- 1st Row: Financial Information (3 Cards) -->
         <div class="dash-section-label">
           <span>1. Financial Information</span>
-          <button type="button" class="btn btn-sm btn-maroon write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-gold write-control" onclick="openAddAppointmentModal()">+ Add Appointment</button>
+            <button type="button" class="btn btn-sm btn-maroon write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
+          </div>
         </div>
         <div class="grid-3-cards">
           <div class="kpi-card clickable" onclick="openCashInHandModal()" title="Click to inspect Cash-in-Hand transactions by date">
@@ -259,9 +287,9 @@
           </div>
         </div>
 
-        <!-- 3rd Row: Staff and Students (Max 3 Cards) -->
+        <!-- 3rd Row: Staff, Students & Appointments (3 Cards) -->
         <div class="dash-section-label">
-          <span>3. Staff &amp; Students (Tap Card for Details)</span>
+          <span>3. Staff, Students &amp; Appointments (Tap Card for Details / Calendar)</span>
         </div>
         <div class="grid-3-cards">
           <div class="kpi-card clickable" onclick="openStaffListModal()">
@@ -278,6 +306,14 @@
               <div class="kpi-label">Students</div>
               <div class="kpi-value" id="kpiActiveStudents">0</div>
               <div class="kpi-note">Name, Mobile, Course, End &amp; Due</div>
+            </div>
+          </div>
+          <div class="kpi-card clickable" onclick="openAppointmentCalendarModal()">
+            <div class="kpi-icon">📅</div>
+            <div>
+              <div class="kpi-label">Appointments</div>
+              <div class="kpi-value" id="kpiTodayAppointments">0</div>
+              <div class="kpi-note">Tap to open Appointment Calendar</div>
             </div>
           </div>
         </div>
@@ -965,7 +1001,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.2.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.3.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -996,7 +1032,7 @@
 
   <script>
     const DB_NAME = 'velvet_tress_pos_v220';
-    const DB_VERSION = 1;
+    const DB_VERSION = 2;
     let db = null, activeBillForModal = null, selectedInvoiceCustomerId = '', selectedMembershipCustomerId = '', selectedCustLookupId = '', selectedStaffLookupId = '', selectedStuLookupId = '', failedPinAttempts = 0, pinLockUntil = 0, fallbackPinHash = null;
 
     const DEFAULT_LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='37' fill='%234a1220' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M27 55C27 41 33 25 45 22C41 30 42 37 49 41C44 44 41 50 42 56' stroke='%23f3d69c' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E";
@@ -1024,7 +1060,7 @@
         invoiceSeq: 1, showLogo: true, showCustPhoto: true, showSignature: true, logoUrl: '', signatureUrl: ''
       },
       customers: [], catalogue: [], invoices: [], expenses: [], journal: [], audit: [],
-      staff: [], students: [], courses: [], billLines: [], pendingCustPhoto: '', pendingStaffPhoto: '', pendingStuPhoto: ''
+      staff: [], students: [], courses: [], appointments: [], billLines: [], pendingCustPhoto: '', pendingStaffPhoto: '', pendingStuPhoto: '', pendingApptPhoto: '', activeCalMonthIso: '', selectedCalDateIso: ''
     };
 
     function getDeviceId() { let id = localStorage.getItem('vt_device_id_v220'); if (!id) { id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase(); localStorage.setItem('vt_device_id_v220', id); } return id; }
@@ -1039,7 +1075,7 @@
           const req = indexedDB.open(DB_NAME, DB_VERSION);
           req.onupgradeneeded = (e) => {
             const d = e.target.result;
-            ['settings', 'customers', 'catalogue', 'invoices', 'expenses', 'journal', 'audit', 'staff', 'students', 'courses'].forEach(name => {
+            ['settings', 'customers', 'catalogue', 'invoices', 'expenses', 'journal', 'audit', 'staff', 'students', 'courses', 'appointments'].forEach(name => {
               const kp = name === 'settings' ? 'key' : name === 'catalogue' ? 'code' : 'id';
               if (!d.objectStoreNames.contains(name)) d.createObjectStore(name, { keyPath: kp });
             });
@@ -1460,6 +1496,14 @@
           Payment_Mode: stu.paymentMode || 'Cash', Status: stu.status || 'Active'
         })),
         Courses: state.courses.map(crs => ({ Course_ID: crs.id, Course_Name: crs.name, Fees: crs.fees || 0, Duration_Months: crs.durationMonths || 0 })),
+        Appointments: state.appointments.map(ap => ({
+          Appointment_ID: ap.id, Date: ap.dateIso, Time: ap.timeStr, Customer_ID: ap.customerId || '',
+          Customer_Name: ap.name, Mobile: ap.phone, Service: ap.serviceName, Service_Rate: ap.serviceRate || 0,
+          Discount_Amount: ap.discountAmt || 0, Net_Service_Amount: ap.netServiceAmt || 0,
+          Wallet_Deducted: ap.walletDed || 0, Advance_Paid: ap.advancePaid || 0, Balance_Due_On_Visit: ap.balanceDue || 0,
+          Payment_Mode: ap.payMode || 'Cash', Status: ap.status || 'Scheduled', Invoice_ID: ap.invoiceId || '',
+          Reschedule_Count: ap.rescheduleCount || 0
+        })),
         Expenses: state.expenses.map(e => ({ Expense_ID: e.id, Date: e.dateStr, Description: e.desc, Amount: e.amount || 0, Payment_Mode: e.mode || '' })),
         Journal: state.journal.map(j => ({ Journal_ID: j.id, Date: j.date, Reference_ID: j.refId, Debit_Account: j.debit, Credit_Account: j.credit, Amount: j.amount || 0, Memo: j.memo || '' })),
         Audit_Log: state.audit.slice(0, 300).map(a => ({ Audit_ID: a.id, Timestamp: a.time, Event: a.event, Details: a.details }))
@@ -1473,7 +1517,7 @@
       const payload = JSON.stringify({
         app: 'THE_VELVET_TRESS', version: '2.2.0', exportedAt: new Date().toISOString(),
         customers: state.customers, catalogue: state.catalogue, invoices: state.invoices, expenses: state.expenses,
-        journal: state.journal, audit: state.audit, staff: state.staff, students: state.students, courses: state.courses
+        journal: state.journal, audit: state.audit, staff: state.staff, students: state.students, courses: state.courses, appointments: state.appointments
       });
       const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(payload));
       return JSON.stringify({ format: 'VTENC_V1', salt: btoa(String.fromCharCode(...salt)), iv: btoa(String.fromCharCode(...iv)), ciphertext: btoa(String.fromCharCode(...new Uint8Array(cipher))) });
@@ -1618,7 +1662,7 @@
         if (dbCat.length) state.catalogue = dbCat; else for (const item of INITIAL_CATALOGUE) await dbPut('catalogue', item);
         state.invoices = await dbAll('invoices'); state.expenses = await dbAll('expenses');
         state.journal = await dbAll('journal'); state.audit = await dbAll('audit');
-        state.staff = await dbAll('staff'); state.students = await dbAll('students');
+        state.staff = await dbAll('staff'); state.students = await dbAll('students'); state.appointments = await dbAll('appointments');
         const dbCrs = await dbAll('courses');
         if (dbCrs.length) state.courses = dbCrs; else for (const crs of INITIAL_COURSES) await dbPut('courses', crs);
       } else {
@@ -2137,7 +2181,7 @@
       const prdRow = inv.hasProductLine ? `<div class="sum-row"><span>Product Amount:</span><strong>₹${inv.productLinesSub}</strong></div>` : '';
       const walletPdfRow = inv.membershipNumber ? `<div class="sum-row"><span>Wallet Deducted:</span><strong>₹${inv.walletDed}</strong></div><div class="sum-row"><span>Remaining Wallet Balance:</span><strong>₹${inv.walletAfter ?? 0}</strong></div>` : '';
 
-      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${sigHtml}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${inv.rescheduleNoteHtml || ''}<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>${sigHtml}`;
     }
 
     function previewCurrentInvoice() {
@@ -2269,12 +2313,12 @@
         const env = JSON.parse(await file.text()), salt = Uint8Array.from(atob(env.salt), c => c.charCodeAt(0)), iv = Uint8Array.from(atob(env.iv), c => c.charCodeAt(0)), cipher = Uint8Array.from(atob(env.ciphertext), c => c.charCodeAt(0));
         const key = await deriveAesKey(pass, salt), plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipher), parsed = JSON.parse(new TextDecoder().decode(plainBuf));
         if (!confirm(`Restore backup from ${file.name} (${(parsed.invoices || []).length} invoices, ${(parsed.customers || []).length} customers)?`)) return;
-        for (const storeName of ['customers', 'catalogue', 'invoices', 'expenses', 'journal', 'audit', 'staff', 'students', 'courses']) {
+        for (const storeName of ['customers', 'catalogue', 'invoices', 'expenses', 'journal', 'audit', 'staff', 'students', 'courses', 'appointments']) {
           const items = parsed[storeName] || [];
           if (db) { const tx = db.transaction(storeName, 'readwrite'); tx.objectStore(storeName).clear(); items.forEach(it => tx.objectStore(storeName).put(it)); }
         }
         state.customers = parsed.customers || []; state.catalogue = parsed.catalogue || INITIAL_CATALOGUE; state.invoices = parsed.invoices || []; state.expenses = parsed.expenses || [];
-        state.journal = parsed.journal || []; state.audit = parsed.audit || []; state.staff = parsed.staff || []; state.students = parsed.students || []; state.courses = parsed.courses || INITIAL_COURSES;
+        state.journal = parsed.journal || []; state.audit = parsed.audit || []; state.staff = parsed.staff || []; state.students = parsed.students || []; state.courses = parsed.courses || INITIAL_COURSES; state.appointments = parsed.appointments || [];
         await addAudit('BACKUP_RESTORE', `Restored backup from ${file.name}`); refreshAll(); toast('Backup verified and restored!');
       } catch (e) { toast('Decryption failed: Check passphrase or backup file.'); }
     }
@@ -2312,6 +2356,9 @@
 
       document.getElementById('kpiTotalStaff').textContent = state.staff.length;
       document.getElementById('kpiActiveStudents').textContent = state.students.length;
+      const todayApptsCount = state.appointments.filter(a => a.dateIso === todayIso() && a.status !== 'Cancelled').length;
+      const apptKpiEl = document.getElementById('kpiTodayAppointments');
+      if (apptKpiEl) apptKpiEl.textContent = todayApptsCount;
 
       document.getElementById('kpiSpendOver20k').textContent = over20kCount;
       document.getElementById('kpiSpendOver25k').textContent = over25kCount;
@@ -2547,6 +2594,506 @@
           <div class="sum-row"><span><strong>Target Local Rewari Keywords:</strong></span><div>${kwHtml}</div></div>
         `;
       }
+    }
+
+
+    /* ================= APPOINTMENT CALENDAR, BOOKING & RESCHEDULE ENGINE ================= */
+    function formatTime12Hr(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return hhmm || '';
+      const [hStr, mStr] = hhmm.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    function computeAppointmentServiceBilling(custObj, serviceName, serviceRate, advancePaidInput) {
+      const m = (custObj && custObj.membership && !custObj.membership.closed) ? custObj.membership : null;
+      const walletValid = m ? isWalletActive(m) : false;
+      const freeValid = m ? areFreeServicesValid(m) : false;
+      const rate = Math.max(0, Number(serviceRate) || 0);
+      let isFreeQuota = false, appliedDiscPct = 0, discAmt = 0;
+
+      if (m && freeValid) {
+        const allowed = getAllowedFreeCountForItem(m.tier, serviceName);
+        const used = (m.freeServicesUsed || {})[serviceName] || 0;
+        if (allowed - used > 0) isFreeQuota = true;
+      }
+
+      if (!isFreeQuota && rate > 0 && m && m.tier === 'GOLD') {
+        const nextUse = ((m.serviceUseCounts || {})[serviceName] || 0) + 1;
+        appliedDiscPct = Math.min(50, 10 + (nextUse - 1) * 5);
+        discAmt = Math.round((rate * appliedDiscPct) / 100);
+      }
+
+      const netServiceAmt = isFreeQuota ? 0 : Math.max(0, rate - discAmt);
+      let walletDed = 0, carryDed = 0, planWalletDed = 0, customerOutOfPocket = netServiceAmt, spendProgressAdded = 0;
+
+      if (m && netServiceAmt > 0) {
+        const curSpend = m.thresholdProgress || 0;
+        const targetSpend = m.thresholdTarget || (m.tier === 'GOLD' ? 5000 : (m.tier === 'PLATINUM' ? 10000 : 20000));
+        const remToThreshold = Math.max(0, targetSpend - curSpend);
+        const cAvail = walletValid ? Math.max(0, m.carryWallet || 0) : 0;
+        const pAvail = walletValid ? Math.max(0, m.walletBalance || 0) : 0;
+        const totalWAvail = cAvail + pAvail;
+
+        if (m.tier === 'GOLD') {
+          const pocketNeeded = Math.min(netServiceAmt, remToThreshold);
+          const aboveThreshold = Math.max(0, netServiceAmt - pocketNeeded);
+          walletDed = Math.min(totalWAvail, aboveThreshold);
+          carryDed = Math.min(cAvail, walletDed);
+          planWalletDed = Math.max(0, walletDed - carryDed);
+          customerOutOfPocket = pocketNeeded + Math.max(0, aboveThreshold - walletDed);
+          spendProgressAdded = netServiceAmt;
+        } else {
+          walletDed = Math.min(totalWAvail, netServiceAmt);
+          carryDed = Math.min(cAvail, walletDed);
+          planWalletDed = Math.max(0, walletDed - carryDed);
+          customerOutOfPocket = Math.max(Math.min(netServiceAmt, remToThreshold), Math.max(0, netServiceAmt - walletDed));
+          spendProgressAdded = netServiceAmt;
+        }
+      }
+
+      const advPaid = Math.max(0, Number(advancePaidInput) || 0);
+      const extraPaid = (m && (m.tier === 'PLATINUM' || m.tier === 'DIAMOND') && advPaid > customerOutOfPocket) ? (advPaid - customerOutOfPocket) : 0;
+      spendProgressAdded += extraPaid;
+      const balanceDue = Math.max(0, customerOutOfPocket - advPaid);
+      const walletBefore = m ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
+      const walletAfter = Math.max(0, walletBefore - walletDed);
+
+      return {
+        m, rate, isFreeQuota, appliedDiscPct, discAmt, netServiceAmt,
+        walletDed, carryDed, planWalletDed, customerOutOfPocket,
+        advPaid, extraPaid, balanceDue, spendProgressAdded, walletBefore, walletAfter
+      };
+    }
+
+    function openAddAppointmentModal(rescheduleApptId = '') {
+      if (!isPrimary()) return toast('Only Primary POS Tablet can manage appointments.');
+      const existingAppt = rescheduleApptId ? state.appointments.find(a => a.id === rescheduleApptId) : null;
+      const services = state.catalogue.filter(it => it.type === 'Service');
+      const serviceOpts = services.map(s => `<option value="${esc(s.name)}" data-rate="${s.rate}">${esc(s.name)} (₹${s.rate})</option>`).join('');
+      state.pendingApptPhoto = existingAppt ? (existingAppt.photo || '') : '';
+
+      document.getElementById('detailPopupTitle').textContent = existingAppt
+        ? `Reschedule Appointment — ${existingAppt.name} (${existingAppt.id})`
+        : 'Book New Salon Appointment';
+
+      document.getElementById('detailPopupBody').innerHTML = `
+        <input type="hidden" id="apptRescheduleId" value="${existingAppt ? existingAppt.id : ''}" />
+        <input type="hidden" id="apptMatchedCustomerId" value="${existingAppt ? (existingAppt.customerId || '') : ''}" />
+        ${existingAppt ? `<div style="background:#fef3c7;border:1px solid #f59e0b;padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.82rem;color:#92400e;"><strong>Rescheduling from:</strong> ${isoToDDMMYYYY(existingAppt.dateIso)} at ${formatTime12Hr(existingAppt.timeStr)} • Previous Advance Paid: <strong>₹${(existingAppt.advancePaid || 0).toLocaleString('en-IN')}</strong> (${esc(existingAppt.payMode || 'Cash')})</div>` : ''}
+        <div class="form-grid">
+          <div>
+            <label>Mobile No. * (Auto-fills Existing Customer)</label>
+            <input type="tel" id="apptPhoneInput" maxlength="15" value="${existingAppt ? esc(existingAppt.phone) : ''}" placeholder="Enter 10-digit mobile no." oninput="onApptPhoneInput()" />
+          </div>
+          <div>
+            <label>Customer Name *</label>
+            <input type="text" id="apptNameInput" value="${existingAppt ? esc(existingAppt.name) : ''}" placeholder="Customer Full Name" />
+          </div>
+        </div>
+        <div id="apptCustMemberBanner" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.82rem;font-weight:700;color:var(--maroon);">
+          Membership Status: Non-Member
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Appointment Date *</label>
+            <input type="date" id="apptDateInput" value="${existingAppt ? existingAppt.dateIso : todayIso()}" />
+          </div>
+          <div>
+            <label>Appointment Timing *</label>
+            <input type="time" id="apptTimeInput" value="${existingAppt ? existingAppt.timeStr : '11:00'}" />
+          </div>
+          <div>
+            <label>Service *</label>
+            <select id="apptServiceSelect" onchange="onApptServiceOrAmountChange()">
+              <option value="">-- Select Service --</option>
+              ${serviceOpts}
+            </select>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label>Service Rate (₹)</label>
+            <input type="number" id="apptRateInput" min="0" value="${existingAppt ? (existingAppt.serviceRate || 0) : 0}" oninput="onApptServiceOrAmountChange()" />
+          </div>
+          <div>
+            <label>${existingAppt ? 'Additional Advance Today (₹)' : 'Advance Payment (₹) *'}</label>
+            <input type="number" id="apptAdvanceInput" min="0" value="0" oninput="onApptServiceOrAmountChange()" />
+          </div>
+          <div>
+            <label>Payment Method *</label>
+            <select id="apptPayModeSelect">
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Card">Card / Bank</option>
+              <option value="Wallet">Wallet + Cash/UPI</option>
+            </select>
+          </div>
+        </div>
+        <div id="apptRuleCalcBox" style="background:#fff;border:1.5px solid var(--border-gold);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:0.83rem;"></div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div style="flex:1;min-width:190px;">
+            <label>Customer Photo (Auto-fetched if existing or upload)</label>
+            <input type="file" id="apptPhotoInput" accept="image/*" onchange="handleApptPhoto(event)" />
+          </div>
+          <img id="apptPhotoPreview" class="avatar-hd" src="${state.pendingApptPhoto || DEFAULT_AVATAR}" alt="Client" />
+        </div>
+        <button type="button" class="btn btn-maroon btn-block" onclick="saveAppointmentAndGenerateInvoice()">
+          ${existingAppt ? 'Save Reschedule, Generate New Invoice & Send PDF' : 'Save Appointment & Generate Automatic Invoice'}
+        </button>
+      `;
+
+      if (existingAppt && existingAppt.serviceName) {
+        const sel = document.getElementById('apptServiceSelect');
+        sel.value = existingAppt.serviceName;
+      }
+      document.getElementById('detailPopupModal').style.display = 'flex';
+      onApptPhoneInput();
+      onApptServiceOrAmountChange();
+    }
+
+    function handleApptPhoto(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      compressImageToDataUrl(f, 150, 0.65, (url) => {
+        state.pendingApptPhoto = url;
+        const img = document.getElementById('apptPhotoPreview');
+        if (img) img.src = url;
+        toast('Appointment customer photo ready.');
+      });
+    }
+
+    function onApptPhoneInput() {
+      const phone = (document.getElementById('apptPhoneInput')?.value || '').trim();
+      const digits = phone.replace(/\D/g, '');
+      const matched = digits.length >= 7
+        ? state.customers.find(c => (c.phone || '').replace(/\D/g, '').endsWith(digits.slice(-10)))
+        : null;
+      const hiddenCust = document.getElementById('apptMatchedCustomerId');
+      const banner = document.getElementById('apptCustMemberBanner');
+      const nameInp = document.getElementById('apptNameInput');
+      const photoImg = document.getElementById('apptPhotoPreview');
+
+      if (matched) {
+        if (hiddenCust) hiddenCust.value = matched.id;
+        if (nameInp && !nameInp.value.trim()) nameInp.value = matched.name;
+        if (matched.photo && !state.pendingApptPhoto) {
+          state.pendingApptPhoto = matched.photo;
+          if (photoImg) photoImg.src = matched.photo;
+        }
+        const m = matched.membership && !matched.membership.closed ? matched.membership : null;
+        if (m) {
+          const wBal = isWalletActive(m) ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
+          banner.textContent = `Existing Member: ${matched.name} • ${m.tier} (${m.number}) | Wallet: ₹${wBal.toLocaleString('en-IN')} | Spend: ₹${(m.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(m.thresholdTarget || 0).toLocaleString('en-IN')}`;
+        } else {
+          banner.textContent = `Existing Customer: ${matched.name} • MEMBERSHIP: NO`;
+        }
+      } else {
+        if (hiddenCust) hiddenCust.value = '';
+        if (banner) banner.textContent = 'Membership Status: Non-Member (New / Walk-In)';
+      }
+      onApptServiceOrAmountChange();
+    }
+
+    function onApptServiceOrAmountChange() {
+      const sel = document.getElementById('apptServiceSelect');
+      const rateInp = document.getElementById('apptRateInput');
+      if (sel && sel.selectedIndex > 0 && document.activeElement === sel) {
+        const optRate = Number(sel.options[sel.selectedIndex].getAttribute('data-rate')) || 0;
+        if (optRate > 0) rateInp.value = optRate;
+      }
+      const custId = document.getElementById('apptMatchedCustomerId')?.value || '';
+      const custObj = custId ? state.customers.find(c => c.id === custId) : null;
+      const srvName = sel?.value || '';
+      const srvRate = Math.max(0, Number(rateInp?.value) || 0);
+      const reschedId = document.getElementById('apptRescheduleId')?.value || '';
+      const oldAppt = reschedId ? state.appointments.find(a => a.id === reschedId) : null;
+      const prevPaid = oldAppt ? (Number(oldAppt.advancePaid) || 0) : 0;
+      const newAdv = Math.max(0, Number(document.getElementById('apptAdvanceInput')?.value) || 0);
+      const totalAdv = prevPaid + newAdv;
+
+      const calc = computeAppointmentServiceBilling(custObj, srvName, srvRate, totalAdv);
+      const box = document.getElementById('apptRuleCalcBox');
+      if (!box) return;
+      box.innerHTML = `
+        <div class="sum-row"><span>Service Rate:</span><strong>₹${calc.rate.toLocaleString('en-IN')}</strong></div>
+        <div class="sum-row"><span>Membership Rule Discount:</span><strong>${calc.isFreeQuota ? 'FREE QUOTA (100%)' : `${calc.appliedDiscPct}% (-₹${calc.discAmt.toLocaleString('en-IN')})`}</strong></div>
+        <div class="sum-row"><span>Wallet Deducted (After Threshold):</span><strong>₹${calc.walletDed.toLocaleString('en-IN')}</strong></div>
+        <div class="sum-row"><span>Out-of-Pocket Payable:</span><strong>₹${calc.customerOutOfPocket.toLocaleString('en-IN')}</strong></div>
+        ${oldAppt ? `<div class="sum-row"><span>Previous Advance Paid:</span><strong>₹${prevPaid.toLocaleString('en-IN')}</strong></div>` : ''}
+        <div class="sum-row"><span>Total Advance Paid:</span><strong>₹${totalAdv.toLocaleString('en-IN')}</strong></div>
+        <div class="sum-row" style="border-bottom:none;"><span>Remaining Balance on Visit:</span><strong>₹${calc.balanceDue.toLocaleString('en-IN')}</strong></div>
+      `;
+    }
+
+    async function saveAppointmentAndGenerateInvoice() {
+      if (!isPrimary()) return toast('Only Primary POS Tablet can save appointments.');
+      const reschedId = document.getElementById('apptRescheduleId').value;
+      const oldAppt = reschedId ? state.appointments.find(a => a.id === reschedId) : null;
+      const phone = document.getElementById('apptPhoneInput').value.trim();
+      const name = document.getElementById('apptNameInput').value.trim();
+      const dateIso = document.getElementById('apptDateInput').value;
+      const timeStr = document.getElementById('apptTimeInput').value;
+      const serviceName = document.getElementById('apptServiceSelect').value.trim();
+      const serviceRate = Math.max(0, Number(document.getElementById('apptRateInput').value) || 0);
+      const newAdvInput = Math.max(0, Number(document.getElementById('apptAdvanceInput').value) || 0);
+      const payMode = document.getElementById('apptPayModeSelect').value || 'Cash';
+
+      if (!name || !phone || !dateIso || !timeStr || !serviceName) {
+        return toast('Name, Mobile No., Date, Timing, and Service are required.');
+      }
+
+      const digits = phone.replace(/\D/g, '');
+      let custObj = state.customers.find(c => c.id === document.getElementById('apptMatchedCustomerId').value)
+        || (digits.length >= 7 ? state.customers.find(c => (c.phone || '').replace(/\D/g, '').endsWith(digits.slice(-10))) : null);
+
+      if (!custObj) {
+        custObj = {
+          id: 'CID-' + (1001 + state.customers.length),
+          name, phone, address: '', regDate: formatTodayDDMMYYYY(),
+          photo: state.pendingApptPhoto || '', membership: null, creditEntries: [], totalSpend: 0, fySpend: 0
+        };
+        state.customers.push(custObj);
+        await dbPut('customers', custObj);
+      } else if (state.pendingApptPhoto && !custObj.photo) {
+        custObj.photo = state.pendingApptPhoto;
+        await dbPut('customers', custObj);
+      }
+
+      const prevPaid = oldAppt ? (Number(oldAppt.advancePaid) || 0) : 0;
+      const totalAdvancePaid = prevPaid + newAdvInput;
+      const calc = computeAppointmentServiceBilling(custObj, serviceName, serviceRate, totalAdvancePaid);
+      const m = calc.m;
+
+      // Update customer spend & membership balances for new incremental payment / service
+      const deltaSpend = oldAppt ? newAdvInput : calc.spendProgressAdded;
+      if (deltaSpend > 0) {
+        custObj.totalSpend = (custObj.totalSpend || 0) + deltaSpend;
+        custObj.fySpend = (custObj.fySpend || 0) + deltaSpend;
+      }
+      if (m && !oldAppt) {
+        m.carryWallet = Math.max(0, (m.carryWallet || 0) - calc.carryDed);
+        m.walletBalance = Math.max(0, (m.walletBalance || 0) - calc.planWalletDed);
+        m.thresholdProgress = (m.thresholdProgress || 0) + calc.spendProgressAdded;
+        if (calc.isFreeQuota) {
+          m.freeServicesUsed = m.freeServicesUsed || {};
+          m.freeServicesUsed[serviceName] = (m.freeServicesUsed[serviceName] || 0) + 1;
+        } else if (m.tier === 'GOLD') {
+          m.serviceUseCounts = m.serviceUseCounts || {};
+          m.serviceUseCounts[serviceName] = (m.serviceUseCounts[serviceName] || 0) + 1;
+        }
+      } else if (m && oldAppt && newAdvInput > 0) {
+        m.thresholdProgress = (m.thresholdProgress || 0) + newAdvInput;
+      }
+      await dbPut('customers', custObj);
+
+      // Generate Automatic Invoice
+      const seqNum = state.settings.invoiceSeq || 1;
+      const invNo = `VT-${String(seqNum).padStart(4, '0')}`;
+      await saveSetting('invoiceSeq', seqNum + 1);
+
+      const lineLabel = oldAppt
+        ? `Appointment Rescheduled: ${serviceName} (${isoToDDMMYYYY(dateIso)} at ${formatTime12Hr(timeStr)})`
+        : `Appointment Booking: ${serviceName} (${isoToDDMMYYYY(dateIso)} at ${formatTime12Hr(timeStr)})`;
+
+      const rescheduleNoteHtml = oldAppt
+        ? `<div style="margin-top:8px;padding:7px 10px;background:#fbf4e6;border:1px solid #d4af37;border-radius:7px;font-size:0.75rem;"><strong>Reschedule &amp; Previous Payment Details:</strong> Previous Slot: ${isoToDDMMYYYY(oldAppt.dateIso)} at ${formatTime12Hr(oldAppt.timeStr)} (Prev Invoice: ${oldAppt.invoiceId || '-'}) • Previous Advance Paid: ₹${prevPaid.toLocaleString('en-IN')} (${esc(oldAppt.payMode || 'Cash')}) • New Advance Today: ₹${newAdvInput.toLocaleString('en-IN')} • New Schedule: <strong>${isoToDDMMYYYY(dateIso)} at ${formatTime12Hr(timeStr)}</strong></div>`
+        : '';
+
+      const inv = {
+        id: invNo,
+        dateStr: formatTodayDDMMYYYY(),
+        timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAtIso: new Date().toISOString(),
+        customerId: custObj.id,
+        customerName: custObj.name,
+        customerPhone: custObj.phone,
+        membershipTier: m ? m.tier : null,
+        membershipNumber: m ? m.number : null,
+        lines: [{
+          slNo: 1,
+          code: 'VT-APPT',
+          name: lineLabel,
+          type: 'Service',
+          qty: 1,
+          rate: calc.rate,
+          freeUnits: calc.isFreeQuota ? 1 : 0,
+          discAmt: calc.discAmt,
+          appliedDiscPct: calc.appliedDiscPct,
+          lineTotal: calc.netServiceAmt
+        }],
+        hasServiceLine: true,
+        hasProductLine: false,
+        serviceLinesSub: calc.rate,
+        productLinesSub: 0,
+        totalDiscount: calc.discAmt,
+        grossBill: calc.netServiceAmt,
+        walletDed: oldAppt ? (oldAppt.walletDed || 0) : calc.walletDed,
+        walletAfter: calc.walletAfter,
+        amountPaid: newAdvInput,
+        remainingAmount: calc.balanceDue,
+        payMode: payMode,
+        status: calc.balanceDue > 0 ? 'ADVANCE_PAID' : 'PAID',
+        rescheduleNoteHtml,
+        deviceId: getDeviceId()
+      };
+      state.invoices.unshift(inv);
+      await dbPut('invoices', inv);
+
+      if (newAdvInput > 0) {
+        await postJournal(inv.id, payMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'SALON_REVENUE', newAdvInput, `${oldAppt ? 'Reschedule' : 'Appointment'} advance for ${inv.id}`);
+      }
+
+      let apptObj;
+      if (oldAppt) {
+        oldAppt.dateIso = dateIso;
+        oldAppt.timeStr = timeStr;
+        oldAppt.serviceName = serviceName;
+        oldAppt.serviceRate = calc.rate;
+        oldAppt.advancePaid = totalAdvancePaid;
+        oldAppt.balanceDue = calc.balanceDue;
+        oldAppt.payMode = payMode;
+        oldAppt.invoiceId = inv.id;
+        oldAppt.photo = state.pendingApptPhoto || oldAppt.photo || custObj.photo || '';
+        oldAppt.status = 'Rescheduled';
+        oldAppt.rescheduleCount = (oldAppt.rescheduleCount || 0) + 1;
+        apptObj = oldAppt;
+        await addAudit('APPT_RESCHEDULE', `Rescheduled ${apptObj.id} for ${custObj.name} to ${isoToDDMMYYYY(dateIso)} ${formatTime12Hr(timeStr)} • Invoice ${inv.id}`);
+      } else {
+        apptObj = {
+          id: 'APT-' + (101 + state.appointments.length),
+          dateIso,
+          timeStr,
+          customerId: custObj.id,
+          name: custObj.name,
+          phone: custObj.phone,
+          serviceName,
+          serviceRate: calc.rate,
+          discountAmt: calc.discAmt,
+          netServiceAmt: calc.netServiceAmt,
+          walletDed: calc.walletDed,
+          advancePaid: totalAdvancePaid,
+          balanceDue: calc.balanceDue,
+          payMode,
+          photo: state.pendingApptPhoto || custObj.photo || '',
+          invoiceId: inv.id,
+          status: 'Scheduled',
+          rescheduleCount: 0
+        };
+        state.appointments.push(apptObj);
+        await addAudit('APPT_BOOK', `Booked ${apptObj.id} for ${custObj.name} (${serviceName}) on ${isoToDDMMYYYY(dateIso)} ${formatTime12Hr(timeStr)} • Invoice ${inv.id}`);
+      }
+      await dbPut('appointments', apptObj);
+
+      document.getElementById('detailPopupModal').style.display = 'none';
+      refreshAll();
+      await queueOrAutoSync();
+      openSavedInvoiceModal(inv.id);
+      if (oldAppt) {
+        shareBillPdfOnWhatsAppBusiness();
+        toast(`Appointment rescheduled! New invoice ${inv.id} generated & PDF opened.`);
+      } else {
+        toast(`Appointment saved & Invoice ${inv.id} generated!`);
+      }
+    }
+
+    function openAppointmentCalendarModal(initialDateIso = '') {
+      const selDate = initialDateIso || state.selectedCalDateIso || todayIso();
+      state.selectedCalDateIso = selDate;
+      state.activeCalMonthIso = selDate.slice(0, 7);
+      document.getElementById('detailPopupTitle').textContent = 'Appointment Calendar';
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn btn-sm btn-outline" onclick="shiftCalendarMonth(-1)">◀ Prev</button>
+            <strong id="calMonthHeaderLabel" style="font-family:Georgia,serif;color:var(--maroon);min-width:130px;text-align:center;"></strong>
+            <button type="button" class="btn btn-sm btn-outline" onclick="shiftCalendarMonth(1)">Next ▶</button>
+          </div>
+          <button type="button" class="btn btn-sm btn-maroon write-control" onclick="openAddAppointmentModal()">+ Book Appointment</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day-hdr">Sun</div><div class="cal-day-hdr">Mon</div><div class="cal-day-hdr">Tue</div>
+          <div class="cal-day-hdr">Wed</div><div class="cal-day-hdr">Thu</div><div class="cal-day-hdr">Fri</div><div class="cal-day-hdr">Sat</div>
+        </div>
+        <div id="calDaysGrid" class="cal-grid" style="margin-top:4px;margin-bottom:14px;"></div>
+        <div style="border-top:2px solid var(--gold);padding-top:10px;">
+          <div style="font-weight:800;color:var(--maroon);margin-bottom:8px;" id="calSelectedDateHeading"></div>
+          <div id="calDayAppointmentsList"></div>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+      renderAppointmentCalendarGrid();
+    }
+
+    function shiftCalendarMonth(delta) {
+      const [yStr, mStr] = (state.activeCalMonthIso || todayIso().slice(0, 7)).split('-');
+      const d = new Date(Number(yStr), Number(mStr) - 1 + delta, 1);
+      state.activeCalMonthIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      renderAppointmentCalendarGrid();
+    }
+
+    function selectCalendarDate(dateIso) {
+      state.selectedCalDateIso = dateIso;
+      renderAppointmentCalendarGrid();
+    }
+
+    function renderAppointmentCalendarGrid() {
+      const [yStr, mStr] = (state.activeCalMonthIso || todayIso().slice(0, 7)).split('-');
+      const year = Number(yStr), monthIdx = Number(mStr) - 1;
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('calMonthHeaderLabel').textContent = `${monthNames[monthIdx]} ${year}`;
+
+      const firstDay = new Date(year, monthIdx, 1).getDay();
+      const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+      const cells = [];
+      for (let i = 0; i < firstDay; i++) cells.push('<div class="cal-cell empty"></div>');
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dIso = `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const count = state.appointments.filter(a => a.dateIso === dIso && a.status !== 'Cancelled').length;
+        const isSel = dIso === state.selectedCalDateIso;
+        cells.push(`<div class="cal-cell ${isSel ? 'selected' : ''}" onclick="selectCalendarDate('${dIso}')"><span>${day}</span>${count > 0 ? `<span class="cal-badge">${count}</span>` : ''}</div>`);
+      }
+      document.getElementById('calDaysGrid').innerHTML = cells.join('');
+
+      const dayAppts = state.appointments
+        .filter(a => a.dateIso === state.selectedCalDateIso && a.status !== 'Cancelled')
+        .sort((a, b) => (a.timeStr || '').localeCompare(b.timeStr || ''));
+
+      document.getElementById('calSelectedDateHeading').textContent = `Appointments on ${isoToDDMMYYYY(state.selectedCalDateIso)} (${dayAppts.length}) — Sorted Time-Wise`;
+      document.getElementById('calDayAppointmentsList').innerHTML = dayAppts.length
+        ? `<div class="table-wrap"><table><thead><tr><th>Time</th><th>Name</th><th>Service</th><th>Status</th></tr></thead><tbody>${dayAppts.map(a => `<tr style="cursor:pointer;" onclick="openAppointmentFullDetailsModal('${a.id}')"><td><strong>${esc(formatTime12Hr(a.timeStr))}</strong></td><td><strong>${esc(a.name)}</strong></td><td>${esc(a.serviceName)}</td><td><span class="pill pill-paid">${esc(a.status || 'Scheduled')}</span></td></tr>`).join('')}</tbody></table></div>`
+        : `<p style="color:var(--text-muted);font-size:0.85rem;">No appointments scheduled on ${isoToDDMMYYYY(state.selectedCalDateIso)}.</p>`;
+    }
+
+    function openAppointmentFullDetailsModal(apptId) {
+      const a = state.appointments.find(x => x.id === apptId);
+      if (!a) return;
+      document.getElementById('detailPopupTitle').textContent = `Appointment Details — ${a.name}`;
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;background:#fbf4e6;border:1.5px solid var(--gold);border-radius:12px;padding:14px;margin-bottom:12px;">
+          <img src="${a.photo || DEFAULT_AVATAR}" class="passport-photo" alt="Client Photo" />
+          <div style="flex:1;min-width:220px;">
+            <div class="sum-row"><span>Appointment ID:</span><strong>${esc(a.id)}</strong></div>
+            <div class="sum-row"><span>Customer Name:</span><strong>${esc(a.name)}</strong></div>
+            <div class="sum-row"><span>Mobile No.:</span><strong>${esc(a.phone)}</strong></div>
+            <div class="sum-row"><span>Date &amp; Timing:</span><strong>${isoToDDMMYYYY(a.dateIso)} at ${formatTime12Hr(a.timeStr)}</strong></div>
+            <div class="sum-row"><span>Service:</span><strong>${esc(a.serviceName)} (₹${(a.serviceRate || 0).toLocaleString('en-IN')})</strong></div>
+            <div class="sum-row"><span>Advance Paid:</span><strong>₹${(a.advancePaid || 0).toLocaleString('en-IN')} (${esc(a.payMode || 'Cash')})</strong></div>
+            <div class="sum-row"><span>Balance Due on Visit:</span><strong>₹${(a.balanceDue || 0).toLocaleString('en-IN')}</strong></div>
+            <div class="sum-row"><span>Invoice #:</span><strong>${esc(a.invoiceId || '-')}</strong></div>
+            <div class="sum-row" style="border-bottom:none;"><span>Status:</span><strong>${esc(a.status || 'Scheduled')}</strong></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-gold write-control" style="flex:1;" onclick="openAddAppointmentModal('${a.id}')">Reschedule Appointment</button>
+          ${a.invoiceId ? `<button type="button" class="btn btn-maroon" style="flex:1;" onclick="document.getElementById('detailPopupModal').style.display='none';openSavedInvoiceModal('${a.invoiceId}')">View / Send Bill PDF</button>` : ''}
+          <button type="button" class="btn btn-outline" onclick="openAppointmentCalendarModal('${a.dateIso}')">Back to Calendar</button>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
     }
 
     function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400); }
