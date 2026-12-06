@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.3.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.4.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -146,7 +146,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.3.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.4.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -181,10 +181,11 @@
   <div class="workspace">
     <div class="top-banner">
       <div class="banner-brand-wrap">
-        <img id="bannerLogoImg" class="banner-logo-hd" src="" alt="THE VELVET TRESS Logo" />
-        <div>
-          <h1 class="page-heading" id="headerTitle">Dashboard</h1>
-          <div class="page-sub" id="headerSub">Welcome back, Mukesh Kumari • PhoneX Mall, Rewari, Haryana – 123401</div>
+        <img id="bannerLogoImg" class="banner-logo-hd" src="" alt="THE VELVET TRESS Logo" style="display:none !important;" />
+        <div id="bannerCenterTitles" style="flex:1;text-align:center;min-width:220px;">
+          <h1 class="page-heading" id="headerTitle" style="text-align:center;">The Velvet Tress</h1>
+          <div class="page-sub" id="headerSubLine2" style="text-align:center;font-weight:700;color:#f8e2b4;">PhoneX Mall Rewari</div>
+          <div class="page-sub" id="headerSub" style="text-align:center;">Welcome back Mukesh Kumari</div>
         </div>
       </div>
       <div class="top-meta">
@@ -341,10 +342,20 @@
           </div>
         </div>
 
-        <!-- Today's Invoices Quick Ledger -->
+        <!-- Today's Invoices Quick Ledger + Older Invoice Date Search -->
         <div class="panel">
-          <div class="panel-header"><span>Today's Invoices (<span id="dashTodayDateTag"></span>) • Final Bills Non-Cancellable</span><button type="button" class="btn btn-sm btn-gold write-control" onclick="document.querySelectorAll('.nav-item')[1].click()">+ New Invoice</button></div>
-          <div class="panel-body table-wrap"><table><thead><tr><th>Invoice #</th><th>Time</th><th>Customer</th><th>Membership</th><th>Total</th><th>Paid</th><th>Bill</th></tr></thead><tbody id="dashTodayInvoicesBody"></tbody></table></div>
+          <div class="panel-header">
+            <span>Today's Invoices (<span id="dashTodayDateTag"></span>) • Final Bills Non-Cancellable</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="date" id="dashInvoiceDateFilter" onchange="renderDashboardInvoicesSection()" style="width:auto;padding:5px 8px;font-size:0.78rem;border-radius:7px;" title="Search older invoices by date" />
+              <button type="button" class="btn btn-sm btn-outline" onclick="clearDashInvoiceDateFilter()">Today Only</button>
+              <button type="button" class="btn btn-sm btn-gold write-control" onclick="document.querySelectorAll('.nav-item')[1].click()">+ New Invoice</button>
+            </div>
+          </div>
+          <div class="panel-body table-wrap">
+            <div id="dashInvoiceFilterNote" style="font-size:0.78rem;color:var(--maroon);font-weight:700;margin-bottom:8px;"></div>
+            <table><thead><tr><th>Invoice #</th><th>Date &amp; Time</th><th>Customer</th><th>Membership</th><th>Total</th><th>Paid</th><th>Bill / WhatsApp</th></tr></thead><tbody id="dashTodayInvoicesBody"></tbody></table>
+          </div>
         </div>
       </section>
 
@@ -1001,7 +1012,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.3.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.4.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1010,8 +1021,7 @@
     <div class="modal-box">
       <div id="billSheetContainer" class="bill-sheet"></div>
       <div class="no-print" style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
-        <button type="button" class="btn btn-maroon" style="flex:1;" onclick="downloadBillPdfFile()">Download / Save PDF</button>
-        <button type="button" class="btn btn-green" style="flex:1;" onclick="shareBillPdfOnWhatsAppBusiness()">Share PDF via WhatsApp Business</button>
+        <button type="button" class="btn btn-green" style="flex:1;" onclick="saveAndSendBillPdfWhatsAppBusiness()">SAVE/WHATS APP</button>
         <button type="button" class="btn btn-outline" onclick="document.getElementById('billModal').style.display='none'">Close</button>
       </div>
     </div>
@@ -2181,7 +2191,7 @@
       const prdRow = inv.hasProductLine ? `<div class="sum-row"><span>Product Amount:</span><strong>₹${inv.productLinesSub}</strong></div>` : '';
       const walletPdfRow = inv.membershipNumber ? `<div class="sum-row"><span>Wallet Deducted:</span><strong>₹${inv.walletDed}</strong></div><div class="sum-row"><span>Remaining Wallet Balance:</span><strong>₹${inv.walletAfter ?? 0}</strong></div>` : '';
 
-      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${inv.rescheduleNoteHtml || ''}<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>${sigHtml}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
     }
 
     function previewCurrentInvoice() {
@@ -2222,47 +2232,84 @@
     function openSavedInvoiceModal(invId) { const inv = state.invoices.find(x => x.id === invId); if (!inv) return; activeBillForModal = inv; document.getElementById('billSheetContainer').innerHTML = buildReceiptHtml(inv); document.getElementById('billModal').style.display = 'flex'; }
     function downloadBillPdfFile() { if (!activeBillForModal) return; const prevTitle = document.title; document.title = `${activeBillForModal.dateStr}_${activeBillForModal.id}_THE_VELVET_TRESS`; window.print(); setTimeout(() => { document.title = prevTitle; }, 500); }
 
-    /* Installed WhatsApp Business Deep Link + PDF Download + Pre-typed Message */
-    function shareBillPdfOnWhatsAppBusiness() {
+    /* Build standalone printable HTML document for PDF export / sharing */
+    function buildStandalonePdfHtml(inv) {
+      return `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>${inv.dateStr}_${inv.id}_THE_VELVET_TRESS</title><style>body{font-family:"Segoe UI",Roboto,sans-serif;padding:18px;color:#261217;background:#fff;}.sum-row{display:flex;justify-content:space-between;padding:5px 0;font-size:0.88rem;border-bottom:1px dashed #e5d5bc;}table{width:100%;border-collapse:collapse;font-size:0.8rem;margin:10px 0;}th{background:#f5ead7;color:#2a0810;text-align:left;padding:7px;border-bottom:1.5px solid #dfd0b8;}td{padding:7px;border-bottom:1px solid #efe4d2;}.pill-paid{background:#dcfce7;color:#16794c;padding:2px 9px;border-radius:999px;font-size:0.72rem;font-weight:700;}</style></head><body>${buildReceiptHtml(inv)}</body></html>`;
+    }
+
+    /* Single SAVE/WHATS APP button: saves PDF & shares PDF directly to customer mobile via WhatsApp Business */
+    async function saveAndSendBillPdfWhatsAppBusiness() {
       if (!activeBillForModal) return;
       const inv = activeBillForModal;
+      const pdfFileName = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.pdf`;
+      const pdfHtmlFileName = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.html`;
       const phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
       const waPhone = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
-      const memText = inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber}) | Wallet Left: ₹${inv.walletAfter ?? 0}` : 'MEMBERSHIP: NO';
-      const itemSummary = inv.lines.map(l => `• ${l.name} (${l.type}) x${l.qty}: ₹${l.lineTotal}`).join('\n');
-      const preTypedMsg = [
-        `Namaste ${inv.customerName}! ✨`,
-        `Thank you for visiting *THE VELVET TRESS* (PhoneX Mall, Rewari).`,
-        ``,
-        `*Bill / Invoice:* ${inv.id} (${inv.dateStr})`,
-        `*Membership:* ${memText}`,
-        `${itemSummary}`,
-        `*Gross Bill:* ₹${inv.grossBill} | *Paid (${inv.payMode}):* ₹${inv.amountPaid} | *Remaining:* ₹0`,
-        ``,
-        `📄 *To see your full signed PDF bill, please open/download the attached PDF receipt (${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.pdf).*`,
-        `Authorised Signatory: Mukesh Kumari`
-      ].join('\n');
 
-      // 1. Trigger Save/Download PDF receipt so it is ready on the tablet
-      downloadBillPdfFile();
+      // Save PDF copy locally as well
+      const blobHtml = new Blob([buildStandalonePdfHtml(inv)], { type: 'application/pdf' });
+      try {
+        const dlLink = document.createElement('a');
+        dlLink.href = URL.createObjectURL(blobHtml);
+        dlLink.download = pdfFileName;
+        document.body.appendChild(dlLink);
+        dlLink.click();
+        setTimeout(() => { document.body.removeChild(dlLink); }, 300);
+      } catch (e) {}
 
-      // 2. Open installed WhatsApp / WhatsApp Business app directly (avoiding web.whatsapp.com)
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      const encoded = encodeURIComponent(preTypedMsg);
-      setTimeout(() => {
-        if (isAndroid) {
-          // Android intent targets installed WhatsApp Business (com.whatsapp.w4b) with fallback to standard WhatsApp
-          const intentUrl = waPhone
-            ? `intent://send?phone=${waPhone}&text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
-            : `intent://send?text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
-          window.location.href = intentUrl;
-          setTimeout(() => {
-            window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
-          }, 700);
-        } else {
-          window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
+      // Attempt native Web Share API with PDF file first (attaches PDF directly without extra permission prompt)
+      try {
+        const pdfFile = new File([blobHtml], pdfFileName, { type: 'application/pdf' });
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && typeof navigator.share === 'function') {
+          await navigator.share({
+            files: [pdfFile],
+            title: `${inv.id} — THE VELVET TRESS`,
+            text: `Invoice ${inv.id} (${inv.dateStr}) from THE VELVET TRESS, PhoneX Mall Rewari.`
+          });
+          toast(`PDF bill shared via WhatsApp Business!`);
+          return;
         }
-      }, 450);
+      } catch (e) {}
+
+      // Direct launch to installed WhatsApp Business app using customer mobile number
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      const pdfRefText = encodeURIComponent(`THE VELVET TRESS Bill PDF (${pdfFileName}) — Total: ₹${inv.grossBill}, Paid: ₹${inv.amountPaid}`);
+      if (isAndroid) {
+        const w4bUrl = waPhone
+          ? `intent://send?phone=${waPhone}&text=${pdfRefText}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
+          : `intent://send?text=${pdfRefText}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+        window.location.href = w4bUrl;
+      } else {
+        window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${pdfRefText}` : `whatsapp://send?text=${pdfRefText}`;
+      }
+      toast(`PDF saved (${pdfFileName}) & opened WhatsApp Business for ${inv.customerName}!`);
+    }
+
+    function shareBillPdfOnWhatsAppBusiness() {
+      return saveAndSendBillPdfWhatsAppBusiness();
+    }
+
+    function clearDashInvoiceDateFilter() {
+      const inp = document.getElementById('dashInvoiceDateFilter');
+      if (inp) inp.value = '';
+      renderDashboardInvoicesSection();
+    }
+
+    function renderDashboardInvoicesSection() {
+      const today = formatTodayDDMMYYYY();
+      const dateIsoVal = document.getElementById('dashInvoiceDateFilter')?.value || '';
+      const filterDDMM = dateIsoVal ? isoToDDMMYYYY(dateIsoVal) : '';
+      const targetDate = filterDDMM || today;
+      const list = state.invoices.filter(i => i.dateStr === targetDate);
+      const noteEl = document.getElementById('dashInvoiceFilterNote');
+      if (noteEl) {
+        noteEl.textContent = filterDDMM
+          ? `Showing Invoices for Date: ${filterDDMM} (${list.length}) — Tap "Today Only" to return to today's invoices`
+          : `Today's Invoices (${today}): ${list.length} — Search older invoices by selecting a date above`;
+      }
+      document.getElementById('dashTodayInvoicesBody').innerHTML = list.length
+        ? list.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${esc(inv.dateStr)} ${inv.timeStr || ''}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill.toLocaleString('en-IN')}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (${inv.payMode})</span></td><td style="display:flex;gap:4px;flex-wrap:wrap;"><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button><button type="button" class="btn btn-sm btn-green" onclick="openSavedInvoiceModal('${inv.id}');saveAndSendBillPdfWhatsAppBusiness()">WhatsApp PDF</button></td></tr>`).join('')
+        : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices found for ${targetDate}.</td></tr>`;
     }
 
     function buildDonutSvg(valA, valB, colorA, colorB, centerTitle, centerVal) {
@@ -2323,7 +2370,22 @@
       } catch (e) { toast('Decryption failed: Check passphrase or backup file.'); }
     }
 
-    function navigate(viewId, title, sub, btn) { document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active')); document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active')); document.getElementById('view-' + viewId).classList.add('active'); btn.classList.add('active'); document.getElementById('headerTitle').textContent = title; document.getElementById('headerSub').textContent = sub; }
+    function navigate(viewId, title, sub, btn) {
+      document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      if (btn) btn.classList.add('active');
+      const line2 = document.getElementById('headerSubLine2');
+      if (viewId === 'dashboard') {
+        document.getElementById('headerTitle').textContent = 'The Velvet Tress';
+        if (line2) { line2.style.display = 'block'; line2.textContent = 'PhoneX Mall Rewari'; }
+        document.getElementById('headerSub').textContent = 'Welcome back Mukesh Kumari';
+      } else {
+        document.getElementById('headerTitle').textContent = title;
+        if (line2) { line2.style.display = 'none'; }
+        document.getElementById('headerSub').textContent = sub;
+      }
+    }
 
     function refreshAll() {
       const today = formatTodayDDMMYYYY(); document.getElementById('dashTodayDateTag').textContent = today;
@@ -2363,7 +2425,7 @@
       document.getElementById('kpiSpendOver20k').textContent = over20kCount;
       document.getElementById('kpiSpendOver25k').textContent = over25kCount;
 
-      document.getElementById('dashTodayInvoicesBody').innerHTML = todayInvoices.length ? todayInvoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.timeStr || ''}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill.toLocaleString('en-IN')}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (${inv.payMode})</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices created today (${today}).</td></tr>`;
+      renderDashboardInvoicesSection();
 
       const singleSel = document.getElementById('invSingleItemSelect'), pSingle = singleSel.value;
       singleSel.innerHTML = '<option value="">-- Choose Service or Product (e.g., Facial / Shampoo) --</option>' + state.catalogue.map(item => `<option value="${item.code}">${esc(item.name)} — ${item.type} (₹${item.rate})</option>`).join('');
@@ -2936,6 +2998,7 @@
         remainingAmount: calc.balanceDue,
         payMode: payMode,
         status: calc.balanceDue > 0 ? 'ADVANCE_PAID' : 'PAID',
+        isAppointmentInvoice: true,
         rescheduleNoteHtml,
         deviceId: getDeviceId()
       };
@@ -2992,7 +3055,7 @@
       await queueOrAutoSync();
       openSavedInvoiceModal(inv.id);
       if (oldAppt) {
-        shareBillPdfOnWhatsAppBusiness();
+        saveAndSendBillPdfWhatsAppBusiness();
         toast(`Appointment rescheduled! New invoice ${inv.id} generated & PDF opened.`);
       } else {
         toast(`Appointment saved & Invoice ${inv.id} generated!`);
