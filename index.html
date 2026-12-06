@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.4.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.4.1</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -146,7 +146,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.4.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.4.1</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -1012,7 +1012,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.4.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.4.1</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -2232,57 +2232,58 @@
     function openSavedInvoiceModal(invId) { const inv = state.invoices.find(x => x.id === invId); if (!inv) return; activeBillForModal = inv; document.getElementById('billSheetContainer').innerHTML = buildReceiptHtml(inv); document.getElementById('billModal').style.display = 'flex'; }
     function downloadBillPdfFile() { if (!activeBillForModal) return; const prevTitle = document.title; document.title = `${activeBillForModal.dateStr}_${activeBillForModal.id}_THE_VELVET_TRESS`; window.print(); setTimeout(() => { document.title = prevTitle; }, 500); }
 
-    /* Build standalone printable HTML document for PDF export / sharing */
-    function buildStandalonePdfHtml(inv) {
-      return `<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>${inv.dateStr}_${inv.id}_THE_VELVET_TRESS</title><style>body{font-family:"Segoe UI",Roboto,sans-serif;padding:18px;color:#261217;background:#fff;}.sum-row{display:flex;justify-content:space-between;padding:5px 0;font-size:0.88rem;border-bottom:1px dashed #e5d5bc;}table{width:100%;border-collapse:collapse;font-size:0.8rem;margin:10px 0;}th{background:#f5ead7;color:#2a0810;text-align:left;padding:7px;border-bottom:1.5px solid #dfd0b8;}td{padding:7px;border-bottom:1px solid #efe4d2;}.pill-paid{background:#dcfce7;color:#16794c;padding:2px 9px;border-radius:999px;font-size:0.72rem;font-weight:700;}</style></head><body>${buildReceiptHtml(inv)}</body></html>`;
+    /* Render clean standalone invoice receipt into a dedicated print/PDF window */
+    function openCleanBillPrintView(inv) {
+      if (!inv) return;
+      const prevTitle = document.title;
+      document.title = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS`;
+      window.print();
+      setTimeout(() => { document.title = prevTitle; }, 600);
     }
 
-    /* Single SAVE/WHATS APP button: saves PDF & shares PDF directly to customer mobile via WhatsApp Business */
+    function downloadBillPdfFile() {
+      if (!activeBillForModal) return;
+      openCleanBillPrintView(activeBillForModal);
+    }
+
+    /* Single SAVE/WHATS APP button: opens clean Save-as-PDF print dialog & sends bill to customer via WhatsApp Business */
     async function saveAndSendBillPdfWhatsAppBusiness() {
       if (!activeBillForModal) return;
       const inv = activeBillForModal;
-      const pdfFileName = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.pdf`;
-      const pdfHtmlFileName = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.html`;
       const phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
       const waPhone = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
+      const memText = inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber}) | Wallet Left: ₹${inv.walletAfter ?? 0}` : 'MEMBERSHIP: NO';
+      const itemSummary = inv.lines.map(l => `• ${l.name} (${l.type}) x${l.qty}: ₹${l.lineTotal}`).join('\n');
+      const billMessage = [
+        `*THE VELVET TRESS* (PhoneX Mall, Rewari)`,
+        `Invoice: *${inv.id}* (${inv.dateStr} ${inv.timeStr || ''})`,
+        `Customer: *${inv.customerName}* ${inv.customerPhone ? '(' + inv.customerPhone + ')' : ''}`,
+        `Membership: ${memText}`,
+        itemSummary,
+        `Gross Bill: *₹${inv.grossBill}* | Paid (${inv.payMode}): *₹${inv.amountPaid}* | Remaining: *₹${inv.remainingAmount ?? 0}*`,
+        inv.isAppointmentInvoice ? `Note: Advance payment will not be refunded on cancellation of appointment.` : `Authorised Signatory: Mukesh Kumari`
+      ].filter(Boolean).join('\n');
 
-      // Save PDF copy locally as well
-      const blobHtml = new Blob([buildStandalonePdfHtml(inv)], { type: 'application/pdf' });
-      try {
-        const dlLink = document.createElement('a');
-        dlLink.href = URL.createObjectURL(blobHtml);
-        dlLink.download = pdfFileName;
-        document.body.appendChild(dlLink);
-        dlLink.click();
-        setTimeout(() => { document.body.removeChild(dlLink); }, 300);
-      } catch (e) {}
+      // 1. Open clean bill view so user can save a real PDF via Chrome "Save as PDF"
+      openCleanBillPrintView(inv);
 
-      // Attempt native Web Share API with PDF file first (attaches PDF directly without extra permission prompt)
-      try {
-        const pdfFile = new File([blobHtml], pdfFileName, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && typeof navigator.share === 'function') {
-          await navigator.share({
-            files: [pdfFile],
-            title: `${inv.id} — THE VELVET TRESS`,
-            text: `Invoice ${inv.id} (${inv.dateStr}) from THE VELVET TRESS, PhoneX Mall Rewari.`
-          });
-          toast(`PDF bill shared via WhatsApp Business!`);
-          return;
-        }
-      } catch (e) {}
-
-      // Direct launch to installed WhatsApp Business app using customer mobile number
+      // 2. Open WhatsApp Business directly with the customer's mobile number & pre-filled bill summary
       const isAndroid = /Android/i.test(navigator.userAgent);
-      const pdfRefText = encodeURIComponent(`THE VELVET TRESS Bill PDF (${pdfFileName}) — Total: ₹${inv.grossBill}, Paid: ₹${inv.amountPaid}`);
-      if (isAndroid) {
-        const w4bUrl = waPhone
-          ? `intent://send?phone=${waPhone}&text=${pdfRefText}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
-          : `intent://send?text=${pdfRefText}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
-        window.location.href = w4bUrl;
-      } else {
-        window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${pdfRefText}` : `whatsapp://send?text=${pdfRefText}`;
-      }
-      toast(`PDF saved (${pdfFileName}) & opened WhatsApp Business for ${inv.customerName}!`);
+      const encoded = encodeURIComponent(billMessage);
+      setTimeout(() => {
+        if (isAndroid) {
+          const w4bUrl = waPhone
+            ? `intent://send?phone=${waPhone}&text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
+            : `intent://send?text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+          window.location.href = w4bUrl;
+          setTimeout(() => {
+            window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
+          }, 700);
+        } else {
+          window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
+        }
+      }, 500);
+      toast(`Opened PDF print/save view & WhatsApp Business for ${inv.customerName}!`);
     }
 
     function shareBillPdfOnWhatsAppBusiness() {
