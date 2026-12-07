@@ -2234,14 +2234,23 @@
 
     /* Pure Binary %PDF-1.4 Document Generator (Zero External Libraries, 100% Offline) */
     function escapePdfText(str) {
-      return String(str || '')
+      var BS = String.fromCharCode(92);
+      var LP = String.fromCharCode(40);
+      var RP = String.fromCharCode(41);
+      var cleaned = String(str || '')
         .replace(/₹/g, 'Rs. ')
         .replace(/•/g, '-')
-        .replace(/–|—/g, '-')
-        .replace(/[^ -~]/g, ' ')
-        .replace(/\/g, '\\')
-        .replace(/\(/g, '\(')
-        .replace(/\)/g, '\)');
+        .replace(/[–—]/g, '-')
+        .replace(/[^ -~]/g, ' ');
+      var out = '';
+      for (var i = 0; i < cleaned.length; i++) {
+        var ch = cleaned.charAt(i);
+        if (ch === BS) out += BS + BS;
+        else if (ch === LP) out += BS + LP;
+        else if (ch === RP) out += BS + RP;
+        else out += ch;
+      }
+      return out;
     }
 
     function wrapPdfLine(text, maxChars) {
