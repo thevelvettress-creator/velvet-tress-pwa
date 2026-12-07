@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.6.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.7.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -146,7 +146,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.6.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.7.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -1020,7 +1020,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.6.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.7.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -2904,11 +2904,12 @@
       return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
     }
 
-    function computeAppointmentServiceBilling(custObj, serviceName, serviceRate, advancePaidInput) {
+    function computeAppointmentServiceBilling(custObj, serviceName, serviceRate, advancePaidInput, manualDiscPctInput) {
       const m = (custObj && custObj.membership && !custObj.membership.closed) ? custObj.membership : null;
       const walletValid = m ? isWalletActive(m) : false;
       const freeValid = m ? areFreeServicesValid(m) : false;
       const rate = Math.max(0, Number(serviceRate) || 0);
+      const manualPct = Math.min(100, Math.max(0, Number(manualDiscPctInput) || 0));
       let isFreeQuota = false, appliedDiscPct = 0, discAmt = 0;
 
       if (m && freeValid) {
@@ -2917,10 +2918,19 @@
         if (allowed - used > 0) isFreeQuota = true;
       }
 
-      if (!isFreeQuota && rate > 0 && m && m.tier === 'GOLD') {
-        const nextUse = ((m.serviceUseCounts || {})[serviceName] || 0) + 1;
-        appliedDiscPct = Math.min(50, 10 + (nextUse - 1) * 5);
-        discAmt = Math.round((rate * appliedDiscPct) / 100);
+      if (!isFreeQuota && rate > 0) {
+        if (m && m.tier === 'GOLD') {
+          const nextUse = ((m.serviceUseCounts || {})[serviceName] || 0) + 1;
+          const goldPct = Math.min(50, 10 + (nextUse - 1) * 5);
+          appliedDiscPct = manualPct > 0 ? manualPct : goldPct;
+          discAmt = Math.round((rate * appliedDiscPct) / 100);
+        } else if (!m || (m.tier !== 'PLATINUM' && m.tier !== 'DIAMOND')) {
+          appliedDiscPct = manualPct;
+          discAmt = Math.round((rate * appliedDiscPct) / 100);
+        } else {
+          appliedDiscPct = 0;
+          discAmt = 0;
+        }
       }
 
       const netServiceAmt = isFreeQuota ? 0 : Math.max(0, rate - discAmt);
@@ -3016,6 +3026,10 @@
             <input type="number" id="apptRateInput" min="0" value="${existingAppt ? (existingAppt.serviceRate || 0) : 0}" oninput="onApptServiceOrAmountChange()" />
           </div>
           <div>
+            <label>Booking Discount %</label>
+            <input type="number" id="apptDiscountPctInput" min="0" max="100" value="${existingAppt ? (existingAppt.discountPct || 0) : 0}" oninput="onApptServiceOrAmountChange()" />
+          </div>
+          <div>
             <label>${existingAppt ? 'Additional Advance Today (₹)' : 'Advance Payment (₹) *'}</label>
             <input type="number" id="apptAdvanceInput" min="0" value="0" oninput="onApptServiceOrAmountChange()" />
           </div>
@@ -3105,13 +3119,28 @@
       const custObj = custId ? state.customers.find(c => c.id === custId) : null;
       const srvName = sel?.value || '';
       const srvRate = Math.max(0, Number(rateInp?.value) || 0);
+      const discInp = document.getElementById('apptDiscountPctInput');
+      const activeMem = (custObj && custObj.membership && !custObj.membership.closed) ? custObj.membership : null;
+      if (discInp) {
+        if (activeMem && (activeMem.tier === 'PLATINUM' || activeMem.tier === 'DIAMOND')) {
+          discInp.value = 0;
+          discInp.disabled = true;
+        } else {
+          discInp.disabled = false;
+          if (sel && sel.selectedIndex > 0 && document.activeElement === sel && activeMem && activeMem.tier === 'GOLD') {
+            const nextUse = ((activeMem.serviceUseCounts || {})[srvName] || 0) + 1;
+            discInp.value = Math.min(50, 10 + (nextUse - 1) * 5);
+          }
+        }
+      }
+      const manualDiscPct = Math.min(100, Math.max(0, Number(discInp?.value) || 0));
       const reschedId = document.getElementById('apptRescheduleId')?.value || '';
       const oldAppt = reschedId ? state.appointments.find(a => a.id === reschedId) : null;
       const prevPaid = oldAppt ? (Number(oldAppt.advancePaid) || 0) : 0;
       const newAdv = Math.max(0, Number(document.getElementById('apptAdvanceInput')?.value) || 0);
       const totalAdv = prevPaid + newAdv;
 
-      const calc = computeAppointmentServiceBilling(custObj, srvName, srvRate, totalAdv);
+      const calc = computeAppointmentServiceBilling(custObj, srvName, srvRate, totalAdv, manualDiscPct);
       const box = document.getElementById('apptRuleCalcBox');
       if (!box) return;
       box.innerHTML = `
@@ -3135,6 +3164,7 @@
       const timeStr = document.getElementById('apptTimeInput').value;
       const serviceName = document.getElementById('apptServiceSelect').value.trim();
       const serviceRate = Math.max(0, Number(document.getElementById('apptRateInput').value) || 0);
+      const manualDiscPct = Math.min(100, Math.max(0, Number(document.getElementById('apptDiscountPctInput')?.value) || 0));
       const newAdvInput = Math.max(0, Number(document.getElementById('apptAdvanceInput').value) || 0);
       const payMode = document.getElementById('apptPayModeSelect').value || 'Cash';
 
@@ -3161,7 +3191,7 @@
 
       const prevPaid = oldAppt ? (Number(oldAppt.advancePaid) || 0) : 0;
       const totalAdvancePaid = prevPaid + newAdvInput;
-      const calc = computeAppointmentServiceBilling(custObj, serviceName, serviceRate, totalAdvancePaid);
+      const calc = computeAppointmentServiceBilling(custObj, serviceName, serviceRate, totalAdvancePaid, manualDiscPct);
       const m = calc.m;
 
       // Update customer spend & membership balances for new incremental payment / service
@@ -3250,6 +3280,7 @@
         oldAppt.timeStr = timeStr;
         oldAppt.serviceName = serviceName;
         oldAppt.serviceRate = calc.rate;
+        oldAppt.discountPct = calc.appliedDiscPct;
         oldAppt.advancePaid = totalAdvancePaid;
         oldAppt.balanceDue = calc.balanceDue;
         oldAppt.payMode = payMode;
@@ -3269,6 +3300,7 @@
           phone: custObj.phone,
           serviceName,
           serviceRate: calc.rate,
+          discountPct: calc.appliedDiscPct,
           discountAmt: calc.discAmt,
           netServiceAmt: calc.netServiceAmt,
           walletDed: calc.walletDed,
