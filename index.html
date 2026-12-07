@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.8.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -147,7 +147,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.8.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -227,11 +227,12 @@
                 <div class="kpi-note">Tap for Cash / UPI / Card breakdown</div>
               </div>
             </div>
-            <div class="kpi-card">
+            <div class="kpi-card clickable" onclick="openExpenditureLedgerModal()" title="Click to view Today's Expenditure or filter past dates">
               <div class="kpi-icon">📉</div>
               <div>
                 <div class="kpi-label">Today's Expenditure</div>
                 <div class="kpi-value" id="kpiTodayExpenditure">₹0</div>
+                <div class="kpi-note">Tap for date-wise expenditure ledger</div>
               </div>
             </div>
           </div>
@@ -1033,7 +1034,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.8.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1308,6 +1309,52 @@
         </div>
       `;
       document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    /* ================= TODAY'S & DATE-WISE EXPENDITURE LEDGER POPUP ================= */
+    function openExpenditureLedgerModal() {
+      const todayIsoStr = todayIso();
+      const totalAllExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById('detailPopupTitle').textContent = `Expenditure Ledger — All-Time Total: ₹${totalAllExp.toLocaleString('en-IN')}`;
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div class="form-grid" style="align-items:end;margin-bottom:12px;">
+          <div>
+            <label>Filter by Particular Date (Defaults to Today)</label>
+            <input type="date" id="expFilterDateInput" value="${todayIsoStr}" onchange="renderExpenditureModalRows()" />
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-maroon" onclick="renderExpenditureModalRows()">Show Selected Date</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('expFilterDateInput').value='${todayIsoStr}';renderExpenditureModalRows()">Today</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('expFilterDateInput').value='';renderExpenditureModalRows()">All Dates</button>
+            <button type="button" class="btn btn-sm btn-gold write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
+          </div>
+        </div>
+        <div id="expDateSummaryBar" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.85rem;font-weight:700;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Expense ID</th><th>Description</th><th>Payment Mode</th><th>Amount</th></tr></thead>
+            <tbody id="expLedgerRowsBody"></tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+      renderExpenditureModalRows();
+    }
+
+    function renderExpenditureModalRows() {
+      const isoVal = document.getElementById('expFilterDateInput')?.value || '';
+      const targetDDMM = isoVal ? isoToDDMMYYYY(isoVal) : '';
+      const filtered = targetDDMM ? state.expenses.filter(e => e.dateStr === targetDDMM) : state.expenses;
+      const totalFiltered = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalAll = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+      document.getElementById('expDateSummaryBar').textContent = targetDDMM
+        ? `Date: ${targetDDMM} • Entries: ${filtered.length} • Date Expenditure: ₹${totalFiltered.toLocaleString('en-IN')} (All-Time Expenditure: ₹${totalAll.toLocaleString('en-IN')})`
+        : `All Dates • Total Entries: ${filtered.length} • All-Time Expenditure: ₹${totalAll.toLocaleString('en-IN')}`;
+
+      document.getElementById('expLedgerRowsBody').innerHTML = filtered.length
+        ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><strong>${esc(e.id || '-')}</strong></td><td>${esc(e.desc)}</td><td><span class="pill pill-GOLD">${esc(e.mode || 'Cash')}</span></td><td><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No expenditure entries recorded for ${targetDDMM || 'selected filter'}.</td></tr>`;
     }
 
     /* ================= QUICK EXPENDITURE POPUP ================= */
