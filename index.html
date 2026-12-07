@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.5.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.6.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -146,7 +146,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.5.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.6.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -389,6 +389,13 @@
           </div>
         </div>
 
+        <div id="apptFinalBillBanner" style="display:none;background:linear-gradient(90deg,#fef3c7 0%,#fde68a 100%);border:1.5px solid #d97706;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:0.85rem;color:#78350f;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div id="apptFinalBillBannerText"></div>
+            <button type="button" class="btn btn-sm btn-outline" onclick="clearAppointmentFinalBillContext()">Cancel Final Bill Mode</button>
+          </div>
+        </div>
+
         <div class="grid-invoice">
           <div>
             <div class="panel">
@@ -454,6 +461,7 @@
                 <div class="sum-row"><span>Amount Paid (Fed Manually):</span><strong id="sumAmountPaidLine">₹0</strong></div>
                 <div class="sum-row"><span>Extra Paid Added to Spend:</span><strong id="sumExtraPaidAdded">₹0</strong></div>
                 <div class="sum-row"><span>Wallet Remaining After Bill:</span><strong id="sumWalletAfter">₹0</strong></div>
+                <div class="sum-row" id="rowPriorAdvanceCredited" style="display:none;"><span>Advance Already Paid (Credited):</span><strong id="sumPriorAdvanceCredited" style="color:var(--green);">-₹0</strong></div>
                 <div class="sum-grand" id="remainingRowBox"><span>Remaining Amount (Must Be ₹0):</span><span id="sumRemainingAmount">₹0</span></div>
 
                 <div style="margin-top:14px;display:grid;gap:8px;">
@@ -1012,7 +1020,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.5.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.6.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1043,7 +1051,7 @@
   <script>
     const DB_NAME = 'velvet_tress_pos_v220';
     const DB_VERSION = 2;
-    let db = null, activeBillForModal = null, selectedInvoiceCustomerId = '', selectedMembershipCustomerId = '', selectedCustLookupId = '', selectedStaffLookupId = '', selectedStuLookupId = '', failedPinAttempts = 0, pinLockUntil = 0, fallbackPinHash = null;
+    let db = null, activeBillForModal = null, selectedInvoiceCustomerId = '', selectedMembershipCustomerId = '', selectedCustLookupId = '', selectedStaffLookupId = '', selectedStuLookupId = '', activeAppointmentForFinalBillId = '', failedPinAttempts = 0, pinLockUntil = 0, fallbackPinHash = null;
 
     const DEFAULT_LOGO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Ccircle cx='40' cy='40' r='37' fill='%234a1220' stroke='%23d4af37' stroke-width='3'/%3E%3Cpath d='M27 55C27 41 33 25 45 22C41 30 42 37 49 41C44 44 41 50 42 56' stroke='%23f3d69c' stroke-width='3.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E";
     const DEFAULT_AVATAR = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'%3E%3Crect width='80' height='80' fill='%23f3e2c4'/%3E%3Ccircle cx='40' cy='30' r='14' fill='%2363192c'/%3E%3Cpath d='M16 70c4-15 14-21 24-21s20 6 24 21' fill='%2363192c'/%3E%3C/svg%3E";
@@ -2155,7 +2163,14 @@
       const walletBefore = m ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
       const walletAfter = Math.max(0, walletBefore - walletDed);
 
-      return { c, m, computedLines, hasServiceLine, hasProductLine, serviceLinesSub, productLinesSub, totalDiscount, grossBill, walletDed, carryDed, planWalletDed, customerServiceOutOfPocket, customerPayable, paidInput, extraPaid, remainingAmount, spendProgressAdded, walletBefore, walletAfter, runningGoldCounts, runningFreeUsed, mode: document.getElementById('invPayMode').value };
+      var activeAppt = getActiveFinalBillAppointment();
+      var priorAdvanceCredited = activeAppt ? Math.max(0, Number(activeAppt.advancePaid) || 0) : 0;
+      var priorWalletAlreadyDed = activeAppt ? Math.max(0, Number(activeAppt.walletDed) || 0) : 0;
+      var netPayableAfterAdvance = Math.max(0, customerPayable - priorAdvanceCredited);
+      var paidInputForFinal = Math.max(0, Number(document.getElementById('invAmountPaidInput').value) || 0);
+      var remainingForFinal = Math.max(0, netPayableAfterAdvance - paidInputForFinal);
+
+      return { c, m, computedLines, hasServiceLine, hasProductLine, serviceLinesSub, productLinesSub, totalDiscount, grossBill, walletDed, carryDed, planWalletDed, customerServiceOutOfPocket, customerPayable: netPayableAfterAdvance, rawCustomerPayable: customerPayable, priorAdvanceCredited, priorWalletAlreadyDed, activeAppt, paidInput: paidInputForFinal, extraPaid, remainingAmount: remainingForFinal, spendProgressAdded, walletBefore, walletAfter, runningGoldCounts, runningFreeUsed, mode: document.getElementById('invPayMode').value };
     }
 
     function renderBillLines() {
@@ -2173,6 +2188,12 @@
       document.getElementById('sumAmountPaidLine').textContent = `₹${calc.paidInput.toLocaleString('en-IN')}`;
       document.getElementById('sumExtraPaidAdded').textContent = `₹${calc.extraPaid.toLocaleString('en-IN')}`;
       document.getElementById('sumWalletAfter').textContent = `₹${calc.walletAfter.toLocaleString('en-IN')}`;
+      var advRow = document.getElementById('rowPriorAdvanceCredited');
+      var advValEl = document.getElementById('sumPriorAdvanceCredited');
+      if (advRow && advValEl) {
+        advRow.style.display = calc.priorAdvanceCredited > 0 ? 'flex' : 'none';
+        advValEl.textContent = '-₹' + calc.priorAdvanceCredited.toLocaleString('en-IN');
+      }
       document.getElementById('sumRemainingAmount').textContent = `₹${calc.remainingAmount.toLocaleString('en-IN')}`;
       const remBox = document.getElementById('remainingRowBox');
       if (calc.remainingAmount > 0) { remBox.style.background = '#fee2e2'; remBox.style.color = '#b91c1c'; } else { remBox.style.background = 'linear-gradient(90deg, #dcfce7 0%, #bbf7d0 100%)'; remBox.style.color = '#14532d'; }
@@ -2191,13 +2212,13 @@
       const prdRow = inv.hasProductLine ? `<div class="sum-row"><span>Product Amount:</span><strong>₹${inv.productLinesSub}</strong></div>` : '';
       const walletPdfRow = inv.membershipNumber ? `<div class="sum-row"><span>Wallet Deducted:</span><strong>₹${inv.walletDed}</strong></div><div class="sum-row"><span>Remaining Wallet Balance:</span><strong>₹${inv.walletAfter ?? 0}</strong></div>` : '';
 
-      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}${inv.priorAdvanceCredited ? `<div class="sum-row"><span>Advance Already Paid:</span><strong>₹${inv.priorAdvanceCredited}</strong></div>` : ''}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
     }
 
     function previewCurrentInvoice() {
       if (!state.billLines.length) return toast('Add items to preview bill.');
       const calc = computeBillCalculation();
-      const draftInv = { id: `VT-${String(state.settings.invoiceSeq).padStart(4, '0')} (PREVIEW)`, dateStr: formatTodayDDMMYYYY(), timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), customerId: calc.c ? calc.c.id : null, customerName: calc.c ? calc.c.name : (document.getElementById('invWalkinName').value.trim() || 'Walk-In Guest'), customerPhone: calc.c ? calc.c.phone : (document.getElementById('invWalkinPhone').value.trim() || ''), membershipTier: calc.m ? calc.m.tier : null, membershipNumber: calc.m ? calc.m.number : null, lines: calc.computedLines, hasServiceLine: calc.hasServiceLine, hasProductLine: calc.hasProductLine, serviceLinesSub: calc.serviceLinesSub, productLinesSub: calc.productLinesSub, totalDiscount: calc.totalDiscount, grossBill: calc.grossBill, walletDed: calc.walletDed, walletAfter: calc.walletAfter, amountPaid: calc.paidInput, remainingAmount: calc.remainingAmount, payMode: calc.mode };
+      const draftInv = { id: `VT-${String(state.settings.invoiceSeq).padStart(4, '0')} (PREVIEW)`, dateStr: formatTodayDDMMYYYY(), timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), customerId: calc.c ? calc.c.id : null, customerName: calc.c ? calc.c.name : (document.getElementById('invWalkinName').value.trim() || 'Walk-In Guest'), customerPhone: calc.c ? calc.c.phone : (document.getElementById('invWalkinPhone').value.trim() || ''), membershipTier: calc.m ? calc.m.tier : null, membershipNumber: calc.m ? calc.m.number : null, lines: calc.computedLines, hasServiceLine: calc.hasServiceLine, hasProductLine: calc.hasProductLine, serviceLinesSub: calc.serviceLinesSub, productLinesSub: calc.productLinesSub, totalDiscount: calc.totalDiscount, grossBill: calc.grossBill, priorAdvanceCredited: calc.priorAdvanceCredited || 0, walletDed: calc.walletDed, walletAfter: calc.walletAfter, amountPaid: calc.paidInput, remainingAmount: calc.remainingAmount, payMode: calc.mode };
       activeBillForModal = draftInv; document.getElementById('billSheetContainer').innerHTML = buildReceiptHtml(draftInv); document.getElementById('billModal').style.display = 'flex';
     }
 
@@ -2220,7 +2241,17 @@
           if (calc.m) { calc.m.carryWallet = Math.max(0, (calc.m.carryWallet || 0) - calc.carryDed); calc.m.walletBalance = Math.max(0, (calc.m.walletBalance || 0) - calc.planWalletDed); calc.m.thresholdProgress = (calc.m.thresholdProgress || 0) + calc.spendProgressAdded; calc.m.serviceUseCounts = calc.runningGoldCounts; calc.m.freeServicesUsed = calc.runningFreeUsed; }
           await dbPut('customers', calc.c);
         }
-        const inv = { id: invNo, dateStr: formatTodayDDMMYYYY(), timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAtIso: new Date().toISOString(), customerId: calc.c ? calc.c.id : null, customerName: custName, customerPhone: custPhone, membershipTier: calc.m ? calc.m.tier : null, membershipNumber: calc.m ? calc.m.number : null, lines: calc.computedLines, hasServiceLine: calc.hasServiceLine, hasProductLine: calc.hasProductLine, serviceLinesSub: calc.serviceLinesSub, productLinesSub: calc.productLinesSub, totalDiscount: calc.totalDiscount, grossBill: calc.grossBill, walletDed: calc.walletDed, walletAfter: calc.walletAfter, amountPaid: calc.paidInput, remainingAmount: 0, payMode: calc.mode, status: 'PAID', deviceId: getDeviceId() };
+        const inv = { id: invNo, dateStr: formatTodayDDMMYYYY(), timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAtIso: new Date().toISOString(), customerId: calc.c ? calc.c.id : null, customerName: custName, customerPhone: custPhone, membershipTier: calc.m ? calc.m.tier : null, membershipNumber: calc.m ? calc.m.number : null, lines: calc.computedLines, hasServiceLine: calc.hasServiceLine, hasProductLine: calc.hasProductLine, serviceLinesSub: calc.serviceLinesSub, productLinesSub: calc.productLinesSub, totalDiscount: calc.totalDiscount, grossBill: calc.grossBill, priorAdvanceCredited: calc.priorAdvanceCredited || 0, walletDed: calc.walletDed, walletAfter: calc.walletAfter, amountPaid: calc.paidInput, remainingAmount: 0, payMode: calc.mode, status: 'PAID', isAppointmentInvoice: false, deviceId: getDeviceId() };
+        if (calc.activeAppt) {
+          calc.activeAppt.status = 'Completed';
+          calc.activeAppt.finalInvoiceId = invNo;
+          calc.activeAppt.balanceDue = 0;
+          await dbPut('appointments', calc.activeAppt);
+          await addAudit('APPT_FINAL_BILL', 'Generated final bill ' + invNo + ' & marked ' + calc.activeAppt.id + ' Completed');
+        }
+        state.activeAppointmentForFinalBillId = '';
+        var fbBanner = document.getElementById('apptFinalBillBanner');
+        if (fbBanner) fbBanner.style.display = 'none';
         state.invoices.unshift(inv); await dbPut('invoices', inv);
         if (calc.paidInput > 0) await postJournal(inv.id, calc.mode === 'Cash' ? 'CASH' : 'BANK_UPI', 'SALON_REVENUE', calc.paidInput, `Receipt for ${inv.id}`);
         await addAudit('INVOICE_CREATE', `Saved & synced ${inv.id} for ${inv.customerName}`);
@@ -2435,6 +2466,7 @@
       var pdfFileName = inv.dateStr + '_' + inv.id + '_THE_VELVET_TRESS.pdf';
       var pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
 
+      // 1. Save real binary %PDF-1.4 file to Downloads so it can be attached manually in WhatsApp Business
       try {
         var dlUrl = URL.createObjectURL(pdfBlob);
         var a = document.createElement('a');
@@ -2448,33 +2480,44 @@
         }, 1000);
       } catch (e) {}
 
-      try {
-        var pdfFile = new File([pdfBytes], pdfFileName, { type: 'application/pdf' });
-        if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && typeof navigator.share === 'function') {
-          await navigator.share({
-            files: [pdfFile],
-            title: inv.id + ' - THE VELVET TRESS',
-            text: 'Invoice ' + inv.id + ' (' + inv.dateStr + ') for ' + inv.customerName
-          });
-          toast('Pure PDF bill (' + pdfFileName + ') shared!');
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
+      // 2. Build pre-typed WhatsApp message with customer name, bill details & PDF attachment note
+      var memSummary = inv.membershipNumber
+        ? (inv.membershipTier + ' (' + inv.membershipNumber + ') | Wallet Left: Rs.' + (inv.walletAfter ?? 0))
+        : 'MEMBERSHIP: NO';
+      var lineItems = (inv.lines || []).map(function(l) {
+        return '- ' + (l.name || '') + ' (' + (l.type || '') + ') x' + (l.qty || 1) + ': Rs.' + (l.lineTotal || 0);
+      }).join('\n');
+      var preTypedLines = [
+        'Namaste ' + (inv.customerName || 'Customer') + ',',
+        'Thank you for visiting THE VELVET TRESS (PhoneX Mall, Rewari).',
+        'Invoice: ' + inv.id + ' (' + (inv.dateStr || '') + ' ' + (inv.timeStr || '') + ')',
+        'Customer: ' + (inv.customerName || '') + (inv.customerPhone ? ' (' + inv.customerPhone + ')' : ''),
+        'Membership: ' + memSummary,
+        lineItems,
+        'Gross Bill: Rs.' + (inv.grossBill || 0) + (inv.priorAdvanceCredited ? ' | Prior Advance: Rs.' + inv.priorAdvanceCredited : '') + ' | Paid (' + (inv.payMode || 'Cash') + '): Rs.' + (inv.amountPaid || 0) + ' | Remaining: Rs.' + (inv.remainingAmount ?? 0),
+        'PDF file saved as ' + pdfFileName + ' - please attach PDF manually in this chat.'
+      ];
+      if (inv.isAppointmentInvoice) {
+        preTypedLines.push('Note: Advance payment will not be refunded on cancellation of appointment.');
       }
+      preTypedLines.push('Authorised Signatory: Mukesh Kumari');
 
       var phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
       var waPhone = phoneDigits.length === 10 ? ('91' + phoneDigits) : phoneDigits;
-      var encoded = encodeURIComponent('THE VELVET TRESS Invoice ' + inv.id + ' (' + inv.dateStr + ') - Total: Rs.' + inv.grossBill + ', Paid: Rs.' + inv.amountPaid + '. Saved PDF: ' + pdfFileName);
+      var encoded = encodeURIComponent(preTypedLines.filter(Boolean).join('\n'));
       var isAndroid = /Android/i.test(navigator.userAgent);
+
       if (isAndroid) {
         window.location.href = waPhone
           ? ('intent://send?phone=' + waPhone + '&text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end')
           : ('intent://send?text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end');
+        setTimeout(function() {
+          window.location.href = waPhone ? ('whatsapp://send?phone=' + waPhone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
+        }, 700);
       } else {
         window.location.href = waPhone ? ('whatsapp://send?phone=' + waPhone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
       }
-      toast('Pure PDF saved (' + pdfFileName + ') & opened WhatsApp Business!');
+      toast('Pre-typed message opened in WhatsApp Business & real PDF saved (' + pdfFileName + ')!');
     }
 
     function shareBillPdfOnWhatsAppBusiness() {
@@ -3323,6 +3366,82 @@
         : `<p style="color:var(--text-muted);font-size:0.85rem;">No appointments scheduled on ${isoToDDMMYYYY(state.selectedCalDateIso)}.</p>`;
     }
 
+    function getActiveFinalBillAppointment() {
+      if (!state.activeAppointmentForFinalBillId) return null;
+      return state.appointments.find(function(a) { return a.id === state.activeAppointmentForFinalBillId; }) || null;
+    }
+
+    function clearAppointmentFinalBillContext() {
+      state.activeAppointmentForFinalBillId = '';
+      state.billLines = [];
+      var banner = document.getElementById('apptFinalBillBanner');
+      if (banner) banner.style.display = 'none';
+      clearSelectedInvoiceCustomer();
+      renderBillLines();
+      toast('Cleared appointment final-bill mode.');
+    }
+
+    function startAppointmentFinalBill(apptId) {
+      if (!isPrimary()) return toast('Only Primary POS Tablet can generate final bills.');
+      var appt = state.appointments.find(function(a) { return a.id === apptId; });
+      if (!appt) return toast('Appointment not found.');
+
+      state.activeAppointmentForFinalBillId = appt.id;
+      var digits = (appt.phone || '').replace(/\D/g, '');
+      var cust = state.customers.find(function(c) { return c.id === appt.customerId; })
+        || (digits.length >= 7 ? state.customers.find(function(c) { return (c.phone || '').replace(/\D/g, '').endsWith(digits.slice(-10)); }) : null);
+
+      var catItem = state.catalogue.find(function(it) {
+        return it.type === 'Service' && it.name.toLowerCase() === String(appt.serviceName || '').toLowerCase();
+      });
+      var baseRate = Number(appt.serviceRate) || (catItem ? Number(catItem.rate) : 0) || 0;
+      var netAmt = (appt.netServiceAmt !== undefined && appt.netServiceAmt !== null) ? Number(appt.netServiceAmt) : baseRate;
+      var discAmt = Math.max(0, baseRate - netAmt);
+
+      state.billLines = [{
+        code: catItem ? catItem.code : 'VT-APPT',
+        name: 'Appointment Final Service: ' + appt.serviceName + ' (' + appt.id + ')',
+        type: 'Service',
+        qty: 1,
+        rate: baseRate,
+        manualPct: 0,
+        _apptFinalLocked: true,
+        _apptDiscAmt: discAmt,
+        _apptNetAmt: netAmt
+      }];
+
+      document.getElementById('detailPopupModal').style.display = 'none';
+      var invNavBtn = document.querySelectorAll('.nav-item')[1];
+      navigate('invoice', 'Invoice & Billing', 'Appointment Final Bill • Pamper • Care • Glow', invNavBtn);
+
+      if (cust) {
+        selectCustomerForInvoice(cust.id);
+      } else {
+        clearSelectedInvoiceCustomer();
+        document.getElementById('invWalkinName').value = appt.name || '';
+        document.getElementById('invWalkinPhone').value = appt.phone || '';
+      }
+
+      var advPaid = Number(appt.advancePaid) || 0;
+      var walletAlreadyDed = Number(appt.walletDed) || 0;
+      var banner = document.getElementById('apptFinalBillBanner');
+      var bannerText = document.getElementById('apptFinalBillBannerText');
+      if (banner && bannerText) {
+        banner.style.display = 'block';
+        bannerText.innerHTML = '<strong>Appointment Final Bill (' + esc(appt.id) + '):</strong> ' +
+          esc(appt.name) + ' (' + esc(appt.phone) + ') • Service: <strong>' + esc(appt.serviceName) + '</strong> • ' +
+          'Advance Already Paid: <strong>₹' + advPaid.toLocaleString('en-IN') + '</strong>' +
+          (walletAlreadyDed > 0 ? ' • Wallet Already Used at Booking: <strong>₹' + walletAlreadyDed.toLocaleString('en-IN') + '</strong>' : '') +
+          ' — Add extra services/products below if taken today.';
+      }
+
+      renderBillLines();
+      var calcNow = computeBillCalculation();
+      document.getElementById('invAmountPaidInput').value = calcNow.customerPayable;
+      recalcInvoice();
+      toast('Loaded ' + appt.id + ' into Invoice for Final Bill settlement.');
+    }
+
     function openAppointmentFullDetailsModal(apptId) {
       const a = state.appointments.find(x => x.id === apptId);
       if (!a) return;
@@ -3343,6 +3462,7 @@
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-green write-control" style="flex:1;" onclick="startAppointmentFinalBill('${a.id}')">Generate Final Bill</button>
           <button type="button" class="btn btn-gold write-control" style="flex:1;" onclick="openAddAppointmentModal('${a.id}')">Reschedule Appointment</button>
           ${a.invoiceId ? `<button type="button" class="btn btn-maroon" style="flex:1;" onclick="document.getElementById('detailPopupModal').style.display='none';openSavedInvoiceModal('${a.invoiceId}')">View / Send Bill PDF</button>` : ''}
           <button type="button" class="btn btn-outline" onclick="openAppointmentCalendarModal('${a.dateIso}')">Back to Calendar</button>
