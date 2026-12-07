@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.7.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.8.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -46,8 +46,9 @@
     .view-section { display: none; }
     .view-section.active { display: block; }
 
-    /* Strict 3-Card Row Grid for Dashboard */
-    .dash-section-label { font-family: Georgia, serif; font-size: 0.95rem; font-weight: 700; color: var(--maroon); margin: 6px 0 8px; display: flex; align-items: center; justify-content: space-between; letter-spacing: 0.4px; }
+    /* Strict 3-Card Row Grid for Dashboard with Highlighted Section Headers */
+    .dash-section-label { font-family: Georgia, serif; font-size: 0.96rem; font-weight: 800; color: #f8e2b4; background: linear-gradient(90deg, #4b1120 0%, #6d1b30 60%, #4b1120 100%); border-left: 5px solid var(--gold); border-bottom: 1.5px solid var(--gold); border-radius: 10px; padding: 9px 14px; margin: 10px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; letter-spacing: 0.4px; box-shadow: 0 4px 12px rgba(42, 8, 16, 0.14); }
+    .dash-row-group { background: rgba(255, 253, 249, 0.72); border: 1.5px solid rgba(212, 175, 55, 0.45); border-radius: 14px; padding: 6px 12px 2px; margin-bottom: 14px; box-shadow: 0 3px 10px rgba(42, 8, 16, 0.04); }
     .grid-3-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
     @media (max-width: 980px) { .grid-3-cards { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 600px) { .grid-3-cards { grid-template-columns: 1fr; } }
@@ -146,7 +147,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.7.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.8.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -192,7 +193,7 @@
         <div class="date-pill"><strong id="liveDateDisplay">DD-MM-YYYY</strong><br><span>Asia/Kolkata • FY (1 Apr – 31 Mar)</span></div>
         <span id="cloudBadge" class="role-chip">Cloud Sync: Not Linked</span>
         <span id="roleChip" class="role-chip">Primary POS Tablet (WRITE)</span>
-        <button type="button" class="btn btn-sm btn-gold" onclick="syncNowToGoogleSheet(false)">Sync Sheet</button>
+        <button type="button" id="topSyncActionBtn" class="btn btn-sm btn-gold" onclick="handleTopSyncAction()">Sync Sheet</button>
         <button type="button" class="btn btn-sm btn-outline" onclick="lockApp()">Lock</button>
       </div>
     </div>
@@ -201,143 +202,152 @@
       <!-- DASHBOARD: STRICT 3-CARD ROWS + QUICK EXPENDITURE -->
       <section id="view-dashboard" class="view-section active">
         <!-- 1st Row: Financial Information (3 Cards) -->
-        <div class="dash-section-label">
-          <span>1. Financial Information</span>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-gold write-control" onclick="openAddAppointmentModal()">+ Add Appointment</button>
-            <button type="button" class="btn btn-sm btn-maroon write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
-          </div>
-        </div>
-        <div class="grid-3-cards">
-          <div class="kpi-card clickable" onclick="openCashInHandModal()" title="Click to inspect Cash-in-Hand transactions by date">
-            <div class="kpi-icon">💵</div>
-            <div>
-              <div class="kpi-label">Cash in Hand</div>
-              <div class="kpi-value" id="kpiCashInHand">₹0</div>
-              <div class="kpi-note">Tap for date-wise cash ledger</div>
+        <div class="dash-row-group">
+          <div class="dash-section-label">
+            <span>1. Financial Information</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-gold write-control" onclick="openAddAppointmentModal()">+ Add Appointment</button>
+              <button type="button" class="btn btn-sm btn-gold write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
             </div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-icon">₹</div>
-            <div>
-              <div class="kpi-label">Today's Sale</div>
-              <div class="kpi-value" id="kpiTodaySales">₹0</div>
+          <div class="grid-3-cards">
+            <div class="kpi-card clickable" onclick="openCashInHandModal()" title="Click to inspect Cash-in-Hand transactions by date">
+              <div class="kpi-icon">💵</div>
+              <div>
+                <div class="kpi-label">Cash in Hand</div>
+                <div class="kpi-value" id="kpiCashInHand">₹0</div>
+                <div class="kpi-note">Tap for date-wise cash ledger</div>
+              </div>
             </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon">📉</div>
-            <div>
-              <div class="kpi-label">Today's Expenditure</div>
-              <div class="kpi-value" id="kpiTodayExpenditure">₹0</div>
+            <div class="kpi-card clickable" onclick="openTodaySaleBreakdownModal()" title="Click to view Cash / UPI / Card / Wallet sale breakdown">
+              <div class="kpi-icon">₹</div>
+              <div>
+                <div class="kpi-label">Today's Sale</div>
+                <div class="kpi-value" id="kpiTodaySales">₹0</div>
+                <div class="kpi-note">Tap for Cash / UPI / Card breakdown</div>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon">📉</div>
+              <div>
+                <div class="kpi-label">Today's Expenditure</div>
+                <div class="kpi-value" id="kpiTodayExpenditure">₹0</div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 2nd Row: Membership (3 Cards per Row -> 2 Rows of 3 Cards = 6 Items) -->
-        <div class="dash-section-label">
-          <span>2. Membership Overview (Tap Any Card for Member List)</span>
-        </div>
-        <div class="grid-3-cards">
-          <div class="kpi-card clickable" onclick="openMembershipListModal('ALL')">
-            <div class="kpi-icon">👑</div>
-            <div>
-              <div class="kpi-label">Total Members</div>
-              <div class="kpi-value" id="kpiTotalMembers">0</div>
-              <div class="kpi-note">Tap to view all members</div>
-            </div>
+        <div class="dash-row-group">
+          <div class="dash-section-label">
+            <span>2. Membership Overview (Tap Any Card for Member List)</span>
           </div>
-          <div class="kpi-card clickable" onclick="openMembershipListModal('DIAMOND')">
-            <div class="kpi-icon">💎</div>
-            <div>
-              <div class="kpi-label">Diamond Membership</div>
-              <div class="kpi-value" id="kpiDiamondMembers">0</div>
-              <div class="kpi-note">Tap to view Diamond members</div>
+          <div class="grid-3-cards">
+            <div class="kpi-card clickable" onclick="openMembershipListModal('ALL')">
+              <div class="kpi-icon">👑</div>
+              <div>
+                <div class="kpi-label">Total Members</div>
+                <div class="kpi-value" id="kpiTotalMembers">0</div>
+                <div class="kpi-note">Tap to view all members</div>
+              </div>
             </div>
-          </div>
-          <div class="kpi-card clickable" onclick="openMembershipListModal('PLATINUM')">
-            <div class="kpi-icon">✨</div>
-            <div>
-              <div class="kpi-label">Platinum Membership</div>
-              <div class="kpi-value" id="kpiPlatinumMembers">0</div>
-              <div class="kpi-note">Tap to view Platinum members</div>
+            <div class="kpi-card clickable" onclick="openMembershipListModal('DIAMOND')">
+              <div class="kpi-icon">💎</div>
+              <div>
+                <div class="kpi-label">Diamond Membership</div>
+                <div class="kpi-value" id="kpiDiamondMembers">0</div>
+                <div class="kpi-note">Tap to view Diamond members</div>
+              </div>
             </div>
-          </div>
-          <div class="kpi-card clickable" onclick="openMembershipListModal('GOLD')">
-            <div class="kpi-icon">🏅</div>
-            <div>
-              <div class="kpi-label">Gold Membership</div>
-              <div class="kpi-value" id="kpiGoldMembers">0</div>
-              <div class="kpi-note">Tap to view Gold members</div>
+            <div class="kpi-card clickable" onclick="openMembershipListModal('PLATINUM')">
+              <div class="kpi-icon">✨</div>
+              <div>
+                <div class="kpi-label">Platinum Membership</div>
+                <div class="kpi-value" id="kpiPlatinumMembers">0</div>
+                <div class="kpi-note">Tap to view Platinum members</div>
+              </div>
             </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-icon">🏦</div>
-            <div>
-              <div class="kpi-label">Total Liability of Membership</div>
-              <div class="kpi-value" id="kpiMembershipLiability">₹0</div>
-              <div class="kpi-note">Sum of all active member wallets</div>
+            <div class="kpi-card clickable" onclick="openMembershipListModal('GOLD')">
+              <div class="kpi-icon">🏅</div>
+              <div>
+                <div class="kpi-label">Gold Membership</div>
+                <div class="kpi-value" id="kpiGoldMembers">0</div>
+                <div class="kpi-note">Tap to view Gold members</div>
+              </div>
             </div>
-          </div>
-          <div class="kpi-card clickable" onclick="openMembershipListModal('EXPIRING')">
-            <div class="kpi-icon">⏳</div>
-            <div>
-              <div class="kpi-label">Expires Next Month (<span id="nextMonthLabel"></span>)</div>
-              <div class="kpi-value" id="kpiNextMonthExpiries">0</div>
-              <div class="kpi-note">Tap for expiring member details</div>
+            <div class="kpi-card">
+              <div class="kpi-icon">🏦</div>
+              <div>
+                <div class="kpi-label">Total Liability of Membership</div>
+                <div class="kpi-value" id="kpiMembershipLiability">₹0</div>
+                <div class="kpi-note">Sum of all active member wallets</div>
+              </div>
+            </div>
+            <div class="kpi-card clickable" onclick="openMembershipListModal('EXPIRING')">
+              <div class="kpi-icon">⏳</div>
+              <div>
+                <div class="kpi-label">Expires Next Month (<span id="nextMonthLabel"></span>)</div>
+                <div class="kpi-value" id="kpiNextMonthExpiries">0</div>
+                <div class="kpi-note">Tap for expiring member details</div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 3rd Row: Staff, Students & Appointments (3 Cards) -->
-        <div class="dash-section-label">
-          <span>3. Staff, Students &amp; Appointments (Tap Card for Details / Calendar)</span>
-        </div>
-        <div class="grid-3-cards">
-          <div class="kpi-card clickable" onclick="openStaffListModal()">
-            <div class="kpi-icon">💇‍♀️</div>
-            <div>
-              <div class="kpi-label">Staff</div>
-              <div class="kpi-value" id="kpiTotalStaff">0</div>
-              <div class="kpi-note">Name, Mobile, Joining &amp; Package</div>
-            </div>
+        <div class="dash-row-group">
+          <div class="dash-section-label">
+            <span>3. Staff, Students &amp; Appointments (Tap Card for Details / Calendar)</span>
           </div>
-          <div class="kpi-card clickable" onclick="openStudentsListModal()">
-            <div class="kpi-icon">🎓</div>
-            <div>
-              <div class="kpi-label">Students</div>
-              <div class="kpi-value" id="kpiActiveStudents">0</div>
-              <div class="kpi-note">Name, Mobile, Course, End &amp; Due</div>
+          <div class="grid-3-cards">
+            <div class="kpi-card clickable" onclick="openStaffListModal()">
+              <div class="kpi-icon">💇‍♀️</div>
+              <div>
+                <div class="kpi-label">Staff</div>
+                <div class="kpi-value" id="kpiTotalStaff">0</div>
+                <div class="kpi-note">Name, Mobile, Joining &amp; Package</div>
+              </div>
             </div>
-          </div>
-          <div class="kpi-card clickable" onclick="openAppointmentCalendarModal()">
-            <div class="kpi-icon">📅</div>
-            <div>
-              <div class="kpi-label">Appointments</div>
-              <div class="kpi-value" id="kpiTodayAppointments">0</div>
-              <div class="kpi-note">Tap to open Appointment Calendar</div>
+            <div class="kpi-card clickable" onclick="openStudentsListModal()">
+              <div class="kpi-icon">🎓</div>
+              <div>
+                <div class="kpi-label">Students</div>
+                <div class="kpi-value" id="kpiActiveStudents">0</div>
+                <div class="kpi-note">Name, Mobile, Course, End &amp; Due</div>
+              </div>
+            </div>
+            <div class="kpi-card clickable" onclick="openAppointmentCalendarModal()">
+              <div class="kpi-icon">📅</div>
+              <div>
+                <div class="kpi-label">Appointments</div>
+                <div class="kpi-value" id="kpiTodayAppointments">0</div>
+                <div class="kpi-note">Tap to open Appointment Calendar</div>
+              </div>
             </div>
           </div>
         </div>
 
         <!-- 4th Row: Top Yearly Performing Customer (Max 3 Cards) -->
-        <div class="dash-section-label">
-          <span>4. Top Yearly Performing Customer (FY 1 Apr – 31 Mar)</span>
-        </div>
-        <div class="grid-3-cards">
-          <div class="kpi-card clickable" onclick="openHighSpendersModal(20000)">
-            <div class="kpi-icon">⭐</div>
-            <div>
-              <div class="kpi-label">Spending More Than ₹20,000</div>
-              <div class="kpi-value" id="kpiSpendOver20k">0</div>
-              <div class="kpi-note">Tap to view customers &gt; ₹20,000</div>
-            </div>
+        <div class="dash-row-group">
+          <div class="dash-section-label">
+            <span>4. Top Yearly Performing Customer (FY 1 Apr – 31 Mar)</span>
           </div>
-          <div class="kpi-card clickable" onclick="openHighSpendersModal(25000)">
-            <div class="kpi-icon">🏆</div>
-            <div>
-              <div class="kpi-label">More Than ₹25,000</div>
-              <div class="kpi-value" id="kpiSpendOver25k">0</div>
-              <div class="kpi-note">Tap to view customers &gt; ₹25,000</div>
+          <div class="grid-3-cards">
+            <div class="kpi-card clickable" onclick="openHighSpendersModal(20000)">
+              <div class="kpi-icon">⭐</div>
+              <div>
+                <div class="kpi-label">Spending More Than ₹20,000</div>
+                <div class="kpi-value" id="kpiSpendOver20k">0</div>
+                <div class="kpi-note">Tap to view customers &gt; ₹20,000</div>
+              </div>
+            </div>
+            <div class="kpi-card clickable" onclick="openHighSpendersModal(25000)">
+              <div class="kpi-icon">🏆</div>
+              <div>
+                <div class="kpi-label">More Than ₹25,000</div>
+                <div class="kpi-value" id="kpiSpendOver25k">0</div>
+                <div class="kpi-note">Tap to view customers &gt; ₹25,000</div>
+              </div>
             </div>
           </div>
         </div>
@@ -932,9 +942,9 @@
             <div class="panel-body">
               <div id="syncStatusPanelBox" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:10px;border-radius:10px;font-size:0.84rem;margin-bottom:12px;"></div>
               <div style="display:grid;gap:8px;">
-                <button type="button" class="btn btn-maroon btn-block" onclick="syncNowToGoogleSheet(true)">Sync Google Sheet + Upload Rolling Drive Backup Now</button>
-                <button type="button" class="btn btn-gold btn-block" onclick="syncNowToGoogleSheet(false)">Push Live Data to Google Sheet Only</button>
-                <button type="button" class="btn btn-outline btn-block" onclick="pullSnapshotFromGoogleSheet()">Pull / View Master Google Sheet Snapshot</button>
+                <button type="button" class="btn btn-maroon btn-block write-control" onclick="syncNowToGoogleSheet(true)">Primary POS: Push to Google Sheet + Rolling Drive Backup</button>
+                <button type="button" class="btn btn-gold btn-block write-control" onclick="syncNowToGoogleSheet(false)">Primary POS: Push Live Data to Google Sheet Only</button>
+                <button type="button" class="btn btn-green btn-block" onclick="pullFullDataFromGoogleSheet(false)">Secondary / Viewer: Pull &amp; Sync Data From Master Google Sheet</button>
               </div>
             </div>
           </div>
@@ -1010,7 +1020,10 @@
               </div>
               <button type="button" class="btn btn-maroon btn-block write-control" onclick="changePinAction()" style="margin-bottom:10px;">Update Owner Security PIN</button>
               <div id="deviceControlBox" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 10px;border-radius:10px;font-size:0.82rem;margin-bottom:8px;"></div>
-              <button type="button" class="btn btn-outline btn-block" onclick="makePrimaryDevice()">Set This Device as Primary POS Tablet</button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <button type="button" class="btn btn-maroon" onclick="setDeviceRoleExplicit('PRIMARY')">Set Primary POS (WRITE)</button>
+                <button type="button" class="btn btn-outline" onclick="setDeviceRoleExplicit('READONLY')">Set Secondary (READ-ONLY)</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1020,7 +1033,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.7.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.8.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1043,6 +1056,31 @@
         <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('detailPopupModal').style.display='none'">Close ×</button>
       </div>
       <div id="detailPopupBody"></div>
+    </div>
+  </div>
+
+  <!-- FIRST-TIME LOGIN DEVICE ROLE ASSIGNMENT MODAL -->
+  <div id="deviceRoleSetupModal" class="modal-bg">
+    <div class="modal-box" style="max-width:480px;text-align:center;">
+      <h3 style="margin:0 0 6px;font-family:Georgia,serif;color:var(--maroon);">Select This Device's Role</h3>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 14px;">
+        Assign whether this device is your <strong>Primary POS Tablet</strong> (pushes data to Google Sheet) or a <strong>Secondary Viewer Device</strong> (pulls read-only data from Google Sheet).
+      </p>
+      <div style="display:grid;gap:10px;text-align:left;margin-bottom:14px;">
+        <button type="button" class="btn btn-maroon btn-block" style="padding:12px;justify-content:flex-start;" onclick="completeFirstLoginRoleSetup('PRIMARY')">
+          <div>
+            <div>1. Primary POS Tablet (WRITE &amp; PUSH)</div>
+            <div style="font-size:0.75rem;font-weight:400;opacity:0.9;">Creates bills, edits records &amp; pushes data to Master Google Sheet</div>
+          </div>
+        </button>
+        <button type="button" class="btn btn-gold btn-block" style="padding:12px;justify-content:flex-start;" onclick="completeFirstLoginRoleSetup('READONLY')">
+          <div>
+            <div>2. Secondary Device (READ-ONLY &amp; PULL)</div>
+            <div style="font-size:0.75rem;font-weight:400;">Pulls live data from Master Google Sheet; cannot overwrite sheet</div>
+          </div>
+        </button>
+      </div>
+      <div style="font-size:0.76rem;color:var(--text-muted);">You can change this anytime in <strong>Settings &amp; Branding</strong>.</div>
     </div>
   </div>
 
@@ -1072,7 +1110,7 @@
 
     let state = {
       settings: {
-        pinHash: null, isDefaultPin: true, primaryDeviceId: null, lastBackup: null, lastAutoDriveBackupDate: '',
+        pinHash: null, isDefaultPin: true, deviceRole: '', primaryDeviceId: null, lastBackup: null, lastAutoDriveBackupDate: '',
         lastSheetSync: null, pendingSyncQueueCount: 0, scriptUrl: '', apiPin: 'VT_2026_MASTER_KEY',
         autoBackupPass: '', autoSyncEnabled: true, aiSeoEnabled: true, gbpLinked: false, lastAiSeoRun: null, lastAiSeoAdvice: null,
         invoiceSeq: 1, showLogo: true, showCustPhoto: true, showSignature: true, logoUrl: '', signatureUrl: ''
@@ -1082,7 +1120,11 @@
     };
 
     function getDeviceId() { let id = localStorage.getItem('vt_device_id_v220'); if (!id) { id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase(); localStorage.setItem('vt_device_id_v220', id); } return id; }
-    function isPrimary() { return !state.settings.primaryDeviceId || state.settings.primaryDeviceId === getDeviceId(); }
+    function isPrimary() {
+      if (state.settings.deviceRole === 'READONLY') return false;
+      if (state.settings.deviceRole === 'PRIMARY') return true;
+      return !state.settings.primaryDeviceId || state.settings.primaryDeviceId === getDeviceId();
+    }
     function simpleHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16); }
     async function sha256(str) { try { if (window.crypto && window.crypto.subtle) { const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join(''); } } catch (e) {} return 'fb_' + simpleHash(str); }
 
@@ -1201,6 +1243,71 @@
       document.getElementById('cashLedgerRowsBody').innerHTML = filtered.length
         ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><span class="pill ${e.signed >= 0 ? 'pill-paid' : 'pill-partial'}">${e.type}</span></td><td>${esc(e.source)}</td><td>${esc(e.mode)}</td><td><strong>${e.signed >= 0 ? '+' : '-'}₹${e.amount.toLocaleString('en-IN')}</strong></td></tr>`).join('')
         : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No cash transactions found for ${targetDDMM || 'selected filter'}.</td></tr>`;
+    }
+
+    /* ================= TODAY'S SALE PAYMENT MODE BREAKDOWN POPUP ================= */
+    function openTodaySaleBreakdownModal() {
+      const today = formatTodayDDMMYYYY();
+      const todayInvoices = state.invoices.filter(i => i.dateStr === today);
+      const totalsByMode = { Cash: 0, UPI: 0, Card: 0, Wallet: 0, Other: 0 };
+      let totalGross = 0;
+      let totalPaid = 0;
+      let totalWalletDed = 0;
+
+      for (const inv of todayInvoices) {
+        const gross = Number(inv.grossBill) || 0;
+        const paid = Number(inv.amountPaid) || 0;
+        const wDed = Number(inv.walletDed) || 0;
+        totalGross += gross;
+        totalPaid += paid;
+        totalWalletDed += wDed;
+
+        const m = String(inv.payMode || 'Cash');
+        if (m === 'Cash') totalsByMode.Cash += paid;
+        else if (m === 'UPI') totalsByMode.UPI += paid;
+        else if (m.startsWith('Card')) totalsByMode.Card += paid;
+        else if (m === 'Wallet') totalsByMode.Wallet += paid;
+        else totalsByMode.Other += paid;
+      }
+
+      document.getElementById('detailPopupTitle').textContent = `Today's Sale Breakdown (${today}) — ₹${totalGross.toLocaleString('en-IN')}`;
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div class="grid-3-cards" style="margin-bottom:12px;">
+          <div class="kpi-card">
+            <div class="kpi-icon">💵</div>
+            <div><div class="kpi-label">Cash Received</div><div class="kpi-value">₹${totalsByMode.Cash.toLocaleString('en-IN')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">📲</div>
+            <div><div class="kpi-label">UPI Received</div><div class="kpi-value">₹${totalsByMode.UPI.toLocaleString('en-IN')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">💳</div>
+            <div><div class="kpi-label">Card / Bank</div><div class="kpi-value">₹${totalsByMode.Card.toLocaleString('en-IN')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">👛</div>
+            <div><div class="kpi-label">Wallet + Cash/UPI</div><div class="kpi-value">₹${totalsByMode.Wallet.toLocaleString('en-IN')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">🏦</div>
+            <div><div class="kpi-label">Member Wallet Deducted</div><div class="kpi-value">₹${totalWalletDed.toLocaleString('en-IN')}</div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon">🧾</div>
+            <div><div class="kpi-label">Total Collected Today</div><div class="kpi-value">₹${totalPaid.toLocaleString('en-IN')}</div></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Invoice #</th><th>Time</th><th>Customer</th><th>Payment Mode</th><th>Gross Bill</th><th>Paid</th></tr></thead>
+            <tbody>
+              ${todayInvoices.length ? todayInvoices.map(inv => `<tr><td><strong>${esc(inv.id)}</strong></td><td>${esc(inv.timeStr || '')}</td><td>${esc(inv.customerName)}</td><td><span class="pill pill-GOLD">${esc(inv.payMode || 'Cash')}</span></td><td>₹${(inv.grossBill || 0).toLocaleString('en-IN')}</td><td><strong>₹${(inv.amountPaid || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No sales recorded today yet.</td></tr>'}
+            </tbody>
+          </table>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
     }
 
     /* ================= QUICK EXPENDITURE POPUP ================= */
@@ -1541,7 +1648,16 @@
       return JSON.stringify({ format: 'VTENC_V1', salt: btoa(String.fromCharCode(...salt)), iv: btoa(String.fromCharCode(...iv)), ciphertext: btoa(String.fromCharCode(...new Uint8Array(cipher))) });
     }
 
+    async function handleTopSyncAction() {
+      if (isPrimary()) {
+        await syncNowToGoogleSheet(false, false);
+      } else {
+        await pullFullDataFromGoogleSheet(false);
+      }
+    }
+
     async function queueOrAutoSync() {
+      if (!isPrimary()) return;
       await saveSetting('pendingSyncQueueCount', (state.settings.pendingSyncQueueCount || 0) + 1);
       updateCloudStatusUI();
       if (state.settings.autoSyncEnabled && state.settings.scriptUrl && navigator.onLine && isPrimary()) {
@@ -1551,6 +1667,10 @@
     }
 
     async function syncNowToGoogleSheet(includeDriveBackup, silent = false) {
+      if (!isPrimary()) {
+        if (!silent) toast('Read-Only device cannot push to Google Sheet. Pulling latest data instead...');
+        return pullFullDataFromGoogleSheet(silent);
+      }
       const url = (state.settings.scriptUrl || '').trim();
       const apiPin = (state.settings.apiPin || '').trim();
       if (!url) { if (!silent) toast('Configure Google Apps Script Web App URL in Settings & Branding first.'); return; }
@@ -1598,18 +1718,218 @@
       } catch (e) { toast('Could not reach Web App URL. Check deployment permissions (Anyone).'); }
     }
 
-    async function pullSnapshotFromGoogleSheet() {
+    async function pullFullDataFromGoogleSheet(silent = false) {
       const url = (state.settings.scriptUrl || '').trim();
       const apiPin = (state.settings.apiPin || '').trim();
-      if (!url) return toast('Configure Google Apps Script Web App URL in Settings first.');
+      if (!url) { if (!silent) toast('Configure Google Apps Script Web App URL in Settings & Branding first.'); return; }
+      if (!navigator.onLine) { if (!silent) toast('Offline — cannot pull from Google Sheet right now.'); return; }
       try {
         const resp = await fetch(`${url}?action=pull_snapshot&pin=${encodeURIComponent(apiPin)}`);
         const res = await resp.json();
-        if (!res.ok || !res.data) return toast('Pull failed: ' + (res.error || 'Unknown error'));
+        if (!res.ok || !res.data) { if (!silent) toast('Pull failed: ' + (res.error || 'Unknown error')); return; }
         const d = res.data;
-        alert(`Master Google Sheet Snapshot (${res.pulledAt}):\n• Invoices: ${(d.Invoices || []).length}
-• Customers: ${(d.Customers || []).length}\n• Service / Product: ${(d.Service_Product || []).length}\n• Staff: ${(d.Staff || []).length} | Students: ${(d.Students || []).length} | Courses: ${(d.Courses || []).length}`);
-      } catch (e) { toast('Could not pull snapshot from Google Sheet.'); }
+
+        const mappedCustomers = (d.Customers || []).map(r => {
+          const tier = String(r.Membership_Tier || 'NONE').toUpperCase();
+          const hasMem = tier !== 'NONE' && tier !== '';
+          return {
+            id: String(r.Customer_ID || ''),
+            name: String(r.Name || ''),
+            phone: String(r.Mobile || ''),
+            address: String(r.Address || ''),
+            regDate: String(r.Registered_Date || ''),
+            photo: '',
+            membership: hasMem ? {
+              tier,
+              number: String(r.Membership_No || ''),
+              startDateIso: String(r.Mem_Start_Date || ''),
+              expiryDate: String(r.Mem_Expiry_Date || ''),
+              closed: String(r.Mem_Closed || '').toUpperCase() === 'YES',
+              walletBalance: Number(r.Wallet_Balance) || 0,
+              carryWallet: Number(r.Carry_Wallet) || 0,
+              thresholdProgress: Number(r.Threshold_Progress) || 0,
+              thresholdTarget: Number(r.Threshold_Target) || 0,
+              serviceUseCounts: {},
+              freeServicesUsed: {},
+              quotas: {}
+            } : null,
+            creditEntries: [],
+            fySpend: Number(r.FY_Spend) || 0,
+            totalSpend: Number(r.Total_Spend) || 0
+          };
+        });
+
+        const mappedInvoices = (d.Invoices || []).map(r => {
+          let lines = [];
+          try { lines = JSON.parse(r.Lines_JSON || '[]'); } catch (e) { lines = []; }
+          return {
+            id: String(r.Invoice_ID || ''),
+            dateStr: String(r.Date || ''),
+            timeStr: String(r.Time || ''),
+            customerId: String(r.Customer_ID || ''),
+            customerName: String(r.Customer_Name || ''),
+            customerPhone: String(r.Mobile || ''),
+            membershipTier: r.Membership_Tier && r.Membership_Tier !== 'NONE' ? String(r.Membership_Tier) : null,
+            membershipNumber: r.Membership_No && r.Membership_No !== 'MEMBERSHIP: NO' ? String(r.Membership_No) : null,
+            serviceLinesSub: Number(r.Service_Subtotal) || 0,
+            productLinesSub: Number(r.Product_Subtotal) || 0,
+            hasServiceLine: (Number(r.Service_Subtotal) || 0) > 0,
+            hasProductLine: (Number(r.Product_Subtotal) || 0) > 0,
+            totalDiscount: Number(r.Discount_Total) || 0,
+            grossBill: Number(r.Gross_Bill) || 0,
+            walletDed: Number(r.Wallet_Deducted) || 0,
+            walletAfter: Number(r.Wallet_Remaining) || 0,
+            amountPaid: Number(r.Amount_Paid) || 0,
+            remainingAmount: Number(r.Remaining_Amount) || 0,
+            payMode: String(r.Payment_Mode || 'Cash'),
+            status: String(r.Status || 'PAID'),
+            deviceId: String(r.Device_ID || ''),
+            lines
+          };
+        });
+
+        const mappedCatalogue = (d.Service_Product || []).map(r => ({
+          code: String(r.Code || ''),
+          name: String(r.Name || ''),
+          type: String(r.Type || 'Service'),
+          category: String(r.Category || 'Salon & Care'),
+          rate: Number(r.Rate) || 0,
+          discPct: Number(r.Default_Disc_Pct) || 0,
+          freeGold: Number(r.Gold_Free_Times) || 0,
+          freePlatinum: Number(r.Platinum_Free_Times) || 0,
+          freeDiamond: Number(r.Diamond_Free_Times) || 0,
+          active: true,
+          stockQty: Number(r.Stock_Qty) || 0,
+          minStock: Number(r.Min_Stock) || 0,
+          cost: Number(r.Purchase_Cost) || 0
+        }));
+
+        const mappedStaff = (d.Staff || []).map(r => ({
+          id: String(r.Staff_ID || ''),
+          name: String(r.Name || ''),
+          phone: String(r.Mobile || ''),
+          emergencyPhone: String(r.Emergency_Contact || ''),
+          address: String(r.Address || ''),
+          joiningDate: String(r.Joining_Date || ''),
+          dob: String(r.DOB || ''),
+          salary: Number(r.Salary_Package) || 0,
+          paymentDoneOn: String(r.Payment_Done_On || ''),
+          paymentMode: String(r.Payment_Mode || 'Cash'),
+          photo: '',
+          status: String(r.Status || 'Active')
+        }));
+
+        const mappedStudents = (d.Students || []).map(r => ({
+          id: String(r.Student_ID || ''),
+          name: String(r.Name || ''),
+          phone: String(r.Mobile || ''),
+          emergencyPhone: String(r.Emergency_Contact || ''),
+          address: String(r.Address || ''),
+          course: String(r.Course || ''),
+          startDate: String(r.Start_Date || ''),
+          endDate: String(r.End_Date || ''),
+          totalFee: Number(r.Fees) || 0,
+          paidFee: Number(r.Payment_Done) || 0,
+          paymentMode: String(r.Payment_Mode || 'Cash'),
+          photo: '',
+          status: String(r.Status || 'Active')
+        }));
+
+        const mappedCourses = (d.Courses || []).map(r => ({
+          id: String(r.Course_ID || ''),
+          name: String(r.Course_Name || ''),
+          fees: Number(r.Fees) || 0,
+          durationMonths: Number(r.Duration_Months) || 1
+        }));
+
+        const mappedAppointments = (d.Appointments || []).map(r => ({
+          id: String(r.Appointment_ID || ''),
+          dateIso: String(r.Date || ''),
+          timeStr: String(r.Time || ''),
+          customerId: String(r.Customer_ID || ''),
+          name: String(r.Customer_Name || ''),
+          phone: String(r.Mobile || ''),
+          serviceName: String(r.Service || ''),
+          serviceRate: Number(r.Service_Rate) || 0,
+          discountPct: Number(r.Discount_Pct) || 0,
+          discountAmt: Number(r.Discount_Amount) || 0,
+          netServiceAmt: Number(r.Net_Service_Amount) || 0,
+          walletDed: Number(r.Wallet_Deducted) || 0,
+          advancePaid: Number(r.Advance_Paid) || 0,
+          balanceDue: Number(r.Balance_Due_On_Visit) || 0,
+          payMode: String(r.Payment_Mode || 'Cash'),
+          status: String(r.Status || 'Scheduled'),
+          invoiceId: String(r.Invoice_ID || ''),
+          rescheduleCount: Number(r.Reschedule_Count) || 0,
+          photo: ''
+        }));
+
+        const mappedExpenses = (d.Expenses || []).map(r => ({
+          id: String(r.Expense_ID || ''),
+          dateStr: String(r.Date || ''),
+          desc: String(r.Description || ''),
+          amount: Number(r.Amount) || 0,
+          mode: String(r.Payment_Mode || 'Cash')
+        }));
+
+        const mappedJournal = (d.Journal || []).map(r => ({
+          id: String(r.Journal_ID || ''),
+          date: String(r.Date || ''),
+          refId: String(r.Reference_ID || ''),
+          debit: String(r.Debit_Account || ''),
+          credit: String(r.Credit_Account || ''),
+          amount: Number(r.Amount) || 0,
+          memo: String(r.Memo || '')
+        }));
+
+        const mappedAudit = (d.Audit_Log || []).map(r => ({
+          id: String(r.Audit_ID || ''),
+          time: String(r.Timestamp || ''),
+          event: String(r.Event || ''),
+          details: String(r.Details || '')
+        }));
+
+        const storeMap = {
+          customers: mappedCustomers,
+          invoices: mappedInvoices,
+          catalogue: mappedCatalogue.length ? mappedCatalogue : state.catalogue,
+          staff: mappedStaff,
+          students: mappedStudents,
+          courses: mappedCourses.length ? mappedCourses : state.courses,
+          appointments: mappedAppointments,
+          expenses: mappedExpenses,
+          journal: mappedJournal,
+          audit: mappedAudit
+        };
+
+        for (const [storeName, items] of Object.entries(storeMap)) {
+          if (db) {
+            const tx = db.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).clear();
+            items.forEach(it => tx.objectStore(storeName).put(it));
+          }
+        }
+
+        state.customers = storeMap.customers;
+        state.invoices = storeMap.invoices;
+        state.catalogue = storeMap.catalogue;
+        state.staff = storeMap.staff;
+        state.students = storeMap.students;
+        state.courses = storeMap.courses;
+        state.appointments = storeMap.appointments;
+        state.expenses = storeMap.expenses;
+        state.journal = storeMap.journal;
+        state.audit = storeMap.audit;
+
+        const nowLabel = `${formatTodayDDMMYYYY()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        await saveSetting('lastSheetSync', nowLabel + ' (Pulled)');
+        await saveSetting('pendingSyncQueueCount', 0);
+        updateCloudStatusUI();
+        refreshAll();
+        if (!silent) toast(`Pulled ${mappedInvoices.length} invoices & ${mappedCustomers.length} customers from Google Sheet!`);
+      } catch (e) {
+        if (!silent) toast('Could not pull data from Google Sheet.');
+      }
     }
 
     async function saveCloudBridgeSettings() {
@@ -1640,7 +1960,7 @@
       if (box) box.innerHTML = `<strong>Bridge Status:</strong> ${linked ? 'Configured' : 'Not Configured'}<br><strong>Last Master Sheet Sync:</strong> ${state.settings.lastSheetSync || 'Never'}<br><strong>Pending Offline Queue Items:</strong> ${qCount}<br><strong>Last Encrypted Backup:</strong> ${state.settings.lastBackup || 'None'}`;
     }
 
-    window.addEventListener('online', () => { updateCloudStatusUI(); if ((state.settings.pendingSyncQueueCount || 0) > 0 && state.settings.autoSyncEnabled && isPrimary()) syncNowToGoogleSheet(false, true); });
+    window.addEventListener('online', () => { updateCloudStatusUI(); if (!state.settings.scriptUrl) return; if (isPrimary()) { if ((state.settings.pendingSyncQueueCount || 0) > 0 && state.settings.autoSyncEnabled) syncNowToGoogleSheet(false, true); } else { pullFullDataFromGoogleSheet(true); } });
     window.addEventListener('offline', updateCloudStatusUI);
 
     async function init() {
@@ -1665,7 +1985,7 @@
         const sArr = await dbAll('settings');
         const sMap = Object.fromEntries(sArr.map(x => [x.key, x.value]));
         if (!sMap.pinHash) { sMap.pinHash = fallbackPinHash; sMap.isDefaultPin = true; await dbPut('settings', { key: 'pinHash', value: sMap.pinHash }); await dbPut('settings', { key: 'isDefaultPin', value: true }); }
-        if (!sMap.primaryDeviceId) { sMap.primaryDeviceId = getDeviceId(); await dbPut('settings', { key: 'primaryDeviceId', value: sMap.primaryDeviceId }); }
+        if (!sMap.deviceRole && sMap.primaryDeviceId) { sMap.deviceRole = (sMap.primaryDeviceId === getDeviceId()) ? 'PRIMARY' : 'READONLY'; await dbPut('settings', { key: 'deviceRole', value: sMap.deviceRole }); }
         if (!sMap.invoiceSeq) { sMap.invoiceSeq = 1; await dbPut('settings', { key: 'invoiceSeq', value: 1 }); }
         if (sMap.showLogo === undefined) sMap.showLogo = true;
         if (sMap.showCustPhoto === undefined) sMap.showCustPhoto = true;
@@ -1748,6 +2068,11 @@
         document.getElementById('lockRateMsg').textContent = '';
         document.getElementById('unlockPinInput').value = '';
         document.getElementById('lockScreen').style.setProperty('display', 'none', 'important');
+        if (!state.settings.deviceRole) {
+          document.getElementById('deviceRoleSetupModal').style.display = 'flex';
+        } else if (!isPrimary() && state.settings.scriptUrl && navigator.onLine) {
+          pullFullDataFromGoogleSheet(true);
+        }
       } else {
         failedPinAttempts++;
         if (failedPinAttempts >= 5) {
@@ -1778,14 +2103,36 @@
       const chip = document.getElementById('roleChip');
       chip.textContent = p ? 'Primary POS Tablet (WRITE)' : 'Secondary Viewer (READ-ONLY)';
       chip.classList.toggle('readonly', !p);
+      const topBtn = document.getElementById('topSyncActionBtn');
+      if (topBtn) topBtn.textContent = p ? 'Push to Sheet' : 'Pull From Sheet';
       document.querySelectorAll('.write-control').forEach(b => { b.disabled = !p; });
-      document.getElementById('deviceControlBox').innerHTML = `<strong>Device ID:</strong> ${getDeviceId()}<br><strong>Primary ID:</strong> ${state.settings.primaryDeviceId || getDeviceId()}<br><strong>Role:</strong> ${p ? 'PRIMARY_TABLET (Full Write)' : 'SECONDARY_VIEWER (Read-Only)'}`;
+      document.getElementById('deviceControlBox').innerHTML = `<strong>Device ID:</strong> ${getDeviceId()}<br><strong>Assigned Role:</strong> ${p ? 'PRIMARY_TABLET (Push to Google Sheet)' : 'SECONDARY_VIEWER (Pull Read-Only From Google Sheet)'}`;
     }
 
-    async function makePrimaryDevice() {
-      if (!confirm('Promote this device to Primary POS Tablet?')) return;
-      await saveSetting('primaryDeviceId', getDeviceId()); applyDeviceRoleUI();
-      await addAudit('DEVICE_ROLE', `Promoted ${getDeviceId()} to PRIMARY_TABLET`); toast('Device set as Primary POS Tablet.');
+    async function completeFirstLoginRoleSetup(role) {
+      await setDeviceRoleExplicit(role, true);
+      document.getElementById('deviceRoleSetupModal').style.display = 'none';
+      if (role === 'READONLY' && state.settings.scriptUrl && navigator.onLine) {
+        await pullFullDataFromGoogleSheet(false);
+      }
+    }
+
+    async function setDeviceRoleExplicit(role, skipConfirm = false) {
+      const isPrim = role === 'PRIMARY';
+      if (!skipConfirm) {
+        const msg = isPrim
+          ? 'Set this device as PRIMARY POS TABLET (Full Write & Push to Google Sheet)?'
+          : 'Set this device as SECONDARY VIEWER (Read-Only — Pulls data from Google Sheet and cannot push/overwrite)?';
+        if (!confirm(msg)) return;
+      }
+      await saveSetting('deviceRole', isPrim ? 'PRIMARY' : 'READONLY');
+      await saveSetting('primaryDeviceId', isPrim ? getDeviceId() : 'REMOTE_PRIMARY');
+      applyDeviceRoleUI();
+      await addAudit('DEVICE_ROLE', `Set ${getDeviceId()} to ${isPrim ? 'PRIMARY_TABLET' : 'SECONDARY_VIEWER'}`);
+      toast(isPrim ? 'Device set to Primary POS Tablet (WRITE).' : 'Device locked to Secondary Viewer (READ-ONLY).');
+      if (!isPrim && state.settings.scriptUrl && navigator.onLine && !skipConfirm) {
+        await pullFullDataFromGoogleSheet(false);
+      }
     }
 
     async function saveCourse() {
@@ -2495,7 +2842,7 @@
         'Membership: ' + memSummary,
         lineItems,
         'Gross Bill: Rs.' + (inv.grossBill || 0) + (inv.priorAdvanceCredited ? ' | Prior Advance: Rs.' + inv.priorAdvanceCredited : '') + ' | Paid (' + (inv.payMode || 'Cash') + '): Rs.' + (inv.amountPaid || 0) + ' | Remaining: Rs.' + (inv.remainingAmount ?? 0),
-        'PDF file saved as ' + pdfFileName + ' - please attach PDF manually in this chat.'
+        'Invoice PDF: ' + pdfFileName
       ];
       if (inv.isAppointmentInvoice) {
         preTypedLines.push('Note: Advance payment will not be refunded on cancellation of appointment.');
