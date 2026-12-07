@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.4.3</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.5.0</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -146,7 +146,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.4.3</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.5.0</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -1012,7 +1012,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.4.3</div>
+    <div><strong>THE VELVET TRESS</strong> v2.5.0</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -2254,10 +2254,11 @@
     }
 
     function wrapPdfLine(text, maxChars) {
-      const words = String(text || '').split(/\s+/).filter(Boolean);
-      const lines = [];
-      let cur = '';
-      for (const w of words) {
+      var words = String(text || '').split(/\s+/).filter(Boolean);
+      var lines = [];
+      var cur = '';
+      for (var i = 0; i < words.length; i++) {
+        var w = words[i];
         if (!cur) {
           cur = w;
         } else if ((cur + ' ' + w).length <= maxChars) {
@@ -2289,10 +2290,8 @@
         ops.push('0 0 0 rg 0 0 0 RG');
       };
 
-      // Outer page border
       addRect(28, 28, 539, 786, null, '0.29 0.07 0.13');
 
-      // Header Banner (Maroon)
       addRect(36, 742, 523, 64, '0.29 0.07 0.13', null);
       ops.push('0.97 0.89 0.71 rg');
       addText(48, 782, 17, 'F2', 'THE VELVET TRESS');
@@ -2307,7 +2306,6 @@
       addText(415, 751, 9, 'F1', 'Time: ' + (inv.timeStr || ''));
       ops.push('0 0 0 rg');
 
-      // Customer & Membership Box
       addRect(36, 682, 523, 50, '0.98 0.96 0.90', '0.83 0.69 0.22');
       addText(48, 714, 10.5, 'F2', 'Customer: ' + (inv.customerName || 'Walk-In Guest') + (inv.customerPhone ? '  |  Mobile: ' + inv.customerPhone : ''));
       var memText = inv.membershipNumber
@@ -2315,7 +2313,6 @@
         : 'MEMBERSHIP: NO';
       addText(48, 696, 9.5, 'F1', memText + '   |   Status: ' + (inv.status || 'FINAL BILL'));
 
-      // Table Header
       var y = 656;
       addRect(36, y - 4, 523, 20, '0.96 0.92 0.84', '0.87 0.82 0.72');
       addText(44, y + 2, 8.5, 'F2', 'Sl.');
@@ -2327,7 +2324,6 @@
       addText(515, y + 2, 8.5, 'F2', 'Total');
       y -= 20;
 
-      // Table Rows
       var lines = inv.lines || [];
       for (var i = 0; i < lines.length; i++) {
         var l = lines[i];
@@ -2351,7 +2347,6 @@
 
       y -= 10;
 
-      // Totals Summary Block
       var addSummaryRow = function(label, valStr, bold) {
         if (y < 110) return;
         addText(310, y, 9.5, bold ? 'F2' : 'F1', label);
@@ -2371,7 +2366,6 @@
       addSummaryRow('Amount Paid (' + (inv.payMode || 'Cash') + '):', 'Rs. ' + (inv.amountPaid || 0), true);
       addSummaryRow('Remaining Amount:', 'Rs. ' + (inv.remainingAmount ?? 0), true);
 
-      // Appointment-only Non-Refundable Note
       if (inv.isAppointmentInvoice && y > 95) {
         y -= 6;
         addRect(36, y - 16, 523, 24, '0.99 0.95 0.78', '0.96 0.62 0.04');
@@ -2379,7 +2373,6 @@
         y -= 28;
       }
 
-      // Signatory & Footer
       addLine(36, 86, 559, 86, 0.8);
       addText(375, 68, 9.5, 'F2', 'Authorised Signatory: Mukesh Kumari');
       addText(375, 55, 8, 'F1', 'THE VELVET TRESS - Rewari');
@@ -2417,292 +2410,71 @@
       return bytes;
     }
 
-    function downloadBillPdfFile() { if (!activeBillForModal) return; const prevTitle = document.title; document.title = `${activeBillForModal.dateStr}_${activeBillForModal.id}_THE_VELVET_TRESS`; window.print(); setTimeout(() => { document.title = prevTitle; }, 500); }
-
-    /* Pure Binary %PDF-1.4 Document Generator (Zero External Libraries, 100% Offline) */
-    function escapePdfText(str) {
-      var BS = String.fromCharCode(92);
-      var LP = String.fromCharCode(40);
-      var RP = String.fromCharCode(41);
-      var cleaned = String(str || '')
-        .replace(/₹/g, 'Rs. ')
-        .replace(/•/g, '-')
-        .replace(/[–—]/g, '-')
-        .replace(/[^ -~]/g, ' ');
-      var out = '';
-      for (var i = 0; i < cleaned.length; i++) {
-        var ch = cleaned.charAt(i);
-        if (ch === BS) out += BS + BS;
-        else if (ch === LP) out += BS + LP;
-        else if (ch === RP) out += BS + RP;
-        else out += ch;
-      }
-      return out;
-    }
-
-    function wrapPdfLine(text, maxChars) {
-      const words = String(text || '').split(/\s+/).filter(Boolean);
-      const lines = [];
-      let cur = '';
-      for (const w of words) {
-        if (!cur) {
-          cur = w;
-        } else if ((cur + ' ' + w).length <= maxChars) {
-          cur += ' ' + w;
-        } else {
-          lines.push(cur);
-          cur = w;
-        }
-      }
-      if (cur) lines.push(cur);
-      return lines.length ? lines : [''];
-    }
-
-    function generatePurePdfBytes(inv) {
-      // Build structured A4 PDF (595 x 842 pt) with vector borders, table & genuine %PDF-1.4 xref table
-      const ops = [];
-      const addText = (x, y, size, fontKey, txt) => {
-        ops.push(`BT /${fontKey} ${size} Tf ${x} ${y} Td (${escapePdfText(txt)}) Tj ET`);
-      };
-      const addLine = (x1, y1, x2, y2, lw = 0.8) => {
-        ops.push(`${lw} w ${x1} ${y1} m ${x2} ${y2} l S`);
-      };
-      const addRect = (x, y, w, h, fillRgb = null, strokeRgb = null) => {
-        if (fillRgb) ops.push(`${fillRgb} rg`);
-        if (strokeRgb) ops.push(`${strokeRgb} RG`);
-        const opChar = (fillRgb && strokeRgb) ? 'B' : (fillRgb ? 'f' : 'S');
-        ops.push(`${x} ${y} ${w} ${h} re ${opChar}`);
-        ops.push(`0 0 0 rg 0 0 0 RG`);
-      };
-
-      // Outer page border
-      addRect(28, 28, 539, 786, null, '0.29 0.07 0.13');
-
-      // Header Banner (Maroon)
-      addRect(36, 742, 523, 64, '0.29 0.07 0.13', null);
-      ops.push('0.97 0.89 0.71 rg');
-      addText(48, 782, 17, 'F2', 'THE VELVET TRESS');
-      ops.push('1 1 1 rg');
-      addText(48, 765, 9.5, 'F1', "Women's Beauty Salon & Academy");
-      addText(48, 751, 8.5, 'F1', 'PhoneX Mall, Rewari, Haryana - 123401 | Ph: 9588523830');
-
-      ops.push('0.97 0.89 0.71 rg');
-      addText(415, 780, 11, 'F2', `INVOICE: ${inv.id}`);
-      ops.push('1 1 1 rg');
-      addText(415, 764, 9, 'F1', `Date: ${inv.dateStr || ''}`);
-      addText(415, 751, 9, 'F1', `Time: ${inv.timeStr || ''}`);
-      ops.push('0 0 0 rg');
-
-      // Customer & Membership Box
-      addRect(36, 682, 523, 50, '0.98 0.96 0.90', '0.83 0.69 0.22');
-      addText(48, 714, 10.5, 'F2', `Customer: ${inv.customerName || 'Walk-In Guest'}${inv.customerPhone ? '  |  Mobile: ' + inv.customerPhone : ''}`);
-      const memText = inv.membershipNumber
-        ? `Membership: ${inv.membershipTier} (${inv.membershipNumber})`
-        : 'MEMBERSHIP: NO';
-      addText(48, 696, 9.5, 'F1', `${memText}   |   Status: ${inv.status || 'FINAL BILL'}`);
-
-      // Table Header
-      let y = 656;
-      addRect(36, y - 4, 523, 20, '0.96 0.92 0.84', '0.87 0.82 0.72');
-      addText(44, y + 2, 8.5, 'F2', 'Sl.');
-      addText(68, y + 2, 8.5, 'F2', 'Service / Product Description');
-      addText(315, y + 2, 8.5, 'F2', 'Type');
-      addText(375, y + 2, 8.5, 'F2', 'Qty');
-      addText(415, y + 2, 8.5, 'F2', 'Rate');
-      addText(475, y + 2, 8.5, 'F2', 'Disc');
-      addText(515, y + 2, 8.5, 'F2', 'Total');
-      y -= 20;
-
-      // Table Rows
-      const lines = inv.lines || [];
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        const label = `${l.name || ''}${l.freeUnits > 0 ? ' (' + l.freeUnits + ' Free)' : ''}`;
-        const wrapped = wrapPdfLine(label, 42);
-        const rowH = Math.max(18, wrapped.length * 12 + 6);
-        if (y - rowH < 170) break;
-
-        addText(44, y, 8.5, 'F1', String(l.slNo || (i + 1)));
-        wrapped.forEach((wLine, wi) => {
-          addText(68, y - (wi * 12), 8.5, 'F1', wLine);
-        });
-        addText(315, y, 8.5, 'F1', String(l.type || ''));
-        addText(378, y, 8.5, 'F1', String(l.qty || 1));
-        addText(415, y, 8.5, 'F1', `Rs.${l.rate || 0}`);
-        addText(475, y, 8.5, 'F1', l.discAmt ? `-Rs.${l.discAmt}` : '0%');
-        addText(515, y, 8.5, 'F2', `Rs.${l.lineTotal || 0}`);
-        addLine(36, y - rowH + 6, 559, y - rowH + 6, 0.4);
-        y -= rowH;
-      }
-
-      y -= 10;
-
-      // Totals Summary Block
-      const addSummaryRow = (label, valStr, bold = false) => {
-        if (y < 110) return;
-        addText(310, y, 9.5, bold ? 'F2' : 'F1', label);
-        addText(475, y, 9.5, bold ? 'F2' : 'F1', valStr);
-        addLine(310, y - 4, 555, y - 4, 0.4);
-        y -= 17;
-      };
-
-      if (inv.hasServiceLine) addSummaryRow('Service Subtotal:', `Rs. ${inv.serviceLinesSub || 0}`);
-      if (inv.hasProductLine) addSummaryRow('Product Subtotal:', `Rs. ${inv.productLinesSub || 0}`);
-      addSummaryRow('Line Discounts Total:', `-Rs. ${inv.totalDiscount || 0}`);
-      addSummaryRow('Gross Bill Amount:', `Rs. ${inv.grossBill || 0}`, true);
-      if (inv.membershipNumber) {
-        addSummaryRow('Wallet Deducted:', `Rs. ${inv.walletDed || 0}`);
-        addSummaryRow('Remaining Wallet Balance:', `Rs. ${inv.walletAfter ?? 0}`);
-      }
-      addSummaryRow(`Amount Paid (${inv.payMode || 'Cash'}):`, `Rs. ${inv.amountPaid || 0}`, true);
-      addSummaryRow('Remaining Amount:', `Rs. ${inv.remainingAmount ?? 0}`, true);
-
-      // Appointment-only Non-Refundable Note
-      if (inv.isAppointmentInvoice && y > 95) {
-        y -= 6;
-        addRect(36, y - 16, 523, 24, '0.99 0.95 0.78', '0.96 0.62 0.04');
-        addText(46, y - 7, 8.5, 'F2', 'Note: Advance payment will not be refunded on cancellation of appointment.');
-        y -= 28;
-      }
-
-      // Signatory & Footer
-      addLine(36, 86, 559, 86, 0.8);
-      addText(375, 68, 9.5, 'F2', 'Authorised Signatory: Mukesh Kumari');
-      addText(375, 55, 8, 'F1', 'THE VELVET TRESS • Rewari');
-      addText(46, 55, 8, 'F1', 'Pamper • Care • Glow  |  Beauty is our business');
-
-      const streamContent = ops.join('
-');
-
-      // Assemble valid PDF 1.4 objects
-      const objects = [];
-      objects.push('1 0 obj
-<< /Type /Catalog /Pages 2 0 R >>
-endobj
-');
-      objects.push('2 0 obj
-<< /Type /Pages /Kids [3 0 R] /Count 1 >>
-endobj
-');
-      objects.push('3 0 obj
-<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
-endobj
-');
-      objects.push('4 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
-endobj
-');
-      objects.push('5 0 obj
-<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
-endobj
-');
-      objects.push(`6 0 obj
-<< /Length ${streamContent.length} >>
-stream
-${streamContent}
-endstream
-endobj
-`);
-
-      let pdf = '%PDF-1.4
-';
-      const offsets = [0];
-      for (const obj of objects) {
-        offsets.push(pdf.length);
-        pdf += obj;
-      }
-      const xrefStart = pdf.length;
-      pdf += `xref
-0 ${objects.length + 1}
-`;
-      pdf += '0000000000 65535 f 
-';
-      for (let i = 1; i < offsets.length; i++) {
-        pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n 
-`;
-      }
-      pdf += `trailer
-<< /Size ${objects.length + 1} /Root 1 0 R >>
-startxref
-${xrefStart}
-%%EOF`;
-
-      const bytes = new Uint8Array(pdf.length);
-      for (let i = 0; i < pdf.length; i++) {
-        bytes[i] = pdf.charCodeAt(i) & 0xff;
-      }
-      return bytes;
-    }
-
     function downloadBillPdfFile() {
       if (!activeBillForModal) return;
-      const inv = activeBillForModal;
-      const pdfBytes = generatePurePdfBytes(inv);
-      const pdfFileName = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.pdf`;
-      const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
+      var inv = activeBillForModal;
+      var pdfBytes = generatePurePdfBytes(inv);
+      var pdfFileName = inv.dateStr + '_' + inv.id + '_THE_VELVET_TRESS.pdf';
+      var blob = new Blob([pdfBytes], { type: 'application/pdf' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
       a.href = url;
       a.download = pdfFileName;
       document.body.appendChild(a);
       a.click();
-      setTimeout(() => {
+      setTimeout(function() {
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       }, 1000);
     }
 
-    /* Single SAVE/WHATS APP button: generates pure binary %PDF-1.4 file & shares/sends via WhatsApp Business */
     async function saveAndSendBillPdfWhatsAppBusiness() {
       if (!activeBillForModal) return;
-      const inv = activeBillForModal;
-      const pdfBytes = generatePurePdfBytes(inv);
-      const pdfFileName = `${inv.dateStr}_${inv.id}_THE_VELVET_TRESS.pdf`;
-      const pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+      var inv = activeBillForModal;
+      var pdfBytes = generatePurePdfBytes(inv);
+      var pdfFileName = inv.dateStr + '_' + inv.id + '_THE_VELVET_TRESS.pdf';
+      var pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
 
-      // 1. Save pure binary PDF to device Downloads
       try {
-        const dlUrl = URL.createObjectURL(pdfBlob);
-        const a = document.createElement('a');
+        var dlUrl = URL.createObjectURL(pdfBlob);
+        var a = document.createElement('a');
         a.href = dlUrl;
         a.download = pdfFileName;
         document.body.appendChild(a);
         a.click();
-        setTimeout(() => {
+        setTimeout(function() {
           document.body.removeChild(a);
           URL.revokeObjectURL(dlUrl);
         }, 1000);
       } catch (e) {}
 
-      // 2. Share genuine PDF File object directly via native share sheet (WhatsApp Business)
       try {
-        const pdfFile = new File([pdfBytes], pdfFileName, { type: 'application/pdf' });
+        var pdfFile = new File([pdfBytes], pdfFileName, { type: 'application/pdf' });
         if (navigator.canShare && navigator.canShare({ files: [pdfFile] }) && typeof navigator.share === 'function') {
           await navigator.share({
             files: [pdfFile],
-            title: `${inv.id} — THE VELVET TRESS`,
-            text: `Invoice ${inv.id} (${inv.dateStr}) for ${inv.customerName}`
+            title: inv.id + ' - THE VELVET TRESS',
+            text: 'Invoice ' + inv.id + ' (' + inv.dateStr + ') for ' + inv.customerName
           });
-          toast(`Pure PDF bill (${pdfFileName}) shared!`);
+          toast('Pure PDF bill (' + pdfFileName + ') shared!');
           return;
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
 
-      // 3. Fallback if desktop browser blocks file sharing: open WhatsApp Business chat for customer's mobile
-      const phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
-      const waPhone = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
-      const encoded = encodeURIComponent(`THE VELVET TRESS Invoice ${inv.id} (${inv.dateStr}) — Total: Rs.${inv.grossBill}, Paid: Rs.${inv.amountPaid}. Saved PDF: ${pdfFileName}`);
-      const isAndroid = /Android/i.test(navigator.userAgent);
+      var phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
+      var waPhone = phoneDigits.length === 10 ? ('91' + phoneDigits) : phoneDigits;
+      var encoded = encodeURIComponent('THE VELVET TRESS Invoice ' + inv.id + ' (' + inv.dateStr + ') - Total: Rs.' + inv.grossBill + ', Paid: Rs.' + inv.amountPaid + '. Saved PDF: ' + pdfFileName);
+      var isAndroid = /Android/i.test(navigator.userAgent);
       if (isAndroid) {
         window.location.href = waPhone
-          ? `intent://send?phone=${waPhone}&text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`
-          : `intent://send?text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end`;
+          ? ('intent://send?phone=' + waPhone + '&text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end')
+          : ('intent://send?text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end');
       } else {
-        window.location.href = waPhone ? `whatsapp://send?phone=${waPhone}&text=${encoded}` : `whatsapp://send?text=${encoded}`;
+        window.location.href = waPhone ? ('whatsapp://send?phone=' + waPhone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
       }
-      toast(`Pure PDF saved (${pdfFileName}) & opened WhatsApp Business!`);
+      toast('Pure PDF saved (' + pdfFileName + ') & opened WhatsApp Business!');
     }
 
     function shareBillPdfOnWhatsAppBusiness() {
