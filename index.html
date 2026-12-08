@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.0</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.2</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -147,7 +147,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.0</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.2</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -744,8 +744,13 @@
                 <div><label>Date of Birth (DOB)</label><input type="date" id="staffDob" /></div>
               </div>
               <div class="form-grid">
-                <div><label>Salary Package (₹)</label><input type="number" id="staffSalary" min="0" value="15000" /></div>
-                <div><label>Payment Done On</label><input type="date" id="staffPaymentDoneOn" /></div>
+                <div><label>Salary Package (₹)</label><input type="number" id="staffSalary" min="0" value="15000" oninput="onStaffSalaryPackageInput()" /></div>
+                <div><label>Salary Month (YYYY-MM)</label><input type="month" id="staffSalaryMonth" onchange="renderStaffMonthTracker()" /></div>
+                <div><label>Monthly Target (₹)</label><input type="number" id="staffMonthlyTarget" min="0" value="15000" oninput="renderStaffMonthTracker()" /></div>
+              </div>
+              <div class="form-grid">
+                <div><label>Salary Payout Amount (₹)</label><input type="number" id="staffPayoutAmt" min="0" value="0" oninput="renderStaffMonthTracker()" /></div>
+                <div><label>Payment Date</label><input type="date" id="staffPaymentDoneOn" /></div>
                 <div>
                   <label>Salary Payment Mode</label>
                   <select id="staffPayMode">
@@ -755,18 +760,27 @@
                   </select>
                 </div>
               </div>
+              <div class="switch-row" style="margin-bottom:10px;">
+                <span>Mark This Payment / Month as <strong>Final Payment</strong> for Selected Month</span>
+                <input type="checkbox" id="staffMarkFinalMonthChk" onchange="renderStaffMonthTracker()" />
+              </div>
+              <div id="staffMonthSummaryBox" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:10px 12px;border-radius:10px;font-size:0.82rem;margin-bottom:12px;">
+                Select or enter a staff member to view monthly target, paid amount, remaining balance, and payment history.
+              </div>
               <div class="form-grid">
                 <div><label>Photo of Staff (Gallery)</label><input type="file" id="staffPhotoInput" accept="image/*" onchange="handleStaffPhoto(event)" /></div>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
                 <img id="staffPhotoPreview" class="avatar-hd" src="" alt="Staff" />
                 <button type="button" class="btn btn-sm btn-outline" onclick="clearStaffPhoto()">Clear Photo</button>
-                <button type="button" class="btn btn-maroon write-control" onclick="saveStaff()">Save Staff</button>
+                <button type="button" class="btn btn-maroon write-control" onclick="saveStaff()">Save Staff / Record Salary</button>
+                <button type="button" class="btn btn-gold write-control" onclick="recordStaffSalaryPayment(false)">+ Add Salary Payment</button>
+                <button type="button" class="btn btn-green write-control" onclick="recordStaffSalaryPayment(true)">Settle Final Payment</button>
                 <button type="button" class="btn btn-outline" onclick="resetStaffForm()">Reset</button>
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>Photo &amp; Name</th><th>Mobile</th><th>Joining Date</th><th>Salary Package</th><th>Paid On / Mode</th><th></th></tr></thead>
+                  <thead><tr><th>Photo &amp; Name</th><th>Mobile</th><th>Joining Date</th><th>Package / Month</th><th>Paid / Status</th><th></th></tr></thead>
                   <tbody id="staffTableBody"></tbody>
                 </table>
               </div>
@@ -817,9 +831,16 @@
                 <img id="stuPhotoPreview" class="avatar-hd" src="" alt="Student" />
                 <button type="button" class="btn btn-sm btn-outline" onclick="clearStuPhoto()">Clear Photo</button>
               </div>
+              <div style="margin-bottom:10px;">
+                <label>Installment / Fee Payment Note (Optional)</label>
+                <input type="text" id="stuPaymentNoteInput" placeholder="e.g., 2nd installment / exam fee / final fee" />
+              </div>
+              <div id="stuInstallmentHistoryBox" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:10px 12px;border-radius:10px;font-size:0.82rem;margin-bottom:12px;">
+                Select or edit a student to view their fee payment history.
+              </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
                 <button type="button" class="btn btn-maroon write-control" onclick="saveStudent()">Save Student</button>
-                <button type="button" class="btn btn-gold write-control" onclick="collectStudentFeeInstallment()">Add Fee Payment</button>
+                <button type="button" class="btn btn-gold write-control" onclick="collectStudentFeeInstallment()">+ Add Fee Payment</button>
                 <button type="button" class="btn btn-outline" onclick="resetStudentForm()">Reset</button>
               </div>
               <div class="table-wrap">
@@ -1034,7 +1055,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.0</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.2</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -2017,6 +2038,7 @@
       document.getElementById('memStartDateInput').value = todayIso();
       document.getElementById('memExpiryDateInput').value = addMonthsIso(todayIso(), 10);
       document.getElementById('staffJoiningDate').value = todayIso();
+      if (document.getElementById('staffSalaryMonth')) document.getElementById('staffSalaryMonth').value = todayIso().slice(0, 7);
       document.getElementById('stuStartDate').value = todayIso();
       document.getElementById('stuEndDate').value = addMonthsIso(todayIso(), 3);
       document.getElementById('staffPhotoPreview').src = DEFAULT_AVATAR;
@@ -2209,6 +2231,160 @@
     function editCourse(id) { const crs = state.courses.find(x => x.id === id); if (!crs) return; document.getElementById('courseEditId').value = crs.id; document.getElementById('courseNameInput').value = crs.name; document.getElementById('courseFeesInput').value = crs.fees; document.getElementById('courseDurationMonthsInput').value = crs.durationMonths; }
     function resetCourseForm() { document.getElementById('courseEditId').value = ''; document.getElementById('courseNameInput').value = ''; document.getElementById('courseFeesInput').value = 25000; document.getElementById('courseDurationMonthsInput').value = 6; }
 
+    function currentYearMonth() { return todayIso().slice(0, 7); }
+
+    function ensureStaffSalaryBook(st) {
+      if (!st.monthlyTargets || typeof st.monthlyTargets !== 'object') st.monthlyTargets = {};
+      if (!st.settledMonths || typeof st.settledMonths !== 'object') st.settledMonths = {};
+      if (!Array.isArray(st.salaryPayments)) {
+        st.salaryPayments = [];
+        if (st.paymentDoneOn && (Number(st.salary) || 0) > 0) {
+          const ym = (st.paymentDoneOn && st.paymentDoneOn.length >= 7) ? st.paymentDoneOn.slice(0, 7) : currentYearMonth();
+          st.salaryPayments.push({
+            id: 'SAL-' + st.id + '-INIT',
+            month: ym,
+            payDate: st.paymentDoneOn,
+            amount: Number(st.salary) || 0,
+            mode: st.paymentMode || 'Cash',
+            isFinal: true
+          });
+          st.settledMonths[ym] = true;
+        }
+      }
+      return st;
+    }
+
+    function getStaffMonthTarget(st, ym) {
+      ensureStaffSalaryBook(st);
+      const custom = st.monthlyTargets[ym];
+      return custom !== undefined && custom !== null ? Math.max(0, Number(custom) || 0) : Math.max(0, Number(st.salary) || 0);
+    }
+
+    function getStaffMonthPaid(st, ym) {
+      ensureStaffSalaryBook(st);
+      return st.salaryPayments
+        .filter(p => p.month === ym)
+        .reduce((s, p) => s + (Number(p.amount) || 0), 0);
+    }
+
+    function onStaffSalaryPackageInput() {
+      const pkg = Math.max(0, Number(document.getElementById('staffSalary').value) || 0);
+      const editId = document.getElementById('staffEditId').value;
+      const ym = document.getElementById('staffSalaryMonth').value || currentYearMonth();
+      const st = editId ? state.staff.find(x => x.id === editId) : null;
+      if (!st || st.monthlyTargets[ym] === undefined) {
+        document.getElementById('staffMonthlyTarget').value = pkg;
+      }
+      renderStaffMonthTracker();
+    }
+
+    function renderStaffMonthTracker() {
+      const box = document.getElementById('staffMonthSummaryBox');
+      if (!box) return;
+      const editId = document.getElementById('staffEditId').value;
+      const ym = document.getElementById('staffSalaryMonth').value || currentYearMonth();
+      const pkg = Math.max(0, Number(document.getElementById('staffSalary').value) || 0);
+      const st = editId ? state.staff.find(x => x.id === editId) : null;
+
+      if (!st) {
+        const targetVal = Number(document.getElementById('staffMonthlyTarget').value) || pkg;
+        const draftAmt = Number(document.getElementById('staffPayoutAmt').value) || 0;
+        const rem = Math.max(0, targetVal - draftAmt);
+        box.innerHTML = `<strong>Month (${esc(ym)}) Preview:</strong> Target ₹${targetVal.toLocaleString('en-IN')} • New Payout: ₹${draftAmt.toLocaleString('en-IN')} • Remaining After Payout: <strong>₹${rem.toLocaleString('en-IN')}</strong>`;
+        return;
+      }
+
+      ensureStaffSalaryBook(st);
+      const targetVal = Number(document.getElementById('staffMonthlyTarget').value);
+      const effectiveTarget = (!isNaN(targetVal) && document.activeElement === document.getElementById('staffMonthlyTarget'))
+        ? Math.max(0, targetVal)
+        : getStaffMonthTarget(st, ym);
+      if (document.activeElement !== document.getElementById('staffMonthlyTarget')) {
+        document.getElementById('staffMonthlyTarget').value = effectiveTarget;
+      }
+
+      const paidInMonth = getStaffMonthPaid(st, ym);
+      const draftPayout = Math.max(0, Number(document.getElementById('staffPayoutAmt').value) || 0);
+      const remBefore = Math.max(0, effectiveTarget - paidInMonth);
+      const remAfter = Math.max(0, effectiveTarget - (paidInMonth + draftPayout));
+      const isFinal = Boolean(st.settledMonths[ym] || document.getElementById('staffMarkFinalMonthChk').checked);
+
+      const monthPayments = st.salaryPayments.filter(p => p.month === ym);
+      const histHtml = monthPayments.length
+        ? monthPayments.map((p, idx) => `<div class="sum-row"><span>#${idx + 1} • ${esc(isoToDDMMYYYY(p.payDate))} (${esc(p.mode)})${p.isFinal ? ' • <span class="pill pill-paid">FINAL</span>' : ''}</span><strong>₹${Number(p.amount || 0).toLocaleString('en-IN')}</strong></div>`).join('')
+        : `<div style="color:var(--text-muted);font-size:0.78rem;">No salary payments recorded for ${esc(ym)} yet.</div>`;
+
+      const otherMonths = Object.keys(st.monthlyTargets).filter(m => m !== ym).sort().reverse();
+      const otherInfo = otherMonths.length
+        ? `<div style="margin-top:6px;font-size:0.76rem;color:var(--text-muted);">Other Months: ${otherMonths.slice(0, 4).map(m => `${m} (Paid ₹${getStaffMonthPaid(st, m).toLocaleString('en-IN')}/${getStaffMonthTarget(st, m).toLocaleString('en-IN')}${st.settledMonths[m] ? ' - FINAL' : ''})`).join(' • ')}</div>`
+        : '';
+
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+          <strong>${esc(st.name)} • Month: ${esc(ym)}</strong>
+          <span class="pill ${isFinal ? 'pill-paid' : 'pill-partial'}">${isFinal ? 'FINAL SETTLED' : 'IN PROGRESS'}</span>
+        </div>
+        <div class="sum-row"><span>Monthly Target:</span><strong>₹${effectiveTarget.toLocaleString('en-IN')}</strong></div>
+        <div class="sum-row"><span>Paid So Far in ${esc(ym)}:</span><strong>₹${paidInMonth.toLocaleString('en-IN')} (Due Before Now: ₹${remBefore.toLocaleString('en-IN')})</strong></div>
+        <div class="sum-row"><span>Remaining After Current Entry:</span><strong>₹${remAfter.toLocaleString('en-IN')}</strong></div>
+        <div style="margin-top:8px;">${histHtml}</div>
+        ${otherInfo}
+      `;
+    }
+
+    async function recordStaffSalaryPayment(forceFinal = false) {
+      if (!isPrimary()) return toast('Read-only device.');
+      const editId = document.getElementById('staffEditId').value;
+      if (!editId) return toast('Save or click Edit on a staff member first.');
+      const st = state.staff.find(x => x.id === editId);
+      if (!st) return toast('Staff record not found.');
+      ensureStaffSalaryBook(st);
+
+      const ym = document.getElementById('staffSalaryMonth').value || currentYearMonth();
+      const targetAmt = Math.max(0, Number(document.getElementById('staffMonthlyTarget').value) || Number(st.salary) || 0);
+      const payDate = document.getElementById('staffPaymentDoneOn').value || todayIso();
+      const payMode = document.getElementById('staffPayMode').value || 'Cash';
+      const currentPaid = getStaffMonthPaid(st, ym);
+      const suggestedDue = Math.max(0, targetAmt - currentPaid);
+      let amt = Math.max(0, Number(document.getElementById('staffPayoutAmt').value) || 0);
+
+      if (forceFinal && amt <= 0 && suggestedDue > 0) {
+        amt = suggestedDue;
+        document.getElementById('staffPayoutAmt').value = amt;
+      }
+      const markFinal = Boolean(forceFinal || document.getElementById('staffMarkFinalMonthChk').checked);
+
+      if (amt <= 0 && !markFinal) {
+        return toast('Enter a Salary Payout Amount or select Final Payment for the month.');
+      }
+
+      st.monthlyTargets[ym] = targetAmt;
+      if (amt > 0) {
+        st.salaryPayments.push({
+          id: 'SAL-' + Date.now() + '-' + Math.floor(Math.random() * 999),
+          month: ym,
+          payDate,
+          amount: amt,
+          mode: payMode,
+          isFinal: markFinal
+        });
+        st.paymentDoneOn = payDate;
+        st.paymentMode = payMode;
+        await postJournal(st.id, 'STAFF_SALARY', payMode === 'Cash' ? 'CASH' : 'BANK_UPI', amt, `Salary (${ym}${markFinal ? ' FINAL' : ''}, ${payMode}): ${st.name}`);
+      }
+      if (markFinal) {
+        st.settledMonths[ym] = true;
+      }
+      await dbPut('staff', st);
+      await addAudit('STAFF_SALARY_PAY', `${st.name} • Month ${ym} • ₹${amt} (${payMode})${markFinal ? ' [FINAL]' : ''}`);
+      document.getElementById('staffPayoutAmt').value = 0;
+      document.getElementById('staffMarkFinalMonthChk').checked = false;
+      renderStaffMonthTracker();
+      refreshAll();
+      await queueOrAutoSync();
+      toast(markFinal ? `Final salary payment recorded for ${st.name} (${ym})!` : `Recorded ₹${amt} salary payment for ${st.name} (${ym})!`);
+    }
+
     async function saveStaff() {
       if (!isPrimary()) return toast('Read-only device.');
       const editId = document.getElementById('staffEditId').value, name = document.getElementById('staffName').value.trim(), phone = document.getElementById('staffPhone').value.trim();
@@ -2216,29 +2392,119 @@
       const joiningDate = document.getElementById('staffJoiningDate').value || todayIso(), dob = document.getElementById('staffDob').value || '';
       const salary = Math.max(0, Number(document.getElementById('staffSalary').value) || 0), paymentDoneOn = document.getElementById('staffPaymentDoneOn').value || '';
       const paymentMode = document.getElementById('staffPayMode').value || 'Cash';
+      const ym = document.getElementById('staffSalaryMonth').value || currentYearMonth();
+      const targetAmt = Math.max(0, Number(document.getElementById('staffMonthlyTarget').value) || salary);
+      const payoutAmt = Math.max(0, Number(document.getElementById('staffPayoutAmt').value) || 0);
+      const markFinal = Boolean(document.getElementById('staffMarkFinalMonthChk').checked);
+
       if (!name || !phone) return toast('Staff name and mobile no. are required.');
       let st;
       if (editId) {
         st = state.staff.find(x => x.id === editId);
+        ensureStaffSalaryBook(st);
         const wasPaid = Boolean(st.paymentDoneOn);
-        st.name = name; st.phone = phone; st.emergencyPhone = emergencyPhone; st.address = address; st.joiningDate = joiningDate; st.dob = dob; st.salary = salary; st.paymentDoneOn = paymentDoneOn; st.paymentMode = paymentMode;
+        st.name = name; st.phone = phone; st.emergencyPhone = emergencyPhone; st.address = address; st.joiningDate = joiningDate; st.dob = dob; st.salary = salary;
+        st.monthlyTargets[ym] = targetAmt;
         if (state.pendingStaffPhoto) st.photo = state.pendingStaffPhoto;
-        if (!wasPaid && paymentDoneOn && salary > 0) {
-          await postJournal(st.id, 'STAFF_SALARY', paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', salary, `Salary paid: ${st.name}`);
+
+        const effectivePayout = payoutAmt > 0 ? payoutAmt : ((!wasPaid && paymentDoneOn && salary > 0) ? salary : 0);
+        if (effectivePayout > 0) {
+          const pDate = paymentDoneOn || todayIso();
+          st.salaryPayments.push({ id: 'SAL-' + Date.now(), month: ym, payDate: pDate, amount: effectivePayout, mode: paymentMode, isFinal: markFinal });
+          st.paymentDoneOn = pDate; st.paymentMode = paymentMode;
+          await postJournal(st.id, 'STAFF_SALARY', paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', effectivePayout, `Salary (${ym}${markFinal ? ' FINAL' : ''}): ${st.name}`);
         }
+        if (markFinal) st.settledMonths[ym] = true;
         await addAudit('STAFF_EDIT', `Updated staff ${st.name}`);
       } else {
-        st = { id: 'STF-' + (101 + state.staff.length), name, phone, emergencyPhone, address, joiningDate, dob, salary, paymentDoneOn, paymentMode, photo: state.pendingStaffPhoto || '', status: 'Active' };
-        state.staff.push(st);
-        if (paymentDoneOn && salary > 0) {
-          await postJournal(st.id, 'STAFF_SALARY', paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', salary, `Salary paid: ${st.name}`);
+        st = { id: 'STF-' + (101 + state.staff.length), name, phone, emergencyPhone, address, joiningDate, dob, salary, paymentDoneOn: '', paymentMode, photo: state.pendingStaffPhoto || '', status: 'Active', monthlyTargets: { [ym]: targetAmt }, settledMonths: {}, salaryPayments: [] };
+        const effectivePayout = payoutAmt > 0 ? payoutAmt : ((paymentDoneOn && salary > 0) ? salary : 0);
+        if (effectivePayout > 0) {
+          const pDate = paymentDoneOn || todayIso();
+          st.salaryPayments.push({ id: 'SAL-' + Date.now(), month: ym, payDate: pDate, amount: effectivePayout, mode: paymentMode, isFinal: markFinal });
+          st.paymentDoneOn = pDate; st.paymentMode = paymentMode;
+          await postJournal(st.id, 'STAFF_SALARY', paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', effectivePayout, `Salary (${ym}${markFinal ? ' FINAL' : ''}): ${st.name}`);
         }
+        if (markFinal) st.settledMonths[ym] = true;
+        state.staff.push(st);
         await addAudit('STAFF_ADD', `Added staff ${st.name}`);
       }
       await dbPut('staff', st); resetStaffForm(); refreshAll(); await queueOrAutoSync(); toast('Staff record saved!');
     }
-    function editStaff(id) { const st = state.staff.find(x => x.id === id); if (!st) return; document.getElementById('staffEditId').value = st.id; document.getElementById('staffName').value = st.name; document.getElementById('staffPhone').value = st.phone; document.getElementById('staffEmergencyPhone').value = st.emergencyPhone || ''; document.getElementById('staffAddress').value = st.address || ''; document.getElementById('staffJoiningDate').value = st.joiningDate || ''; document.getElementById('staffDob').value = st.dob || ''; document.getElementById('staffSalary').value = st.salary || 0; document.getElementById('staffPaymentDoneOn').value = st.paymentDoneOn || ''; document.getElementById('staffPayMode').value = st.paymentMode || 'Cash'; state.pendingStaffPhoto = st.photo || ''; document.getElementById('staffPhotoPreview').src = st.photo || DEFAULT_AVATAR; }
-    function resetStaffForm() { document.getElementById('staffEditId').value = ''; document.getElementById('staffName').value = ''; document.getElementById('staffPhone').value = ''; document.getElementById('staffEmergencyPhone').value = ''; document.getElementById('staffAddress').value = ''; document.getElementById('staffJoiningDate').value = todayIso(); document.getElementById('staffDob').value = ''; document.getElementById('staffSalary').value = 15000; document.getElementById('staffPaymentDoneOn').value = ''; document.getElementById('staffPayMode').value = 'Cash'; clearStaffPhoto(); }
+
+    function editStaff(id) {
+      const st = state.staff.find(x => x.id === id);
+      if (!st) return;
+      ensureStaffSalaryBook(st);
+      const ym = document.getElementById('staffSalaryMonth').value || currentYearMonth();
+      document.getElementById('staffEditId').value = st.id;
+      document.getElementById('staffName').value = st.name;
+      document.getElementById('staffPhone').value = st.phone;
+      document.getElementById('staffEmergencyPhone').value = st.emergencyPhone || '';
+      document.getElementById('staffAddress').value = st.address || '';
+      document.getElementById('staffJoiningDate').value = st.joiningDate || '';
+      document.getElementById('staffDob').value = st.dob || '';
+      document.getElementById('staffSalary').value = st.salary || 0;
+      document.getElementById('staffSalaryMonth').value = ym;
+      document.getElementById('staffMonthlyTarget').value = getStaffMonthTarget(st, ym);
+      document.getElementById('staffPayoutAmt').value = 0;
+      document.getElementById('staffPaymentDoneOn').value = todayIso();
+      document.getElementById('staffPayMode').value = st.paymentMode || 'Cash';
+      document.getElementById('staffMarkFinalMonthChk').checked = Boolean(st.settledMonths[ym]);
+      state.pendingStaffPhoto = st.photo || '';
+      document.getElementById('staffPhotoPreview').src = st.photo || DEFAULT_AVATAR;
+      renderStaffMonthTracker();
+    }
+
+    function resetStaffForm() {
+      document.getElementById('staffEditId').value = '';
+      document.getElementById('staffName').value = '';
+      document.getElementById('staffPhone').value = '';
+      document.getElementById('staffEmergencyPhone').value = '';
+      document.getElementById('staffAddress').value = '';
+      document.getElementById('staffJoiningDate').value = todayIso();
+      document.getElementById('staffDob').value = '';
+      document.getElementById('staffSalary').value = 15000;
+      document.getElementById('staffSalaryMonth').value = currentYearMonth();
+      document.getElementById('staffMonthlyTarget').value = 15000;
+      document.getElementById('staffPayoutAmt').value = 0;
+      document.getElementById('staffPaymentDoneOn').value = todayIso();
+      document.getElementById('staffPayMode').value = 'Cash';
+      document.getElementById('staffMarkFinalMonthChk').checked = false;
+      clearStaffPhoto();
+      renderStaffMonthTracker();
+    }
+
+    function ensureStudentFeeHistory(stu) {
+      if (!Array.isArray(stu.feePayments)) {
+        stu.feePayments = [];
+        if ((Number(stu.paidFee) || 0) > 0) {
+          stu.feePayments.push({
+            id: 'FEE-' + stu.id + '-INIT',
+            dateStr: stu.startDate ? isoToDDMMYYYY(stu.startDate) : formatTodayDDMMYYYY(),
+            amount: Number(stu.paidFee) || 0,
+            mode: stu.paymentMode || 'Cash',
+            note: 'Initial / recorded payment'
+          });
+        }
+      }
+      return stu;
+    }
+
+    function renderStudentInstallmentHistory(stu) {
+      const box = document.getElementById('stuInstallmentHistoryBox');
+      if (!box) return;
+      if (!stu) {
+        box.innerHTML = 'Select or edit a student to view their fee payment history.';
+        return;
+      }
+      ensureStudentFeeHistory(stu);
+      const due = Math.max(0, (Number(stu.totalFee) || 0) - (Number(stu.paidFee) || 0));
+      const rows = stu.feePayments.length
+        ? stu.feePayments.map((p, idx) => `<div class="sum-row"><span>Payment #${idx + 1} • ${esc(p.dateStr || formatTodayDDMMYYYY())} (${esc(p.mode || 'Cash')})${p.note ? ' — ' + esc(p.note) : ''}</span><strong>₹${Number(p.amount || 0).toLocaleString('en-IN')}</strong></div>`).join('')
+        : '<div style="color:var(--text-muted);font-size:0.78rem;">No fee installments recorded yet.</div>';
+      box.innerHTML = `<strong>${esc(stu.name)} • Total Paid: ₹${Number(stu.paidFee || 0).toLocaleString('en-IN')} / ₹${Number(stu.totalFee || 0).toLocaleString('en-IN')} (Due: ₹${due.toLocaleString('en-IN')})</strong><div style="margin-top:6px;">${rows}</div>`;
+    }
 
     function onStudentCourseChanged() { const crs = state.courses.find(x => x.name === document.getElementById('stuCourseSelect').value); if (crs) { document.getElementById('stuTotalFee').value = crs.fees; document.getElementById('stuEndDate').value = addMonthsIso(document.getElementById('stuStartDate').value || todayIso(), crs.durationMonths); } recalcStudentDatesAndFees(); }
     function recalcStudentDatesAndFees() { const t = Math.max(0, Number(document.getElementById('stuTotalFee').value) || 0), p = Math.max(0, Number(document.getElementById('stuPaidFee').value) || 0); document.getElementById('stuRemainingDisplay').value = `₹${Math.max(0, t - p).toLocaleString('en-IN')}`; }
@@ -2250,19 +2516,27 @@
       const startDate = document.getElementById('stuStartDate').value || '', endDate = document.getElementById('stuEndDate').value || '';
       const totalFee = Math.max(0, Number(document.getElementById('stuTotalFee').value) || 0), paidFee = Math.max(0, Number(document.getElementById('stuPaidFee').value) || 0);
       const paymentMode = document.getElementById('stuPayMode').value || 'Cash';
+      const note = (document.getElementById('stuPaymentNoteInput')?.value || '').trim();
       if (!name || !phone || !course) return toast('Student name, mobile no., and course are required.');
       let stu;
       if (editId) {
         stu = state.students.find(x => x.id === editId);
+        ensureStudentFeeHistory(stu);
         const deltaPaid = Math.max(0, paidFee - (Number(stu.paidFee) || 0));
         stu.name = name; stu.phone = phone; stu.emergencyPhone = emergencyPhone; stu.address = address; stu.course = course; stu.startDate = startDate; stu.endDate = endDate; stu.totalFee = totalFee; stu.paidFee = paidFee; stu.paymentMode = paymentMode;
         if (state.pendingStuPhoto) stu.photo = state.pendingStuPhoto;
-        if (deltaPaid > 0) await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', deltaPaid, `Academy fee (${paymentMode}): ${stu.name}`);
+        if (deltaPaid > 0) {
+          stu.feePayments.push({ id: 'FEE-' + Date.now(), dateStr: formatTodayDDMMYYYY(), amount: deltaPaid, mode: paymentMode, note: note || 'Fee payment' });
+          await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', deltaPaid, `Academy fee (${paymentMode}): ${stu.name}`);
+        }
         await addAudit('STUDENT_EDIT', `Updated student ${stu.name}`);
       } else {
-        stu = { id: 'STU-' + (101 + state.students.length), name, phone, emergencyPhone, address, course, startDate, endDate, totalFee, paidFee, paymentMode, photo: state.pendingStuPhoto || '', status: 'Active' };
+        stu = { id: 'STU-' + (101 + state.students.length), name, phone, emergencyPhone, address, course, startDate, endDate, totalFee, paidFee, paymentMode, photo: state.pendingStuPhoto || '', status: 'Active', feePayments: [] };
+        if (paidFee > 0) {
+          stu.feePayments.push({ id: 'FEE-' + Date.now(), dateStr: formatTodayDDMMYYYY(), amount: paidFee, mode: paymentMode, note: note || 'Initial fee payment' });
+          await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', paidFee, `Initial academy fee (${paymentMode}): ${stu.name}`);
+        }
         state.students.push(stu);
-        if (paidFee > 0) await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', paidFee, `Initial academy fee (${paymentMode}): ${stu.name}`);
         await addAudit('STUDENT_ENROLL', `Enrolled student ${stu.name}`);
       }
       await dbPut('students', stu); resetStudentForm(); refreshAll(); await queueOrAutoSync(); toast('Student record saved!');
@@ -2271,19 +2545,64 @@
     async function collectStudentFeeInstallment() {
       if (!isPrimary()) return toast('Read-only device.');
       const editId = document.getElementById('studentEditId').value; if (!editId) return toast('Click Edit on a student row first.');
-      const stu = state.students.find(x => x.id === editId), due = Math.max(0, (stu.totalFee || 0) - (stu.paidFee || 0));
+      const stu = state.students.find(x => x.id === editId);
+      if (!stu) return toast('Student not found.');
+      ensureStudentFeeHistory(stu);
+      const due = Math.max(0, (stu.totalFee || 0) - (stu.paidFee || 0));
       if (due <= 0) return toast('Remaining payment is already ₹0.');
       const amt = Math.max(0, Number(prompt(`Remaining payment for ${stu.name}: ₹${due}. Enter payment received (₹):`, String(due))) || 0);
       if (!amt) return;
       const modeInput = (prompt('Payment Mode (Cash / UPI / Card):', document.getElementById('stuPayMode').value || 'Cash') || 'Cash').trim();
       const paymentMode = /^upi/i.test(modeInput) ? 'UPI' : (/^card/i.test(modeInput) ? 'Card' : 'Cash');
-      stu.paidFee = (stu.paidFee || 0) + amt; stu.paymentMode = paymentMode; await dbPut('students', stu);
+      const note = (document.getElementById('stuPaymentNoteInput')?.value || '').trim() || `Installment #${stu.feePayments.length + 1}`;
+      stu.paidFee = (stu.paidFee || 0) + amt;
+      stu.paymentMode = paymentMode;
+      stu.feePayments.push({ id: 'FEE-' + Date.now(), dateStr: formatTodayDDMMYYYY(), amount: amt, mode: paymentMode, note });
+      await dbPut('students', stu);
       await postJournal(stu.id, paymentMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'ACADEMY_FEE_INCOME', amt, `Academy fee payment (${paymentMode}): ${stu.name}`);
-      await addAudit('STUDENT_FEE', `Collected ₹${amt} (${paymentMode}) fee from ${stu.name}`); editStudent(stu.id); refreshAll(); await queueOrAutoSync(); toast(`Recorded ₹${amt} (${paymentMode}) payment!`);
+      await addAudit('STUDENT_FEE', `Collected ₹${amt} (${paymentMode}) fee from ${stu.name}`);
+      if (document.getElementById('stuPaymentNoteInput')) document.getElementById('stuPaymentNoteInput').value = '';
+      editStudent(stu.id); refreshAll(); await queueOrAutoSync(); toast(`Recorded ₹${amt} (${paymentMode}) payment!`);
     }
 
-    function editStudent(id) { const stu = state.students.find(x => x.id === id); if (!stu) return; document.getElementById('studentEditId').value = stu.id; document.getElementById('stuName').value = stu.name; document.getElementById('stuPhone').value = stu.phone; document.getElementById('stuEmergencyPhone').value = stu.emergencyPhone || ''; document.getElementById('stuAddress').value = stu.address || ''; document.getElementById('stuCourseSelect').value = stu.course || ''; document.getElementById('stuStartDate').value = stu.startDate || ''; document.getElementById('stuEndDate').value = stu.endDate || ''; document.getElementById('stuTotalFee').value = stu.totalFee || 0; document.getElementById('stuPaidFee').value = stu.paidFee || 0; document.getElementById('stuPayMode').value = stu.paymentMode || 'Cash'; state.pendingStuPhoto = stu.photo || ''; document.getElementById('stuPhotoPreview').src = stu.photo || DEFAULT_AVATAR; recalcStudentDatesAndFees(); }
-    function resetStudentForm() { document.getElementById('studentEditId').value = ''; document.getElementById('stuName').value = ''; document.getElementById('stuPhone').value = ''; document.getElementById('stuEmergencyPhone').value = ''; document.getElementById('stuAddress').value = ''; document.getElementById('stuCourseSelect').value = ''; document.getElementById('stuStartDate').value = todayIso(); document.getElementById('stuEndDate').value = addMonthsIso(todayIso(), 3); document.getElementById('stuTotalFee').value = 25000; document.getElementById('stuPaidFee').value = 0; document.getElementById('stuPayMode').value = 'Cash'; clearStuPhoto(); recalcStudentDatesAndFees(); }
+    function editStudent(id) {
+      const stu = state.students.find(x => x.id === id);
+      if (!stu) return;
+      ensureStudentFeeHistory(stu);
+      document.getElementById('studentEditId').value = stu.id;
+      document.getElementById('stuName').value = stu.name;
+      document.getElementById('stuPhone').value = stu.phone;
+      document.getElementById('stuEmergencyPhone').value = stu.emergencyPhone || '';
+      document.getElementById('stuAddress').value = stu.address || '';
+      document.getElementById('stuCourseSelect').value = stu.course || '';
+      document.getElementById('stuStartDate').value = stu.startDate || '';
+      document.getElementById('stuEndDate').value = stu.endDate || '';
+      document.getElementById('stuTotalFee').value = stu.totalFee || 0;
+      document.getElementById('stuPaidFee').value = stu.paidFee || 0;
+      document.getElementById('stuPayMode').value = stu.paymentMode || 'Cash';
+      state.pendingStuPhoto = stu.photo || '';
+      document.getElementById('stuPhotoPreview').src = stu.photo || DEFAULT_AVATAR;
+      recalcStudentDatesAndFees();
+      renderStudentInstallmentHistory(stu);
+    }
+
+    function resetStudentForm() {
+      document.getElementById('studentEditId').value = '';
+      document.getElementById('stuName').value = '';
+      document.getElementById('stuPhone').value = '';
+      document.getElementById('stuEmergencyPhone').value = '';
+      document.getElementById('stuAddress').value = '';
+      document.getElementById('stuCourseSelect').value = '';
+      document.getElementById('stuStartDate').value = todayIso();
+      document.getElementById('stuEndDate').value = addMonthsIso(todayIso(), 3);
+      document.getElementById('stuTotalFee').value = 25000;
+      document.getElementById('stuPaidFee').value = 0;
+      document.getElementById('stuPayMode').value = 'Cash';
+      if (document.getElementById('stuPaymentNoteInput')) document.getElementById('stuPaymentNoteInput').value = '';
+      clearStuPhoto();
+      recalcStudentDatesAndFees();
+      renderStudentInstallmentHistory(null);
+    }
 
     function toggleSpTypeFields() { const t = document.getElementById('spType').value; document.getElementById('spProductStockRow').style.display = t === 'Product' ? 'grid' : 'none'; document.getElementById('spFreeQuotaRow').style.display = t === 'Service' ? 'block' : 'none'; }
     function editServiceOrProduct(code) { const item = state.catalogue.find(x => x.code === code); if (!item) return; document.getElementById('spType').value = item.type; document.getElementById('spName').value = item.name; document.getElementById('spRate').value = item.rate; document.getElementById('spCode').value = item.code; document.getElementById('spCategory').value = item.category || 'Salon & Care'; document.getElementById('spDisc').value = item.discPct || 0; document.getElementById('spFreeGold').value = item.freeGold || 0; document.getElementById('spFreePlat').value = item.freePlatinum || 0; document.getElementById('spFreeDia').value = item.freeDiamond || 0; document.getElementById('spStockQty').value = item.stockQty || 0; document.getElementById('spMinStock').value = item.minStock || 3; document.getElementById('spCost').value = item.cost || 0; toggleSpTypeFields(); }
@@ -3071,7 +3390,21 @@
       stuCourseSel.value = pStuCrs;
 
       document.getElementById('coursesTableBody').innerHTML = state.courses.length ? state.courses.map((crs, idx) => `<tr><td>${idx + 1}</td><td><strong>${esc(crs.name)}</strong></td><td>₹${Number(crs.fees || 0).toLocaleString('en-IN')}</td><td>${crs.durationMonths} Months</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editCourse('${crs.id}')">Edit</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No courses added yet.</td></tr>';
-      document.getElementById('staffTableBody').innerHTML = state.staff.length ? state.staff.map(st => `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(st.name)}</strong></div></td><td>${esc(st.phone)}</td><td>${esc(st.joiningDate || '-')}</td><td><strong>₹${Number(st.salary || 0).toLocaleString('en-IN')}</strong></td><td>${esc(st.paymentDoneOn || '-')} (${esc(st.paymentMode || 'Cash')})</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStaff('${st.id}')">Edit</button></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No staff records yet.</td></tr>';
+      document.getElementById('staffTableBody').innerHTML = state.staff.length ? state.staff.map(st => {
+        ensureStaffSalaryBook(st);
+        const selYm = document.getElementById('staffSalaryMonth')?.value || currentYearMonth();
+        const mTarget = getStaffMonthTarget(st, selYm);
+        const mPaid = getStaffMonthPaid(st, selYm);
+        const isFin = Boolean(st.settledMonths[selYm]);
+        return `<tr>
+          <td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(st.name)}</strong></div></td>
+          <td>${esc(st.phone)}</td>
+          <td>${esc(st.joiningDate || '-')}</td>
+          <td><strong>₹${Number(st.salary || 0).toLocaleString('en-IN')}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">${esc(selYm)} Target: ₹${mTarget.toLocaleString('en-IN')}</span></td>
+          <td>Paid (${esc(selYm)}): <strong>₹${mPaid.toLocaleString('en-IN')}</strong><br><span class="pill ${isFin ? 'pill-paid' : 'pill-partial'}">${isFin ? 'FINAL PAID' : (mPaid > 0 ? 'PARTIAL' : 'PENDING')}</span></td>
+          <td><button type="button" class="btn btn-sm btn-outline" onclick="editStaff('${st.id}')">Edit</button></td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No staff records yet.</td></tr>';
       document.getElementById('studentsTableBody').innerHTML = state.students.length ? state.students.map(stu => { const totalFee = Number(stu.totalFee || 0), paidFee = Number(stu.paidFee || 0), remFee = Math.max(0, totalFee - paidFee); return `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(stu.name)}</strong></div></td><td>${esc(stu.phone)}</td><td><strong>${esc(stu.course)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">End: ${esc(stu.endDate || '-')}</span></td><td>Fees: ₹${totalFee.toLocaleString('en-IN')}<br>Paid: ₹${paidFee.toLocaleString('en-IN')} (${esc(stu.paymentMode || 'Cash')})<br><span class="pill ${remFee > 0 ? 'pill-partial' : 'pill-paid'}">Due: ₹${remFee.toLocaleString('en-IN')}</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStudent('${stu.id}')">Edit</button></td></tr>`; }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No student records yet.</td></tr>';
       document.getElementById('allInvoicesLedgerBody').innerHTML = state.invoices.length ? state.invoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.dateStr}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (${inv.payMode})</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices recorded yet.</td></tr>';
 
