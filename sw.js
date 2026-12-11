@@ -1,4 +1,4 @@
-const CACHE_NAME = 'velvet-tress-v2.9.3';
+const CACHE_NAME = 'velvet-tress-v2.9.6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest'];
 
 self.addEventListener('install', event => {
