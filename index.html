@@ -2819,7 +2819,13 @@
       document.getElementById('invSingleItemSelect').value = ''; document.getElementById('invNameInput').value = ''; document.getElementById('invTypeBadgeInput').value = 'Service'; document.getElementById('invRateInput').value = ''; document.getElementById('invQtyInput').value = 1; document.getElementById('invLineDiscInput').value = 0;
       syncDiscountRuleForCurrentLine(); renderBillLines();
     }
-    function removeBillLine(idx) { state.billLines.splice(idx, 1); renderBillLines(); }
+    function removeBillLine(idx) {
+      if (state.billLines[idx] && state.billLines[idx]._apptFinalLocked) {
+        return toast('Booked appointment package/service line is locked for this final bill.');
+      }
+      state.billLines.splice(idx, 1);
+      renderBillLines();
+    }
     function getAllowedFreeCountForItem(tier, itemName) { const cat = state.catalogue.find(x => x.type === 'Service' && x.name.toLowerCase() === itemName.toLowerCase()); if (!cat) return 0; return tier === 'GOLD' ? (Number(cat.freeGold) || 0) : tier === 'PLATINUM' ? (Number(cat.freePlatinum) || 0) : tier === 'DIAMOND' ? (Number(cat.freeDiamond) || 0) : 0; }
 
     function computeBillCalculation() {
@@ -2831,7 +2837,7 @@
         if (line.type === 'Service') hasServiceLine = true;
         if (line.type === 'Product') hasProductLine = true;
         let freeUnits = 0;
-        if (m && freeValid && line.type === 'Service') {
+        if (m && freeValid && line.type === 'Service' && !line._apptFinalLocked) {
           const allowed = getAllowedFreeCountForItem(m.tier, line.name), alreadyUsed = runningFreeUsed[line.name] || 0;
           freeUnits = Math.min(line.qty, Math.max(0, allowed - alreadyUsed));
           if (freeUnits > 0) runningFreeUsed[line.name] = alreadyUsed + freeUnits;
@@ -2841,7 +2847,10 @@
         if (rawAmt > 0) {
           if (line.type === 'Service') {
             serviceLinesSub += rawAmt;
-            if (!m) { appliedDiscPct = line.manualPct || 0; discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
+            if (line._apptFinalLocked) {
+              discAmt = Math.min(rawAmt, Math.max(0, Number(line._apptDiscAmt) || 0));
+              appliedDiscPct = line._apptDiscPct !== undefined ? Number(line._apptDiscPct) : (rawAmt > 0 ? Math.round((discAmt / rawAmt) * 100) : 0);
+            } else if (!m) { appliedDiscPct = line.manualPct || 0; discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
             else if (m.tier === 'GOLD') { const nextUse = (runningGoldCounts[line.name] || 0) + 1; runningGoldCounts[line.name] = nextUse; appliedDiscPct = Math.min(50, 10 + (nextUse - 1) * 5); discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
           } else { productLinesSub += rawAmt; appliedDiscPct = line.manualPct || 0; discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
         }
@@ -4155,7 +4164,8 @@
       });
       var baseRate = Number(appt.serviceRate) || (catItem ? Number(catItem.rate) : 0) || 0;
       var netAmt = (appt.netServiceAmt !== undefined && appt.netServiceAmt !== null) ? Number(appt.netServiceAmt) : baseRate;
-      var discAmt = Math.max(0, baseRate - netAmt);
+      var discAmt = (appt.discountAmt !== undefined && appt.discountAmt !== null) ? Number(appt.discountAmt) : Math.max(0, baseRate - netAmt);
+      var discPct = (appt.discountPct !== undefined && appt.discountPct !== null) ? Number(appt.discountPct) : (baseRate > 0 ? Math.round((discAmt / baseRate) * 100) : 0);
 
       state.billLines = [{
         code: catItem ? catItem.code : 'VT-APPT',
@@ -4163,8 +4173,9 @@
         type: 'Service',
         qty: 1,
         rate: baseRate,
-        manualPct: 0,
+        manualPct: discPct,
         _apptFinalLocked: true,
+        _apptDiscPct: discPct,
         _apptDiscAmt: discAmt,
         _apptNetAmt: netAmt
       }];
