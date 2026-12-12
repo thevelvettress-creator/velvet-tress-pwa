@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.3</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.4</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -148,7 +148,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.3</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.4</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -1074,7 +1074,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.3</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.4</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1197,6 +1197,106 @@
     function addMonthsIso(isoStr, months) { const d = isoStr ? new Date(isoStr + 'T00:00:00') : new Date(); d.setMonth(d.getMonth() + Number(months || 0)); return d.toISOString().slice(0, 10); }
     function getNextCalendarMonthInfo() { const now = new Date(); const nm = (now.getMonth() + 1) % 12; const ny = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(); const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return { prefix: `${ny}-${String(nm+1).padStart(2,'0')}`, label: `${mNames[nm]} ${ny}` }; }
     function buildQuotasFromCatalogue(tier) { const q = {}; for (const item of state.catalogue) { if (item.type !== 'Service') continue; const cnt = tier === 'GOLD' ? (Number(item.freeGold) || 0) : tier === 'GOLD_ALPHA' ? (Number(item.freeGoldAlpha) || 0) : tier === 'PLATINUM' ? (Number(item.freePlatinum) || 0) : tier === 'DIAMOND' ? (Number(item.freeDiamond) || 0) : 0; if (cnt > 0) q[item.name] = cnt; } return q; }
+    function getMembershipTierRuleList(tier) {
+      if (tier === 'GOLD') {
+        return [
+          'Minimum Deposit: Rs. 3,000 | Initial Wallet Credit: Equal to Deposit Amount.',
+          'Spend Threshold: Rs. 5,000 (including initial deposit). Wallet starts reducing only after Rs. 5,000 spend threshold is reached.',
+          'Service Discount: 10% on 1st use of a service, +5% on each repeat of that service (up to 50% max).',
+          'Validity: 10 Months from activation date (Non-renewable).',
+          'Products & Packages: Treated identically — membership rules and wallet deductions do not apply to Products or Packages.',
+          'Membership is not transferable.',
+          'No refund on cancellation.'
+        ];
+      }
+      if (tier === 'GOLD_ALPHA') {
+        return [
+          'Minimum Deposit: Rs. 3,000 | Fixed Wallet Credit: Rs. 6,500.',
+          'Spend Threshold: Rs. 5,000 (including initial deposit). Wallet deducts on eligible services before & after threshold; customer pays out-of-pocket until Rs. 5,000 threshold is crossed.',
+          'Service Discount & Quotas: Same rules as Platinum & Diamond (0% automatic service discount; 10-month free service quotas; lifetime wallet validity; renewable from Rs. 3,000).',
+          'Products & Packages: Treated identically — membership rules and wallet deductions do not apply to Products or Packages.',
+          'Membership is not transferable.',
+          'No refund on cancellation.'
+        ];
+      }
+      if (tier === 'PLATINUM') {
+        return [
+          'Minimum Deposit: Rs. 5,000 | Fixed Wallet Credit: Rs. 14,000.',
+          'Spend Threshold: Rs. 10,000 (including initial deposit). Wallet deducts on eligible services before & after threshold; customer pays out-of-pocket until Rs. 10,000 threshold is crossed.',
+          'Service Discount & Quotas: 0% automatic service discount; 10-month free service quotas; lifetime wallet validity; renewable from Rs. 5,000.',
+          'Products & Packages: Treated identically — membership rules and wallet deductions do not apply to Products or Packages.',
+          'Membership is not transferable.',
+          'No refund on cancellation.'
+        ];
+      }
+      return [
+        'Minimum Deposit: Rs. 5,000 | Fixed Wallet Credit: Rs. 30,000.',
+        'Spend Threshold: Rs. 20,000 (including initial deposit). Wallet deducts on eligible services before & after threshold; customer pays out-of-pocket until Rs. 20,000 threshold is crossed.',
+        'Service Discount & Quotas: 0% automatic service discount; 10-month free service quotas; lifetime wallet validity; renewable from Rs. 5,000.',
+        'Products & Packages: Treated identically — membership rules and wallet deductions do not apply to Products or Packages.',
+        'Membership is not transferable.',
+        'No refund on cancellation.'
+      ];
+    }
+    async function createMembershipEnrollmentInvoice(c, memObj, depositAmt, payMode, isRenewal = false) {
+      const seqNum = state.settings.invoiceSeq || 1;
+      const invNo = `VT-${String(seqNum).padStart(4, '0')}`;
+      await saveSetting('invoiceSeq', seqNum + 1);
+      const tierLabel = memObj.tier.replace('_', ' ');
+      const totalWallet = (memObj.walletBalance || 0) + (memObj.carryWallet || 0);
+      const inv = {
+        id: invNo,
+        dateStr: formatTodayDDMMYYYY(),
+        timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        createdAtIso: new Date().toISOString(),
+        customerId: c.id,
+        customerName: c.name,
+        customerPhone: c.phone || '',
+        membershipTier: memObj.tier,
+        membershipNumber: memObj.number,
+        isMembershipInvoice: true,
+        membershipPaymentDetails: {
+          tierLabel,
+          memberNumber: memObj.number,
+          startDate: isoToDDMMYYYY(memObj.startDateIso),
+          expiryDate: isoToDDMMYYYY(memObj.expiryDate),
+          depositPaid: depositAmt,
+          payMode,
+          walletCredited: totalWallet,
+          spendThreshold: memObj.thresholdTarget
+        },
+        membershipRuleLines: getMembershipTierRuleList(memObj.tier),
+        lines: [{
+          slNo: 1,
+          code: memObj.number,
+          name: `${tierLabel} Membership ${isRenewal ? 'Renewal' : 'Enrollment'} (${memObj.number})`,
+          type: 'Membership',
+          qty: 1,
+          rate: depositAmt,
+          freeUnits: 0,
+          discAmt: 0,
+          appliedDiscPct: 0,
+          lineTotal: depositAmt
+        }],
+        hasServiceLine: false,
+        hasProductLine: false,
+        serviceLinesSub: 0,
+        productLinesSub: 0,
+        totalDiscount: 0,
+        grossBill: depositAmt,
+        walletDed: 0,
+        walletAfter: totalWallet,
+        amountPaid: depositAmt,
+        remainingAmount: 0,
+        payMode,
+        status: 'PAID',
+        isAppointmentInvoice: false,
+        deviceId: getDeviceId()
+      };
+      state.invoices.unshift(inv);
+      await dbPut('invoices', inv);
+      return inv;
+    }
     function isWalletActive(m) { if (!m || m.closed) return false; if (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') return true; return m.expiryDate ? new Date() <= new Date(m.expiryDate + 'T23:59:59') : false; }
     function areFreeServicesValid(m) { if (!m || m.closed || !m.expiryDate) return false; return new Date() <= new Date(m.expiryDate + 'T23:59:59'); }
 
@@ -2762,8 +2862,16 @@
         const startIso = todayIso(), expiryIso = addMonthsIso(startIso, 10), memObj = initTier !== 'NONE' ? buildMembershipObject(initTier, initDeposit, startIso, expiryIso, null) : null;
         c = { id: 'CID-' + (1001 + state.customers.length), name, phone, address, regDate: formatTodayDDMMYYYY(), photo: state.pendingCustPhoto || '', membership: memObj, creditEntries: [], totalSpend: memObj ? initDeposit : 0, fySpend: memObj ? initDeposit : 0 };
         state.customers.push(c);
-        if (memObj) await postJournal(memObj.number, initPayMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', initDeposit, `${initTier} deposit (${initPayMode})`);
+        let createdMemInv = null;
+        if (memObj) {
+          await postJournal(memObj.number, initPayMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', initDeposit, `${initTier} deposit (${initPayMode})`);
+          createdMemInv = await createMembershipEnrollmentInvoice(c, memObj, initDeposit, initPayMode, false);
+        }
         await addAudit('CUSTOMER_CREATE', `Registered ${c.name}`);
+        await dbPut('customers', c); resetCustomerForm(); refreshAll(); await queueOrAutoSync();
+        if (createdMemInv) openSavedInvoiceModal(createdMemInv.id);
+        toast(createdMemInv ? `Customer saved & Membership Invoice ${createdMemInv.id} generated!` : 'Customer saved!');
+        return;
       }
       await dbPut('customers', c); resetCustomerForm(); refreshAll(); await queueOrAutoSync(); toast('Customer saved!');
     }
@@ -2818,7 +2926,8 @@
       c.membership = buildMembershipObject(plan, deposit, startIso, expiryIso, null);
       c.totalSpend = (c.totalSpend || 0) + deposit; c.fySpend = (c.fySpend || 0) + deposit;
       await dbPut('customers', c); await postJournal(c.membership.number, payMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', deposit, `${plan} enrollment (${payMode})`);
-      await addAudit('MEMBERSHIP_ENROLL', `Enrolled ${c.name} in ${plan} (${payMode})`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); toast(`${plan} activated (${payMode})!`);
+      const memInv = await createMembershipEnrollmentInvoice(c, c.membership, deposit, payMode, false);
+      await addAudit('MEMBERSHIP_ENROLL', `Enrolled ${c.name} in ${plan} (${payMode}) • Invoice ${memInv.id}`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); openSavedInvoiceModal(memInv.id); toast(`${plan.replace('_', ' ')} activated & Invoice ${memInv.id} generated!`);
     }
 
     async function saveEditedMembership() {
@@ -2897,8 +3006,9 @@
     function onSingleItemSelected() { const item = state.catalogue.find(x => x.code === document.getElementById('invSingleItemSelect').value); if (!item) return; document.getElementById('invNameInput').value = item.name; document.getElementById('invTypeBadgeInput').value = item.type; document.getElementById('invRateInput').value = item.rate; document.getElementById('invLineDiscInput').value = item.discPct || 0; syncDiscountRuleForCurrentLine(); recalcInvoice(); }
     function syncDiscountRuleForCurrentLine() {
       const c = getSelectedCustomerForInvoice(), m = (c && c.membership && !c.membership.closed) ? c.membership : null, lineType = document.getElementById('invTypeBadgeInput').value || 'Service', discInput = document.getElementById('invLineDiscInput'), hint = document.getElementById('discountRuleHint');
-      if (!m) { discInput.disabled = false; hint.textContent = 'Rule (Non-Member): Individual discount % allowed on both Service and Product.'; }
-      else if (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') { if (lineType === 'Service') { discInput.value = 0; discInput.disabled = true; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Free service quota auto-applies within 10 months; otherwise 0% service discount & wallet deducts before/after ₹${m.thresholdTarget}. Product discount allowed.`; } else { discInput.disabled = false; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Individual Product discount % allowed.`; } }
+      if (!m) { discInput.disabled = false; hint.textContent = 'Rule (Non-Member): Individual discount % allowed on Service, Product, and Package.'; }
+      else if (lineType === 'Package') { discInput.disabled = false; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Package is treated like Product — membership rules & wallet deductions do not apply.`; }
+      else if (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') { if (lineType === 'Service') { discInput.value = 0; discInput.disabled = true; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Free service quota auto-applies within 10 months; otherwise 0% service discount & wallet deducts before/after ₹${m.thresholdTarget}. Product/Package discount allowed.`; } else { discInput.disabled = false; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Individual Product discount % allowed.`; } }
       else if (m.tier === 'GOLD') { if (lineType === 'Service') { discInput.value = 0; discInput.disabled = true; hint.textContent = 'Rule (GOLD): Free service quota auto-applies within 10 months; then 10% 1st use + 5% per repeat on same service (new service starts at 10%). Wallet deducts only after ₹5,000 spend threshold.'; } else { discInput.disabled = false; hint.textContent = 'Rule (GOLD): Individual Product discount % allowed.'; } }
     }
 
@@ -2927,7 +3037,7 @@
 
       const computedLines = state.billLines.map((line, index) => {
         if (line.type === 'Service') hasServiceLine = true;
-        if (line.type === 'Product') hasProductLine = true;
+        if (line.type === 'Product' || line.type === 'Package') hasProductLine = true;
         let freeUnits = 0;
         if (m && freeValid && line.type === 'Service' && !line._apptFinalLocked) {
           const allowed = getAllowedFreeCountForItem(m.tier, line.name), alreadyUsed = runningFreeUsed[line.name] || 0;
@@ -2937,21 +3047,27 @@
         const chargeableQty = Math.max(0, line.qty - freeUnits), rawAmt = chargeableQty * line.rate;
         let discAmt = 0, appliedDiscPct = 0;
         if (rawAmt > 0) {
-          if (line.type === 'Service') {
+          if (line._apptFinalLocked) {
+            if (line.type === 'Service') serviceLinesSub += rawAmt; else productLinesSub += rawAmt;
+            discAmt = Math.min(rawAmt, Math.max(0, Number(line._apptDiscAmt) || 0));
+            appliedDiscPct = line._apptDiscPct !== undefined ? Number(line._apptDiscPct) : (rawAmt > 0 ? Math.round((discAmt / rawAmt) * 100) : 0);
+          } else if (line.type === 'Service') {
             serviceLinesSub += rawAmt;
-            if (line._apptFinalLocked) {
-              discAmt = Math.min(rawAmt, Math.max(0, Number(line._apptDiscAmt) || 0));
-              appliedDiscPct = line._apptDiscPct !== undefined ? Number(line._apptDiscPct) : (rawAmt > 0 ? Math.round((discAmt / rawAmt) * 100) : 0);
-            } else if (!m) { appliedDiscPct = line.manualPct || 0; discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
+            if (!m) { appliedDiscPct = line.manualPct || 0; discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
             else if (m.tier === 'GOLD') { const nextUse = (runningGoldCounts[line.name] || 0) + 1; runningGoldCounts[line.name] = nextUse; appliedDiscPct = Math.min(50, 10 + (nextUse - 1) * 5); discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
-          } else { productLinesSub += rawAmt; appliedDiscPct = line.manualPct || 0; discAmt = Math.round((rawAmt * appliedDiscPct) / 100); }
+          } else {
+            // Product & Package: membership rules & wallet deductions do not apply
+            productLinesSub += rawAmt;
+            appliedDiscPct = line.manualPct || 0;
+            discAmt = Math.round((rawAmt * appliedDiscPct) / 100);
+          }
         }
         const lineTotal = Math.max(0, rawAmt - discAmt); totalDiscount += discAmt;
         return { ...line, slNo: index + 1, freeUnits, chargeableQty, rawAmt, discAmt, appliedDiscPct, lineTotal };
       });
 
       const grossBill = Math.max(0, serviceLinesSub + productLinesSub - totalDiscount);
-      const productNet = computedLines.filter(l => l.type === 'Product').reduce((s, l) => s + l.lineTotal, 0);
+      const productNet = computedLines.filter(l => l.type === 'Product' || l.type === 'Package').reduce((s, l) => s + l.lineTotal, 0);
       const serviceNet = Math.max(0, grossBill - productNet);
 
       let walletDed = 0, carryDed = 0, planWalletDed = 0, customerServiceOutOfPocket = serviceNet, spendProgressAdded = 0;
@@ -3025,6 +3141,18 @@
       const srvRow = inv.hasServiceLine ? `<div class="sum-row"><span>Service Amount:</span><strong>₹${inv.serviceLinesSub}</strong></div>` : '';
       const prdRow = inv.hasProductLine ? `<div class="sum-row"><span>Product Amount:</span><strong>₹${inv.productLinesSub}</strong></div>` : '';
       const walletPdfRow = inv.membershipNumber ? `<div class="sum-row"><span>Wallet Deducted:</span><strong>₹${inv.walletDed}</strong></div><div class="sum-row"><span>Remaining Wallet Balance:</span><strong>₹${inv.walletAfter ?? 0}</strong></div>` : '';
+      const memRulesInvoiceHtml = (inv.isMembershipInvoice && Array.isArray(inv.membershipRuleLines) && inv.membershipRuleLines.length)
+        ? `<div style="margin-top:10px;padding:10px 12px;background:#fbf4e6;border:1.5px solid #d4af37;border-radius:8px;font-size:0.76rem;">
+            <div style="font-weight:800;color:#4a1220;margin-bottom:6px;">${esc((inv.membershipPaymentDetails && inv.membershipPaymentDetails.tierLabel) || inv.membershipTier)} Membership Payment Details &amp; Rules</div>
+            ${inv.membershipPaymentDetails ? `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #d5c3a6;">
+              <strong>Membership No.:</strong> ${esc(inv.membershipPaymentDetails.memberNumber)} • <strong>Valid:</strong> ${esc(inv.membershipPaymentDetails.startDate)} to ${esc(inv.membershipPaymentDetails.expiryDate)}<br/>
+              <strong>Deposit Paid:</strong> ₹${Number(inv.membershipPaymentDetails.depositPaid || 0).toLocaleString('en-IN')} (${esc(inv.membershipPaymentDetails.payMode)}) • <strong>Wallet Credited:</strong> ₹${Number(inv.membershipPaymentDetails.walletCredited || 0).toLocaleString('en-IN')} • <strong>Spend Threshold:</strong> ₹${Number(inv.membershipPaymentDetails.spendThreshold || 0).toLocaleString('en-IN')}
+            </div>` : ''}
+            <ul style="margin:0;padding-left:18px;color:#261217;">
+              ${inv.membershipRuleLines.map(r => `<li style="margin-bottom:3px;">${esc(r)}</li>`).join('')}
+            </ul>
+          </div>`
+        : '';
 
       const pkgSchedHtml = (Array.isArray(inv.packageSchedule) && inv.packageSchedule.length)
         ? `<div style="margin-top:10px;padding:8px 10px;background:#fbf4e6;border:1.5px solid #d4af37;border-radius:8px;">
@@ -3036,7 +3164,7 @@
           </div>`
         : '';
 
-      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}${inv.priorAdvanceCredited ? `<div class="sum-row"><span>Advance Already Paid:</span><strong>₹${inv.priorAdvanceCredited}</strong></div>` : ''}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${pkgSchedHtml}${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
+      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}${inv.priorAdvanceCredited ? `<div class="sum-row"><span>Advance Already Paid:</span><strong>₹${inv.priorAdvanceCredited}</strong></div>` : ''}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${memRulesInvoiceHtml}${pkgSchedHtml}${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
     }
 
     function previewCurrentInvoice() {
@@ -3240,6 +3368,25 @@
           addText(295, y, 8, 'F2', String(sr.serviceName || ''));
           addLine(36, y - 4, 559, y - 4, 0.3);
           y -= 14;
+        }
+      }
+
+      if (inv.isMembershipInvoice && Array.isArray(inv.membershipRuleLines) && inv.membershipRuleLines.length && y > 135) {
+        y -= 4;
+        var mp = inv.membershipPaymentDetails || {};
+        addText(44, y, 9, 'F2', (mp.tierLabel || inv.membershipTier || '') + ' Membership Details & Terms:');
+        y -= 13;
+        if (mp.memberNumber) {
+          addText(44, y, 8, 'F1', 'No: ' + mp.memberNumber + ' | Valid: ' + (mp.startDate || '') + ' to ' + (mp.expiryDate || '') + ' | Wallet: Rs.' + (mp.walletCredited || 0) + ' | Threshold: Rs.' + (mp.spendThreshold || 0));
+          y -= 13;
+        }
+        for (var ri = 0; ri < inv.membershipRuleLines.length; ri++) {
+          var rWrapped = wrapPdfLine((ri + 1) + '. ' + inv.membershipRuleLines[ri], 92);
+          for (var rwi = 0; rwi < rWrapped.length; rwi++) {
+            if (y < 100) break;
+            addText(46, y, 7.6, 'F1', rWrapped[rwi]);
+            y -= 11;
+          }
         }
       }
 
@@ -3771,7 +3918,10 @@
       return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
     }
 
-    function computeAppointmentServiceBilling(custObj, serviceName, serviceRate, advancePaidInput, manualDiscPctInput) {
+    function computeAppointmentServiceBilling(custObj, serviceName, serviceRate, advancePaidInput, manualDiscPctInput, itemType = 'Service') {
+      const catFound = state.catalogue.find(it => it.name.toLowerCase() === String(serviceName || '').toLowerCase());
+      const resolvedType = itemType || (catFound ? catFound.type : 'Service');
+      const isPackageItem = resolvedType === 'Package';
       const m = (custObj && custObj.membership && !custObj.membership.closed) ? custObj.membership : null;
       const walletValid = m ? isWalletActive(m) : false;
       const freeValid = m ? areFreeServicesValid(m) : false;
@@ -3779,14 +3929,18 @@
       const manualPct = Math.min(100, Math.max(0, Number(manualDiscPctInput) || 0));
       let isFreeQuota = false, appliedDiscPct = 0, discAmt = 0;
 
-      if (m && freeValid) {
+      if (!isPackageItem && m && freeValid) {
         const allowed = getAllowedFreeCountForItem(m.tier, serviceName);
         const used = (m.freeServicesUsed || {})[serviceName] || 0;
         if (allowed - used > 0) isFreeQuota = true;
       }
 
       if (!isFreeQuota && rate > 0) {
-        if (m && m.tier === 'GOLD') {
+        if (isPackageItem) {
+          // Package behaves like Product: membership rules do not apply; manual booking discount allowed
+          appliedDiscPct = manualPct;
+          discAmt = Math.round((rate * appliedDiscPct) / 100);
+        } else if (m && m.tier === 'GOLD') {
           const nextUse = ((m.serviceUseCounts || {})[serviceName] || 0) + 1;
           const goldPct = Math.min(50, 10 + (nextUse - 1) * 5);
           appliedDiscPct = manualPct > 0 ? manualPct : goldPct;
@@ -3803,7 +3957,7 @@
       const netServiceAmt = isFreeQuota ? 0 : Math.max(0, rate - discAmt);
       let walletDed = 0, carryDed = 0, planWalletDed = 0, customerOutOfPocket = netServiceAmt, spendProgressAdded = 0;
 
-      if (m && netServiceAmt > 0) {
+      if (!isPackageItem && m && netServiceAmt > 0) {
         const curSpend = m.thresholdProgress || 0;
         const targetSpend = m.thresholdTarget || ((m.tier === 'GOLD' || m.tier === 'GOLD_ALPHA') ? 5000 : (m.tier === 'PLATINUM' ? 10000 : 20000));
         const remToThreshold = Math.max(0, targetSpend - curSpend);
@@ -4090,13 +4244,14 @@
       const srvRate = Math.max(0, Number(rateInp?.value) || 0);
       const discInp = document.getElementById('apptDiscountPctInput');
       const activeMem = (custObj && custObj.membership && !custObj.membership.closed) ? custObj.membership : null;
+      const selItemType = (sel && sel.selectedIndex > 0) ? (sel.options[sel.selectedIndex].getAttribute('data-type') || 'Service') : 'Service';
       if (discInp) {
-        if (activeMem && (activeMem.tier === 'GOLD_ALPHA' || activeMem.tier === 'PLATINUM' || activeMem.tier === 'DIAMOND')) {
+        if (selItemType !== 'Package' && activeMem && (activeMem.tier === 'GOLD_ALPHA' || activeMem.tier === 'PLATINUM' || activeMem.tier === 'DIAMOND')) {
           discInp.value = 0;
           discInp.disabled = true;
         } else {
           discInp.disabled = false;
-          if (sel && sel.selectedIndex > 0 && document.activeElement === sel && activeMem && activeMem.tier === 'GOLD') {
+          if (selItemType !== 'Package' && sel && sel.selectedIndex > 0 && document.activeElement === sel && activeMem && activeMem.tier === 'GOLD') {
             const nextUse = ((activeMem.serviceUseCounts || {})[srvName] || 0) + 1;
             discInp.value = Math.min(50, 10 + (nextUse - 1) * 5);
           }
@@ -4109,7 +4264,7 @@
       const newAdv = Math.max(0, Number(document.getElementById('apptAdvanceInput')?.value) || 0);
       const totalAdv = prevPaid + newAdv;
 
-      const calc = computeAppointmentServiceBilling(custObj, srvName, srvRate, totalAdv, manualDiscPct);
+      const calc = computeAppointmentServiceBilling(custObj, srvName, srvRate, totalAdv, manualDiscPct, selItemType);
       const box = document.getElementById('apptRuleCalcBox');
       if (!box) return;
       box.innerHTML = `
@@ -4160,7 +4315,9 @@
 
       const prevPaid = oldAppt ? (Number(oldAppt.advancePaid) || 0) : 0;
       const totalAdvancePaid = prevPaid + newAdvInput;
-      const calc = computeAppointmentServiceBilling(custObj, serviceName, serviceRate, totalAdvancePaid, manualDiscPct);
+      const selEl = document.getElementById('apptServiceSelect');
+      const apptItemType = (selEl && selEl.selectedIndex > 0) ? (selEl.options[selEl.selectedIndex].getAttribute('data-type') || 'Service') : 'Service';
+      const calc = computeAppointmentServiceBilling(custObj, serviceName, serviceRate, totalAdvancePaid, manualDiscPct, apptItemType);
       const m = calc.m;
 
       // Update customer spend & membership balances for new incremental payment / service
@@ -4440,8 +4597,8 @@
 
       state.billLines = [{
         code: catItem ? catItem.code : 'VT-APPT',
-        name: 'Appointment Final Service: ' + appt.serviceName + ' (' + appt.id + ')',
-        type: 'Service',
+        name: 'Appointment Final ' + (catItem && catItem.type === 'Package' ? 'Package' : 'Service') + ': ' + appt.serviceName + ' (' + appt.id + ')',
+        type: (catItem && catItem.type === 'Package') ? 'Package' : 'Service',
         qty: 1,
         rate: baseRate,
         manualPct: discPct,
