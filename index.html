@@ -3,16 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#3a0b16" />
+  <meta name="theme-color" content="#380b16" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <title>THE VELVET TRESS — Salon &amp; Academy POS v2.9.6</title>
+  <title>THE VELVET TRESS — Salon &amp; Academy POS v2.9.2</title>
   <style>
     :root {
       --maroon-deep: #24060d;
-      --maroon: #3a0b16;
+      --maroon: #380b16;
       --maroon-mid: #5c1327;
       --gold: #c99a3c;
-      --gold-bright: #e6be6a;
       --gold-soft: #f9ebd2;
       --cream: #fcf9f2;
       --card: #ffffff;
@@ -31,7 +30,6 @@
     }
     button, input, select, textarea { font: inherit; }
     .hidden { display: none !important; }
-    .num { font-variant-numeric: tabular-nums; }
 
     /* Lock Screen */
     #lockScreen {
@@ -39,42 +37,42 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at top, #5c1327 0%, #24060d 100%);
+      background: linear-gradient(135deg, var(--maroon-deep), var(--maroon-mid));
       padding: 20px;
     }
     .lock-card {
       background: var(--card);
       border: 2px solid var(--gold);
-      border-radius: 18px;
-      max-width: 390px;
+      border-radius: 16px;
+      max-width: 380px;
       width: 100%;
       padding: 28px 24px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.38);
     }
-    .lock-card h1 { margin: 8px 0 4px; color: var(--maroon-mid); font-size: 1.48rem; letter-spacing: 1.2px; }
+    .lock-card h1 { margin: 0 0 4px; color: var(--maroon-mid); font-size: 1.45rem; letter-spacing: 1px; }
     .lock-card p { margin: 0 0 18px; color: var(--muted); font-size: 0.9rem; }
 
     /* App Shell */
     .app-shell { display: flex; min-height: 100vh; }
     aside.sidebar {
-      width: 256px;
-      min-width: 256px;
+      width: 248px;
+      min-width: 248px;
       background: linear-gradient(180deg, var(--maroon) 0%, var(--maroon-deep) 100%);
       color: var(--gold-soft);
       display: flex;
       flex-direction: column;
-      padding: 14px 11px 78px;
+      padding: 14px 10px 76px;
       border-right: 2px solid var(--gold);
-      gap: 6px;
+      gap: 5px;
     }
-    .sidebar-brand {
+    .sidebar-logo-box {
       text-align: center;
       padding: 6px 6px 12px;
       border-bottom: 1px solid rgba(201,154,60,0.35);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
-    .sidebar-logo-img {
+    .sidebar-logo-box img {
       width: 72px;
       height: 72px;
       border-radius: 50%;
@@ -88,67 +86,36 @@
       margin: 0 auto;
       border-radius: 50%;
       border: 2px solid var(--gold);
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.08);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 1.25rem;
-      color: var(--gold-bright);
-    }
-    .salon-girl-emblem {
-      margin: 8px auto 2px;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: rgba(201,154,60,0.12);
-      border: 1px solid rgba(201,154,60,0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--gold-soft);
     }
     .side-tab {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       width: 100%;
       padding: 9px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(201,154,60,0.18);
-      background: rgba(255,255,255,0.03);
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
       color: var(--gold-soft);
       text-align: left;
       cursor: pointer;
-      font-size: 0.87rem;
+      font-size: 0.88rem;
       font-weight: 500;
-      transition: all 0.14s ease;
     }
-    .side-tab:hover {
-      background: rgba(201,154,60,0.18);
-      border-color: rgba(201,154,60,0.45);
-    }
+    .side-tab:hover { background: rgba(255,255,255,0.08); }
     .side-tab.active {
-      background: linear-gradient(90deg, #e6be6a 0%, #c99a3c 100%);
+      background: var(--gold);
       color: var(--maroon-deep);
       font-weight: 700;
-      border-color: #f9ebd2;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
     }
-    .tab-ico {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(201,154,60,0.2);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .side-tab.active .tab-ico {
-      background: rgba(36,6,13,0.16);
-    }
-
-    @media (max-width: 780px) {
+    @media (max-width: 760px) {
       .app-shell { flex-direction: column; }
       aside.sidebar {
         width: 100%;
@@ -158,105 +125,38 @@
         padding: 10px;
         gap: 5px;
       }
-      .sidebar-brand { width: 100%; padding: 4px; }
-      .side-tab { width: auto; flex: 1 1 30%; justify-content: center; padding: 7px 6px; font-size: 0.77rem; }
+      .sidebar-logo-box { width: 100%; padding: 4px; margin-bottom: 4px; }
+      .side-tab { width: auto; flex: 1 1 30%; justify-content: center; padding: 7px 6px; font-size: 0.78rem; }
     }
 
     .content-area {
       flex: 1;
-      padding: 16px 18px 82px;
+      padding: 16px 18px 80px;
       max-width: 100%;
       overflow-x: hidden;
     }
-
-    /* Maroon Top Header Banner (No logo upload on dashboard; centered 3-line text + Live + Role Toggle) */
     .top-banner {
-      background: linear-gradient(135deg, #3a0b16 0%, #5c1327 55%, #3a0b16 100%);
-      border: 2px solid var(--gold);
-      border-radius: 15px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 22px rgba(58,11,22,0.22);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--gold-soft);
-    }
-    .top-banner-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 150px;
-    }
-    .top-banner-center {
-      flex: 1 1 260px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--maroon-mid);
+      border-radius: 13px;
+      padding: 13px 16px;
       text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(56,11,22,0.06);
     }
-    .top-banner .line1 {
-      font-size: 1.46rem;
-      font-weight: 800;
-      color: var(--gold-bright);
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-    }
-    .top-banner .line2 {
-      font-size: 0.96rem;
-      font-weight: 600;
-      color: #f9ebd2;
-      margin-top: 2px;
-    }
-    .top-banner .line3 {
-      font-size: 0.88rem;
-      color: #e6be6a;
-      margin-top: 2px;
-      font-style: italic;
-    }
-    .top-banner-right {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      min-width: 175px;
-    }
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0,0,0,0.28);
-      border: 1px solid rgba(201,154,60,0.5);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      color: #f9ebd2;
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-    }
-    .role-select {
-      background: rgba(255,255,255,0.12) !important;
-      color: #f9ebd2 !important;
-      border: 1px solid var(--gold) !important;
-      border-radius: 8px;
-      padding: 4px 8px !important;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .role-select option { color: #24060d; background: #fff; }
+    .top-banner .line1 { font-size: 1.38rem; font-weight: 800; color: var(--maroon-mid); letter-spacing: 1px; }
+    .top-banner .line2 { font-size: 0.94rem; font-weight: 600; color: #8c6218; margin-top: 2px; }
+    .top-banner .line3 { font-size: 0.86rem; color: var(--muted); margin-top: 2px; }
 
     /* Cards & 3-Column Dashboard Rows */
     .panel-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 13px;
       padding: 15px;
       margin-bottom: 15px;
-      box-shadow: 0 3px 10px rgba(58,11,22,0.05);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
     }
     .panel-header {
       display: flex;
@@ -281,26 +181,26 @@
       .grid-3-cards { grid-template-columns: 1fr; }
     }
     .stat-tile {
-      background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+      background: #fffdf8;
       border: 1px solid var(--border);
       border-left: 4px solid var(--gold);
-      border-radius: 12px;
-      padding: 12px 14px;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      border-radius: 11px;
+      padding: 12px 13px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     .stat-tile.clickable { cursor: pointer; }
     .stat-tile.clickable:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 16px rgba(92,19,39,0.12);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(92,19,39,0.10);
       border-color: var(--gold);
     }
     .stat-tile .t-lbl { font-size: 0.76rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-tile .t-val { font-size: 1.35rem; font-weight: 800; color: var(--maroon-mid); margin-top: 4px; }
+    .stat-tile .t-val { font-size: 1.32rem; font-weight: 800; color: var(--maroon-mid); margin-top: 4px; }
     .stat-tile .t-sub { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
 
-    /* Inputs & Buttons */
+    /* Buttons & Inputs */
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--maroon); margin-bottom: 4px; }
-    input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="password"], textarea, select {
+    input[type="text"], input[type="number"], input[type="date"], input[type="time"], input[type="password"], select {
       width: 100%;
       padding: 8px 10px;
       border: 1px solid #d5c5ae;
@@ -308,7 +208,7 @@
       background: #fff;
       color: var(--text);
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(201,154,60,0.45); border-color: var(--gold); }
+    input:focus, select:focus { outline: 2px solid rgba(201,154,60,0.45); border-color: var(--gold); }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
     .col { flex: 1 1 155px; min-width: 135px; }
     .btn {
@@ -329,10 +229,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 0.79rem; border-radius: 7px; }
 
-    body.read-only-mode .write-control {
-      opacity: 0.45;
-      pointer-events: none;
-    }
+    body.read-only-mode .write-control { opacity: 0.45; pointer-events: none; }
 
     /* Tables & Badges */
     .table-wrap { overflow-x: auto; }
@@ -343,7 +240,6 @@
 
     .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.73rem; font-weight: 700; }
     .b-gold { background: #fef3c7; color: #92400e; }
-    .b-alfa { background: #fde68a; color: #78350f; border: 1px solid #d97706; }
     .b-plat { background: #e0e7ff; color: #3730a3; }
     .b-dia { background: #fce7f3; color: #9d174d; }
     .b-none { background: #f3f4f6; color: #374151; }
@@ -362,20 +258,19 @@
     .rules-box ul { margin: 0; padding-left: 18px; }
     .rules-box li { margin-bottom: 3px; }
 
-    /* Circular Donut Charts in Reports */
+    /* Donut Charts */
     .donut-card {
       background: #fffdf8;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 11px;
+      padding: 12px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
+      gap: 14px;
     }
     .donut-ring {
-      width: 124px;
-      height: 124px;
+      width: 110px;
+      height: 110px;
       border-radius: 50%;
       position: relative;
       display: flex;
@@ -385,8 +280,8 @@
     }
     .donut-ring::after {
       content: "";
-      width: 72px;
-      height: 72px;
+      width: 64px;
+      height: 64px;
       background: #fffdf8;
       border-radius: 50%;
       position: absolute;
@@ -394,7 +289,7 @@
     .donut-center {
       position: relative;
       z-index: 1;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 800;
       color: var(--maroon-mid);
       text-align: center;
@@ -433,20 +328,11 @@
       background: #fff;
       border: 2px solid var(--gold);
       border-radius: 13px;
-      max-width: 740px;
+      max-width: 720px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
       padding: 16px;
-    }
-
-    .avatar-sm {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--gold);
-      vertical-align: middle;
     }
 
     footer.status-bar {
@@ -491,97 +377,42 @@
   <!-- LOCK SCREEN -->
   <div id="lockScreen">
     <div class="lock-card">
-      <div class="salon-girl-emblem">
-        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c99a3c" stroke-width="1.6">
-          <path d="M12 3c-3.5 0-6 2.5-6 6.2 0 2.3.8 4.4 2 5.8M12 3c3.5 0 6 2.5 6 6.2 0 2.3-.8 4.4-2 5.8"/>
-          <circle cx="12" cy="9.5" r="3.2"/>
-          <path d="M7.5 20c1-2.5 2.7-3.5 4.5-3.5s3.5 1 4.5 3.5"/>
-        </svg>
-      </div>
       <h1>THE VELVET TRESS</h1>
-      <p>PhoneX Mall, Rewari • POS &amp; Academy <strong>v2.9.6</strong></p>
+      <p>PhoneX Mall, Rewari • POS &amp; Academy <strong>v2.9.2</strong></p>
       <div style="margin-bottom:14px;text-align:left;">
         <label for="pinInput">Owner / Staff Unlock PIN</label>
-        <input type="password" id="pinInput" placeholder="Enter PIN (default 2026)" onkeydown="if(event.key==='Enter')unlockApp()" />
+        <input type="password" id="pinInput" placeholder="Enter PIN" onkeydown="if(event.key==='Enter')unlockApp()" />
       </div>
-      <button class="btn btn-maroon" style="width:100%;" onclick="unlockApp()">Unlock POS</button>
+      <button class="btn btn-maroon" style="width:100%;" onclick="unlockApp()">Unlock Salon POS</button>
     </div>
   </div>
 
   <!-- MAIN SHELL -->
   <div id="appShell" class="app-shell hidden">
     <aside class="sidebar">
-      <div class="sidebar-brand">
-        <img id="sidebarLogoImg" class="sidebar-logo-img hidden" alt="Salon Logo" />
+      <div class="sidebar-logo-box">
+        <img id="sidebarLogoImg" class="hidden" alt="Salon Logo" />
         <div id="sidebarLogoRing" class="sidebar-logo-ring">VT</div>
-        <div style="font-size:0.75rem;color:#e6be6a;margin-top:6px;letter-spacing:0.8px;">LUXURY SALON &amp; ACADEMY</div>
       </div>
-
-      <!-- Stylish Tabs with Beauty Salon Girl Line Icons -->
-      <button class="side-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M6 19c1.2-3 3.2-4.5 6-4.5s4.8 1.5 6 4.5"/><path d="M7 7c1-3 9-3 10 0"/></svg></span>
-        <span>Dashboard</span>
-      </button>
-      <button class="side-tab" data-tab="invoice" onclick="switchTab('invoice')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16l4-2 4 2 4-2 4 2V8z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg></span>
-        <span>Invoice</span>
-      </button>
-      <button class="side-tab" data-tab="catalogue" onclick="switchTab('catalogue')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg></span>
-        <span>SERVICE / PRODUCT</span>
-      </button>
-      <button class="side-tab" data-tab="customers" onclick="switchTab('customers')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-3 0-5 2.2-5 5.5 0 2 .6 3.6 1.5 4.5M12 3c3 0 5 2.2 5 5.5 0 2-.6 3.6-1.5 4.5"/><circle cx="12" cy="9" r="3"/><path d="M6.5 20c1-2.5 2.8-3.5 5.5-3.5s4.5 1 5.5 3.5"/></svg></span>
-        <span>Customers</span>
-      </button>
-      <button class="side-tab" data-tab="membership" onclick="switchTab('membership')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/></svg></span>
-        <span>Membership</span>
-      </button>
-      <button class="side-tab" data-tab="reports" onclick="switchTab('reports')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 3.5"/></svg></span>
-        <span>Reports &amp; Ledger</span>
-      </button>
-      <button class="side-tab" data-tab="staffStudents" onclick="switchTab('staffStudents')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M4 19c1-2.5 2.8-3.5 5-3.5s4 1 5 3.5"/><path d="M14.5 19c.7-1.8 1.9-2.5 3.5-2.5 1.2 0 2.3.5 3 2"/></svg></span>
-        <span>Staff &amp; Students</span>
-      </button>
-      <button class="side-tab" data-tab="courses" onclick="switchTab('courses')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12.5v5c2.5 1.8 9.5 1.8 12 0v-5"/></svg></span>
-        <span>Course</span>
-      </button>
-      <button class="side-tab" id="sideTabAiSeo" data-tab="aiSeo" onclick="switchTab('aiSeo')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 14.8 8.8 22 9.5 16.5 14.2 18.2 21.3 12 17.5 5.8 21.3 7.5 14.2 2 9.5 9.2 8.8 12 2"/></svg></span>
-        <span>AI SEO Advisor</span>
-      </button>
-      <button class="side-tab" data-tab="syncBackup" onclick="switchTab('syncBackup')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/></svg></span>
-        <span>Sync &amp; Backup</span>
-      </button>
-      <button class="side-tab" data-tab="settings" onclick="switchTab('settings')">
-        <span class="tab-ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-        <span>Settings &amp; Branding</span>
-      </button>
+      <button class="side-tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="side-tab" data-tab="invoice" onclick="switchTab('invoice')">Invoice</button>
+      <button class="side-tab" data-tab="catalogue" onclick="switchTab('catalogue')">SERVICE / PRODUCT</button>
+      <button class="side-tab" data-tab="customers" onclick="switchTab('customers')">Customers</button>
+      <button class="side-tab" data-tab="membership" onclick="switchTab('membership')">Membership</button>
+      <button class="side-tab" data-tab="reports" onclick="switchTab('reports')">Reports &amp; Ledger</button>
+      <button class="side-tab" data-tab="staffStudents" onclick="switchTab('staffStudents')">Staff &amp; Students</button>
+      <button class="side-tab" data-tab="courses" onclick="switchTab('courses')">Course</button>
+      <button class="side-tab" id="sideTabAiSeo" data-tab="aiSeo" onclick="switchTab('aiSeo')">AI SEO Advisor</button>
+      <button class="side-tab" data-tab="syncBackup" onclick="switchTab('syncBackup')">Sync &amp; Backup</button>
+      <button class="side-tab" data-tab="settings" onclick="switchTab('settings')">Settings &amp; Branding</button>
     </aside>
 
     <main class="content-area">
-      <!-- MAROON TOP BAR WITH CENTERED TEXT, LIVE CLOCK & PRIMARY/VIEW-ONLY ROLE -->
+      <!-- 3-Line Top Header -->
       <header class="top-banner">
-        <div class="top-banner-left">
-          <div class="live-pill"><span class="live-dot"></span><span>LIVE POS</span></div>
-        </div>
-        <div class="top-banner-center">
-          <div class="line1" id="hdrLine1">THE VELVET TRESS</div>
-          <div class="line2" id="hdrLine2">PhoneX Mall Rewari</div>
-          <div class="line3" id="hdrLine3">Welcome back Mukesh Kumari</div>
-        </div>
-        <div class="top-banner-right">
-          <div style="font-size:0.78rem;color:#f9ebd2;" id="liveClockLabel"></div>
-          <select id="deviceRoleSelect" class="role-select" onchange="setDeviceRole(this.value)">
-            <option value="PRIMARY_TABLET">Role: Primary POS (Write)</option>
-            <option value="SECONDARY_VIEWER">Role: View Only (Read-Only)</option>
-          </select>
-        </div>
+        <div class="line1" id="hdrLine1">The Velvet Tress</div>
+        <div class="line2" id="hdrLine2">PhoneX Mall Rewari</div>
+        <div class="line3" id="hdrLine3">Welcome back Mukesh Kumari</div>
       </header>
 
       <!-- TAB: DASHBOARD -->
@@ -593,24 +424,23 @@
             <div class="row">
               <button class="btn btn-sm btn-maroon write-control" onclick="openAddAppointmentModal()">+ Add Appointment</button>
               <button class="btn btn-sm btn-gold write-control" onclick="openExpenseModal()">+ Add Expenditure</button>
-              <button class="btn btn-sm btn-outline write-control" onclick="openInitialBalanceModal()">Initial Balance</button>
             </div>
           </div>
           <div class="grid-3-cards">
             <div class="stat-tile clickable" onclick="openCashLedgerPopup()">
               <div class="t-lbl">Cash in Hand</div>
-              <div class="t-val num" id="tileCashInHand">₹0</div>
-              <div class="t-sub" id="tileCashSub">Opening Balance included • Tap details</div>
+              <div class="t-val" id="tileCashInHand">₹0</div>
+              <div class="t-sub">Tap for date-wise cash transactions</div>
             </div>
-            <div class="stat-tile clickable" onclick="openSalesLedgerPopup()">
+            <div class="stat-tile">
               <div class="t-lbl">Today's Sale</div>
-              <div class="t-val num" id="tileTodaySale">₹0</div>
-              <div class="t-sub">Tap for today's &amp; older dates sales</div>
+              <div class="t-val" id="tileTodaySale">₹0</div>
+              <div class="t-sub">Today's receipts (DD-MM-YYYY)</div>
             </div>
             <div class="stat-tile clickable" onclick="openExpenseLedgerPopup()">
               <div class="t-lbl">Today's Expenditure</div>
-              <div class="t-val num" id="tileTodayExp">₹0</div>
-              <div class="t-sub">Tap for today's &amp; older expenses</div>
+              <div class="t-val" id="tileTodayExp">₹0</div>
+              <div class="t-sub">Tap for today &amp; older expenses</div>
             </div>
           </div>
         </div>
@@ -623,40 +453,40 @@
           <div class="grid-3-cards">
             <div class="stat-tile clickable" onclick="openMembersPopup('ALL')">
               <div class="t-lbl">Total Members</div>
-              <div class="t-val num" id="tileMemTotal">0</div>
+              <div class="t-val" id="tileMemTotal">0</div>
               <div class="t-sub">Tap for active member list</div>
             </div>
             <div class="stat-tile clickable" onclick="openMembersPopup('DIAMOND')">
-              <div class="t-lbl">Diamond</div>
-              <div class="t-val num" id="tileMemDiamond">0</div>
+              <div class="t-lbl">Diamond Membership</div>
+              <div class="t-val" id="tileMemDiamond">0</div>
               <div class="t-sub">₹30,000 wallet • Tap details</div>
             </div>
             <div class="stat-tile clickable" onclick="openMembersPopup('PLATINUM')">
-              <div class="t-lbl">Platinum</div>
-              <div class="t-val num" id="tileMemPlatinum">0</div>
+              <div class="t-lbl">Platinum Membership</div>
+              <div class="t-val" id="tileMemPlatinum">0</div>
               <div class="t-sub">₹14,000 wallet • Tap details</div>
             </div>
           </div>
           <div class="grid-3-cards" style="margin-top:11px;">
-            <div class="stat-tile clickable" onclick="openMembersPopup('GOLD_ALL')">
-              <div class="t-lbl">Gold &amp; Gold Alpha</div>
-              <div class="t-val num" id="tileMemGoldCombo">0 / 0</div>
-              <div class="t-sub">Gold (Deposit) • Gold Alpha (₹6,500)</div>
+            <div class="stat-tile clickable" onclick="openMembersPopup('GOLD')">
+              <div class="t-lbl">Gold Membership</div>
+              <div class="t-val" id="tileMemGold">0</div>
+              <div class="t-sub">Wallet = Deposit • Tap details</div>
             </div>
             <div class="stat-tile">
-              <div class="t-lbl">Total Liability</div>
-              <div class="t-val num" id="tileMemLiability">₹0</div>
+              <div class="t-lbl">Total Liability of Membership</div>
+              <div class="t-val" id="tileMemLiability">₹0</div>
               <div class="t-sub">Sum of all active member wallets</div>
             </div>
             <div class="stat-tile clickable" onclick="openMembersPopup('EXPIRING_NEXT_MONTH')">
               <div class="t-lbl">Expires Next Month</div>
-              <div class="t-val num" id="tileMemExpiring">0</div>
+              <div class="t-val" id="tileMemExpiring">0</div>
               <div class="t-sub">Tap for next month expiries</div>
             </div>
           </div>
         </div>
 
-        <!-- Row 3: Staff, Students & Appointments -->
+        <!-- Row 3: Staff, Students & Appointments Calendar -->
         <div class="panel-card">
           <div class="panel-header">
             <h3 class="panel-title">3. Staff, Students &amp; Appointments (Tap Card for Details)</h3>
@@ -664,18 +494,18 @@
           <div class="grid-3-cards">
             <div class="stat-tile clickable" onclick="openStaffPopup()">
               <div class="t-lbl">Staff</div>
-              <div class="t-val num" id="tileStaffCount">0</div>
-              <div class="t-sub">Tap for Name / Mobile / Pending</div>
+              <div class="t-val" id="tileStaffCount">0</div>
+              <div class="t-sub">Tap for Name / Mobile / DOJ / Package</div>
             </div>
             <div class="stat-tile clickable" onclick="openStudentsPopup()">
               <div class="t-lbl">Students</div>
-              <div class="t-val num" id="tileStudentCount">0</div>
+              <div class="t-val" id="tileStudentCount">0</div>
               <div class="t-sub">Tap for Course / End Date / Due</div>
             </div>
             <div class="stat-tile clickable" onclick="openCalendarModal()">
               <div class="t-lbl">Appointments</div>
-              <div class="t-val num" id="tileApptTodayCount">0</div>
-              <div class="t-sub">Tap for Calendar &amp; Final Bill</div>
+              <div class="t-val" id="tileApptTodayCount">0</div>
+              <div class="t-sub">Tap to open Monthly Calendar</div>
             </div>
           </div>
         </div>
@@ -687,18 +517,18 @@
           </div>
           <div class="grid-3-cards">
             <div class="stat-tile clickable" onclick="openTopSpendersPopup(20000)">
-              <div class="t-lbl">Spending &gt; ₹20,000</div>
-              <div class="t-val num" id="tileSpend20k">0</div>
+              <div class="t-lbl">Spending More Than ₹20,000</div>
+              <div class="t-val" id="tileSpend20k">0</div>
               <div class="t-sub">Tap to view FY spenders &gt; ₹20k</div>
             </div>
             <div class="stat-tile clickable" onclick="openTopSpendersPopup(25000)">
-              <div class="t-lbl">Spending &gt; ₹25,000</div>
-              <div class="t-val num" id="tileSpend25k">0</div>
+              <div class="t-lbl">Spending More Than ₹25,000</div>
+              <div class="t-val" id="tileSpend25k">0</div>
               <div class="t-sub">Tap to view FY spenders &gt; ₹25k</div>
             </div>
             <div class="stat-tile clickable" onclick="openStudentsDuePopup()">
               <div class="t-lbl">Student Fee Due</div>
-              <div class="t-val num" id="tileStudentDueCount">0</div>
+              <div class="t-val" id="tileStudentDueCount">0</div>
               <div class="t-sub">Tap to view students with balance due</div>
             </div>
           </div>
@@ -731,12 +561,11 @@
         </div>
       </section>
 
-      <!-- TAB: INVOICE (Default today date, clean empty form, auto-empty after saving) -->
+      <!-- TAB: INVOICE -->
       <section id="tab-invoice" class="tab-pane hidden">
         <div class="panel-card">
           <div class="panel-header">
             <h3 class="panel-title">Invoice &amp; Billing</h3>
-            <button class="btn btn-outline btn-sm" onclick="openSelectAppointmentModal()">Load Appointment for Final Bill</button>
           </div>
           <div class="row">
             <div class="col">
@@ -753,19 +582,18 @@
               <input type="text" id="invCustMobile" placeholder="10-digit WhatsApp mobile" />
             </div>
             <div class="col">
-              <label>Invoice Date (Default Today)</label>
+              <label>Invoice Date</label>
               <input type="date" id="invDate" />
             </div>
           </div>
 
-          <div id="invLinkedApptBanner" class="rules-box hidden"></div>
           <div id="invMemberBanner" class="rules-box hidden"></div>
 
           <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
 
           <div class="row">
             <div class="col" style="flex:2 1 240px;">
-              <label>Select Service / Product / Package (On-the-Spot or Walk-In)</label>
+              <label>Select Service / Product</label>
               <select id="invItemPicker" onchange="onInvItemPickerChange()"></select>
             </div>
             <div class="col" style="max-width:90px;">
@@ -803,33 +631,6 @@
             </table>
           </div>
 
-          <div id="invPackageScheduleBox" class="rules-box hidden" style="margin-top:12px;">
-            <div class="panel-header" style="margin-bottom:6px;">
-              <h4 style="margin:0;">Package Service Schedule (Reflects in Calendar &amp; Invoice)</h4>
-              <div class="row">
-                <div style="width:165px;">
-                  <label style="font-size:0.74rem;">Booking / Main Date</label>
-                  <input type="date" id="invPkgMainDate" onchange="recalcInvPackageDates()" />
-                </div>
-                <button class="btn btn-outline btn-sm" onclick="addInvPkgScheduleRow()">+ Add Sitting</button>
-              </div>
-            </div>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Service</th>
-                    <th style="width:110px;">Offset (Days)</th>
-                    <th style="width:140px;">Scheduled Date</th>
-                    <th style="width:110px;">Time</th>
-                    <th style="width:55px;">Del</th>
-                  </tr>
-                </thead>
-                <tbody id="invPkgScheduleTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
           <div class="row" style="margin-top:14px;align-items:stretch;">
             <div class="col stat-tile" id="invSummaryTile"></div>
             <div class="col stat-tile">
@@ -844,7 +645,7 @@
                 </div>
                 <div class="col">
                   <label>Amount Paid (Manual Feed ₹) *</label>
-                  <input type="number" id="invAmountPaid" min="0" value="" placeholder="0" oninput="recalcInvoiceTotals()" />
+                  <input type="number" id="invAmountPaid" min="0" value="0" oninput="recalcInvoiceTotals()" />
                 </div>
               </div>
               <div id="invRemainingMsg" style="margin-top:8px;font-weight:700;"></div>
@@ -860,76 +661,22 @@
       <!-- TAB: SERVICE / PRODUCT -->
       <section id="tab-catalogue" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">Add / Edit Service, Product, or Service Package</h3>
+          <h3 class="panel-title" style="margin-bottom:10px;">Add / Edit Service or Product</h3>
           <div class="row">
-            <div class="col">
-              <label>Item Name *</label>
-              <input type="text" id="catName" placeholder="e.g. Bridal Deluxe Package / Facial" />
-            </div>
-            <div class="col" style="max-width:170px;">
+            <div class="col"><label>Item Name *</label><input type="text" id="catName" placeholder="e.g. Bridal Facial / Hair Serum" /></div>
+            <div class="col" style="max-width:155px;">
               <label>Type *</label>
-              <select id="catType" onchange="onCatTypeChange()">
-                <option value="Service">Service</option>
-                <option value="Product">Product</option>
-                <option value="Package">Package (Bridal / Multi-Day)</option>
-              </select>
+              <select id="catType"><option value="Service">Service</option><option value="Product">Product</option></select>
             </div>
-            <div class="col" style="max-width:125px;">
-              <label>Rate (₹) *</label>
-              <input type="number" id="catRate" min="0" />
-            </div>
-            <div class="col" style="max-width:125px;">
-              <label>Code</label>
-              <input type="text" id="catCode" placeholder="Auto" />
-            </div>
-            <div class="col" style="max-width:105px;">
-              <label>Stock Qty</label>
-              <input type="number" id="catStock" value="10" min="0" />
-            </div>
+            <div class="col" style="max-width:125px;"><label>Rate (₹) *</label><input type="number" id="catRate" min="0" /></div>
+            <div class="col" style="max-width:125px;"><label>Code</label><input type="text" id="catCode" placeholder="Auto" /></div>
+            <div class="col" style="max-width:105px;"><label>Stock Qty</label><input type="number" id="catStock" value="10" min="0" /></div>
           </div>
-
           <div class="row" style="margin-top:10px;">
-            <div class="col" style="max-width:135px;">
-              <label>Free: GOLD</label>
-              <input type="number" id="catFreeGold" value="0" min="0" />
-            </div>
-            <div class="col" style="max-width:145px;">
-              <label>Free: GOLD ALPHA</label>
-              <input type="number" id="catFreeGoldAlfa" value="0" min="0" />
-            </div>
-            <div class="col" style="max-width:145px;">
-              <label>Free: PLATINUM</label>
-              <input type="number" id="catFreePlatinum" value="0" min="0" />
-            </div>
-            <div class="col" style="max-width:145px;">
-              <label>Free: DIAMOND</label>
-              <input type="number" id="catFreeDiamond" value="0" min="0" />
-            </div>
+            <div class="col" style="max-width:140px;"><label>Free: GOLD</label><input type="number" id="catFreeGold" value="0" min="0" /></div>
+            <div class="col" style="max-width:145px;"><label>Free: PLATINUM</label><input type="number" id="catFreePlatinum" value="0" min="0" /></div>
+            <div class="col" style="max-width:145px;"><label>Free: DIAMOND</label><input type="number" id="catFreeDiamond" value="0" min="0" /></div>
           </div>
-
-          <div id="catPkgScheduleBox" class="rules-box hidden" style="margin-top:12px;">
-            <div class="panel-header" style="margin-bottom:6px;">
-              <h4 style="margin:0;">Package Service Schedule Setup (Relative to Booking / Main Day = 0)</h4>
-              <button class="btn btn-outline btn-sm" onclick="addPkgTemplateRow()">+ Add Service Step</button>
-            </div>
-            <p style="margin:0 0 8px;color:var(--muted);font-size:0.79rem;">
-              Example: Makeup = <code>0</code> (booking day), Facial = <code>-2</code> (2 days before), Pedicure = <code>-3</code> (3 days before), Body Wax = <code>-5</code> (5 days before).
-            </p>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Service Name</th>
-                    <th style="width:145px;">Day Offset (0 = Booking Day, -2 = 2d before)</th>
-                    <th style="width:125px;">Default Time</th>
-                    <th style="width:65px;">Del</th>
-                  </tr>
-                </thead>
-                <tbody id="catPkgTemplateTbody"></tbody>
-              </table>
-            </div>
-          </div>
-
           <div style="margin-top:12px;">
             <input type="hidden" id="catEditId" />
             <button class="btn btn-maroon write-control" onclick="saveCatalogueItem()">Save Item</button>
@@ -938,7 +685,7 @@
         </div>
 
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">Available Services, Products &amp; Packages</h3>
+          <h3 class="panel-title" style="margin-bottom:10px;">Available Services &amp; Products</h3>
           <div class="table-wrap">
             <table>
               <thead>
@@ -947,9 +694,9 @@
                   <th>Name</th>
                   <th>Type</th>
                   <th>Rate (₹)</th>
-                  <th>Free Quotas (G / GA / P / D)</th>
-                  <th>Package Schedule</th>
-                  <th>Action</th>
+                  <th>Free Quotas (G / P / D)</th>
+                  <th>Stock</th>
+                  <th>Edit</th>
                 </tr>
               </thead>
               <tbody id="catalogueTbody"></tbody>
@@ -958,11 +705,10 @@
         </div>
       </section>
 
-      <!-- TAB: CUSTOMERS (Edit/Delete, Membership Customer Photo, Mandatory Membership Rules on Invoice) -->
+      <!-- TAB: CUSTOMERS -->
       <section id="tab-customers" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;" id="custFormTitle">Add / Edit Customer</h3>
-          <input type="hidden" id="custEditId" />
+          <h3 class="panel-title" style="margin-bottom:10px;">Add Customer</h3>
           <div class="row">
             <div class="col"><label>Customer Name *</label><input type="text" id="custName" /></div>
             <div class="col"><label>Mobile Number *</label><input type="text" id="custMobile" /></div>
@@ -971,7 +717,6 @@
               <select id="custTier" onchange="onCustTierSelect()">
                 <option value="">Non-Member</option>
                 <option value="GOLD">GOLD (Min ₹3,000 • 10 Months)</option>
-                <option value="GOLD ALPHA">GOLD ALPHA (Min ₹3,000 • ₹6,500 Wallet)</option>
                 <option value="PLATINUM">PLATINUM (Min ₹5,000 • ₹14,000 Wallet)</option>
                 <option value="DIAMOND">DIAMOND (Min ₹5,000 • ₹30,000 Wallet)</option>
               </select>
@@ -980,44 +725,29 @@
               <label>Initial Deposit (₹) *</label>
               <input type="number" id="custDep" value="3000" min="3000" />
             </div>
-            <div class="col" id="custPayModeWrap" style="display:none;">
-              <label>Payment Mode</label>
-              <select id="custPayMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select>
-            </div>
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <div class="col" style="max-width:280px;">
-              <label>Membership Customer Photo (Gallery / Camera)</label>
-              <input type="file" id="custPhotoInput" accept="image/*" onchange="handleCustPhoto(event)" />
-            </div>
-            <div id="custPhotoPreviewWrap" class="hidden">
-              <img id="custPhotoPreviewImg" class="avatar-sm" style="width:52px;height:52px;" alt="Member Photo" />
-            </div>
           </div>
           <div id="custRulesPreview" class="rules-box hidden"></div>
-          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-maroon write-control" onclick="saveCustomer()">Save Customer</button>
-            <button class="btn btn-outline" onclick="resetCustomerForm()">Clear</button>
-          </div>
+          <div style="margin-top:12px;"><button class="btn btn-maroon write-control" onclick="saveCustomer()">Save Customer</button></div>
         </div>
 
         <div class="panel-card">
           <div class="panel-header">
             <h3 class="panel-title">Customer Lookup</h3>
-            <input type="text" id="custSearchBox" style="max-width:250px;" placeholder="Name / Mobile / Membership ID..." oninput="renderCustomers()" />
+            <div class="row">
+              <input type="text" id="custSearchBox" style="max-width:250px;" placeholder="Name / Mobile / Membership ID..." oninput="renderCustomers()" />
+              <button class="btn btn-outline btn-sm" onclick="openCustomerProfileLookup()">OK</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Photo</th>
                   <th>Name</th>
                   <th>Mobile</th>
                   <th>Tier</th>
                   <th>Wallet (₹)</th>
                   <th>Spend / Threshold</th>
                   <th>Expiry</th>
-                  <th>Edit / Delete</th>
                 </tr>
               </thead>
               <tbody id="customersTbody"></tbody>
@@ -1029,7 +759,7 @@
       <!-- TAB: MEMBERSHIP -->
       <section id="tab-membership" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">Membership Management (GOLD • GOLD ALPHA • PLATINUM • DIAMOND)</h3>
+          <h3 class="panel-title" style="margin-bottom:10px;">Membership Management (GOLD • PLATINUM • DIAMOND)</h3>
           <div class="row" style="align-items:stretch;">
             <div class="col rules-box">
               <h4>GOLD</h4>
@@ -1041,20 +771,19 @@
               </ul>
             </div>
             <div class="col rules-box">
-              <h4>GOLD ALPHA (New)</h4>
+              <h4>PLATINUM</h4>
               <ul>
-                <li>Min Deposit ₹3,000 | Fixed Wallet Balance ₹6,500 | Spend Threshold ₹5,000</li>
-                <li>All rules same as Platinum &amp; Diamond (wallet reduces on every eligible service bill before &amp; after threshold; 0% automatic service discount).</li>
-                <li>Renewable from ₹3,000 (unused wallet carries forward first).</li>
+                <li>Min Deposit ₹5,000 | Fixed Wallet ₹14,000 | Threshold ₹10,000</li>
+                <li>Wallet reduces on every eligible service bill before &amp; after threshold.</li>
+                <li>0% automatic service discount; renewable from ₹5,000.</li>
               </ul>
             </div>
             <div class="col rules-box">
-              <h4>PLATINUM &amp; DIAMOND</h4>
+              <h4>DIAMOND</h4>
               <ul>
-                <li>Min Deposit ₹5,000 | Wallet ₹14,000 (Plat) / ₹30,000 (Dia)</li>
-                <li>Threshold ₹10,000 (Plat) / ₹20,000 (Dia).</li>
+                <li>Min Deposit ₹5,000 | Fixed Wallet ₹30,000 | Threshold ₹20,000</li>
                 <li>Wallet reduces on every eligible service bill before &amp; after threshold.</li>
-                <li>Lifetime wallet / 10-month free-service quotas; renewable from ₹5,000.</li>
+                <li>0% automatic service discount; renewable from ₹5,000.</li>
               </ul>
             </div>
           </div>
@@ -1066,7 +795,6 @@
               <label>Membership Tier *</label>
               <select id="memTierPicker" onchange="onMemTierPickerChange()">
                 <option value="GOLD">GOLD (Min ₹3,000)</option>
-                <option value="GOLD ALPHA">GOLD ALPHA (Min ₹3,000 | ₹6,500 Wallet)</option>
                 <option value="PLATINUM">PLATINUM (Min ₹5,000 | ₹14,000 Wallet)</option>
                 <option value="DIAMOND">DIAMOND (Min ₹5,000 | ₹30,000 Wallet)</option>
               </select>
@@ -1075,10 +803,6 @@
             <div class="col" style="max-width:140px;">
               <label>Payment Mode</label>
               <select id="memPayMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select>
-            </div>
-            <div class="col" style="max-width:220px;">
-              <label>Member Photo (Optional)</label>
-              <input type="file" id="memPhotoInput" accept="image/*" onchange="handleMemPhoto(event)" />
             </div>
             <div><button class="btn btn-maroon write-control" onclick="activateMembership()">Activate Membership</button></div>
           </div>
@@ -1090,7 +814,6 @@
             <table>
               <thead>
                 <tr>
-                  <th>Photo</th>
                   <th>Membership ID</th>
                   <th>Customer</th>
                   <th>Tier</th>
@@ -1107,38 +830,28 @@
         </div>
       </section>
 
-      <!-- TAB: REPORTS & LEDGER (2 Circular Graphs + Today's Sales Default with Date Filter) -->
+      <!-- TAB: REPORTS & LEDGER -->
       <section id="tab-reports" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">Financial &amp; Membership Circular Charts</h3>
-          <div class="row" style="align-items:stretch;">
-            <div class="col donut-card">
-              <div class="donut-ring" id="chartIncExpRing"><div class="donut-center" id="chartIncExpCenter">₹0</div></div>
-              <div>
-                <h4 style="margin:0 0 6px;color:var(--maroon-mid);">1. Income vs. Expenditure</h4>
-                <div style="font-size:0.84rem;" id="chartIncExpLegend"></div>
-              </div>
+          <h3 class="panel-title" style="margin-bottom:10px;">Comparison Graphs</h3>
+          <div class="grid-3-cards">
+            <div class="donut-card">
+              <div class="donut-ring" id="ringIncExp"><div class="donut-center" id="centerIncExp">₹0</div></div>
+              <div style="font-size:0.82rem;" id="legIncExp"></div>
             </div>
-            <div class="col donut-card">
-              <div class="donut-ring" id="chartMemNonMemRing"><div class="donut-center" id="chartMemNonMemCenter">₹0</div></div>
-              <div>
-                <h4 style="margin:0 0 6px;color:var(--maroon-mid);">2. Membership vs. Non-Membership Income</h4>
-                <div style="font-size:0.84rem;" id="chartMemNonMemLegend"></div>
-              </div>
+            <div class="donut-card">
+              <div class="donut-ring" id="ringMemNon"><div class="donut-center" id="centerMemNon">₹0</div></div>
+              <div style="font-size:0.82rem;" id="legMemNon"></div>
+            </div>
+            <div class="donut-card">
+              <div class="donut-ring" id="ringSrvProd"><div class="donut-center" id="centerSrvProd">₹0</div></div>
+              <div style="font-size:0.82rem;" id="legSrvProd"></div>
             </div>
           </div>
         </div>
 
         <div class="panel-card">
-          <div class="panel-header">
-            <h3 class="panel-title" id="repSalesTitle">Sales Ledger — Today Only (Change Date for Older Sales)</h3>
-            <div class="row">
-              <div style="width:170px;">
-                <input type="date" id="repSalesDateFilter" onchange="renderReports()" />
-              </div>
-              <button class="btn btn-outline btn-sm" onclick="document.getElementById('repSalesDateFilter').value=todayISO();renderReports()">Today</button>
-            </div>
-          </div>
+          <h3 class="panel-title" style="margin-bottom:10px;">All Invoices Ledger</h3>
           <div class="table-wrap">
             <table>
               <thead>
@@ -1150,7 +863,6 @@
                   <th>Items</th>
                   <th>Total (₹)</th>
                   <th>Paid (₹)</th>
-                  <th>Mode</th>
                   <th>View</th>
                 </tr>
               </thead>
@@ -1160,300 +872,190 @@
         </div>
       </section>
 
-      <!-- TAB: STAFF & STUDENTS (Full Fields, Edit/Delete, Monthly Payments & Pending Amounts) -->
+      <!-- TAB: STAFF & STUDENTS (v2.9.2 Multiple Staff Salary Payments, Monthly Target, Final Payment, Next Month + Multiple Student Fee Installments) -->
       <section id="tab-staffStudents" class="tab-pane hidden">
-        <!-- STAFF PANEL -->
-        <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;" id="stfFormTitle">Staff Management &amp; Monthly Salary Records</h3>
-          <input type="hidden" id="stfEditId" />
-          <div class="row">
-            <div class="col"><label>Staff Name *</label><input type="text" id="stfName" /></div>
-            <div class="col"><label>Mobile No. *</label><input type="text" id="stfMobile" /></div>
-            <div class="col"><label>Emergency Contact No.</label><input type="text" id="stfEmergency" /></div>
-            <div class="col"><label>Address</label><input type="text" id="stfAddress" /></div>
-            <div class="col" style="max-width:155px;"><label>Monthly Package (₹) *</label><input type="number" id="stfSalary" value="15000" min="0" /></div>
-          </div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-maroon write-control" onclick="saveStaff()">Save Staff</button>
-            <button class="btn btn-outline" onclick="resetStaffForm()">Clear</button>
-          </div>
-
-          <div class="table-wrap" style="margin-top:12px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Mobile / Emergency</th>
-                  <th>Address</th>
-                  <th>Monthly Package</th>
-                  <th>Paid (Current Month)</th>
-                  <th>Pending (Current Month)</th>
-                  <th>Salary Payout / Edit / Delete</th>
-                </tr>
-              </thead>
-              <tbody id="staffTbody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- STUDENTS PANEL -->
-        <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;" id="stuFormTitle">Academy Students &amp; Installment Records</h3>
-          <input type="hidden" id="stuEditId" />
-          <div class="row">
-            <div class="col"><label>Student Name *</label><input type="text" id="stuName" /></div>
-            <div class="col"><label>Mobile No. *</label><input type="text" id="stuMobile" /></div>
-            <div class="col"><label>Emergency Contact No.</label><input type="text" id="stuEmergency" /></div>
-            <div class="col"><label>Address</label><input type="text" id="stuAddress" /></div>
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <div class="col"><label>Course *</label><select id="stuCourseSel" onchange="onStuCourseChange()"></select></div>
-            <div class="col" style="max-width:140px;"><label>Total Fee (₹)</label><input type="number" id="stuTotalFee" min="0" /></div>
-            <div class="col" style="max-width:145px;"><label>Initial / Paid (₹)</label><input type="number" id="stuPaid" value="0" min="0" /></div>
-            <div class="col" style="max-width:130px;">
-              <label>Payment Mode</label>
-              <select id="stuPayMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select>
+        <div class="row" style="align-items:stretch;">
+          <!-- STAFF -->
+          <div class="col panel-card">
+            <h3 class="panel-title">Staff (Multiple Payments, Monthly Target, Final Payment &amp; Next Month)</h3>
+            <div class="row" style="margin-top:8px;">
+              <div class="col"><label>Staff Name *</label><input type="text" id="stfName" /></div>
+              <div class="col"><label>Mobile No.</label><input type="text" id="stfMobile" /></div>
+              <div class="col"><label>Emergency Contact</label><input type="text" id="stfEmergency" /></div>
+              <div class="col"><label>Address</label><input type="text" id="stfAddress" /></div>
+              <div class="col"><label>Date of Joining</label><input type="date" id="stfDoj" /></div>
+              <div class="col"><label>Salary Package (₹)</label><input type="number" id="stfSalary" value="15000" /></div>
             </div>
-            <div class="col" style="max-width:150px;"><label>Start Date</label><input type="date" id="stuStartDate" /></div>
-          </div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-maroon write-control" onclick="saveStudent()">Save Student</button>
-            <button class="btn btn-outline" onclick="resetStudentForm()">Clear</button>
+            <div style="margin-top:10px;"><button class="btn btn-maroon write-control" onclick="addStaff()">Save Staff</button></div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+            <h4 style="margin:0 0 8px;color:var(--maroon-mid);">Record Monthly Salary Payment / Final Settlement / Next Month</h4>
+            <div class="row">
+              <div class="col"><label>Select Staff</label><select id="spStaffSel" onchange="onSalaryStaffOrMonthChange()"></select></div>
+              <div class="col"><label>Salary Month (YYYY-MM)</label><input type="month" id="spMonth" onchange="onSalaryStaffOrMonthChange()" /></div>
+              <div class="col"><label>Monthly Target (₹)</label><input type="number" id="spTarget" min="0" /></div>
+              <div class="col"><label>Salary Payout Amount (₹)</label><input type="number" id="spAmount" min="0" /></div>
+              <div class="col">
+                <label>Mode</label>
+                <select id="spMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select>
+              </div>
+              <div class="col">
+                <label>Final Payment?</label>
+                <select id="spFinalFlag"><option value="NO">Part / Advance</option><option value="YES">Final Payment (Settle Month)</option></select>
+              </div>
+            </div>
+            <div id="spMonthSummary" class="rules-box" style="margin-top:8px;"></div>
+            <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-gold write-control" onclick="addStaffSalaryPayment(false)">+ Add Salary Payment</button>
+              <button class="btn btn-maroon write-control" onclick="addStaffSalaryPayment(true)">Settle Final Payment</button>
+            </div>
+            <ul id="staffUl" style="margin-top:10px;"></ul>
           </div>
 
-          <div class="table-wrap" style="margin-top:12px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Mobile / Emergency</th>
-                  <th>Address</th>
-                  <th>Course &amp; End Date</th>
-                  <th>Total Fee</th>
-                  <th>Paid</th>
-                  <th>Pending Due</th>
-                  <th>Installment / Edit / Delete</th>
-                </tr>
-              </thead>
-              <tbody id="studentsTbody"></tbody>
-            </table>
+          <!-- STUDENTS -->
+          <div class="col panel-card">
+            <h3 class="panel-title">Students (Multiple Fee Payments &amp; Installment History)</h3>
+            <div class="row" style="margin-top:8px;">
+              <div class="col"><label>Student Name *</label><input type="text" id="stuName" /></div>
+              <div class="col"><label>Mobile No.</label><input type="text" id="stuMobile" /></div>
+              <div class="col"><label>Emergency Contact</label><input type="text" id="stuEmergency" /></div>
+              <div class="col"><label>Address</label><input type="text" id="stuAddress" /></div>
+              <div class="col"><label>Course</label><select id="stuCourseSel"></select></div>
+              <div class="col"><label>Start Date</label><input type="date" id="stuStart" /></div>
+              <div class="col"><label>Initial Paid Fee (₹)</label><input type="number" id="stuPaid" value="0" /></div>
+            </div>
+            <div style="margin-top:10px;"><button class="btn btn-maroon write-control" onclick="addStudent()">Save Student</button></div>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+            <h4 style="margin:0 0 8px;color:var(--maroon-mid);">Add Student Fee Installment</h4>
+            <div class="row">
+              <div class="col"><label>Select Student</label><select id="sfStudentSel" onchange="renderStudentFeeHistory()"></select></div>
+              <div class="col"><label>Installment Amount (₹)</label><input type="number" id="sfAmount" min="1" /></div>
+              <div class="col">
+                <label>Mode</label>
+                <select id="sfMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select>
+              </div>
+              <div class="col"><label>Installment / Fee Note</label><input type="text" id="sfNote" placeholder="e.g. 2nd Installment" /></div>
+            </div>
+            <div style="margin-top:8px;">
+              <button class="btn btn-gold write-control" onclick="addStudentFeeInstallment()">+ Add Fee Payment</button>
+            </div>
+            <div id="sfHistoryBox" class="rules-box" style="margin-top:8px;"></div>
+            <ul id="studentUl" style="margin-top:10px;"></ul>
           </div>
         </div>
       </section>
 
-      <!-- TAB: COURSE (Add / Edit / Delete Course) -->
+      <!-- TAB: COURSE -->
       <section id="tab-courses" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;" id="crsFormTitle">Add / Edit Academy Course</h3>
-          <input type="hidden" id="crsEditId" />
-          <div class="row">
+          <h3 class="panel-title">Academy Courses</h3>
+          <div class="row" style="margin-top:8px;">
             <div class="col"><label>Course Name *</label><input type="text" id="crsName" /></div>
-            <div class="col" style="max-width:160px;"><label>Fees (₹) *</label><input type="number" id="crsFee" value="20000" min="0" /></div>
-            <div class="col" style="max-width:160px;"><label>Duration (Months) *</label><input type="number" id="crsMonths" value="3" min="1" /></div>
-            <div style="display:flex;gap:8px;">
+            <div class="col"><label>Fees (₹)</label><input type="number" id="crsFee" value="20000" /></div>
+            <div class="col"><label>Duration (Months)</label><input type="number" id="crsMonths" value="3" /></div>
+            <div>
+              <input type="hidden" id="crsEditId" />
               <button class="btn btn-maroon write-control" onclick="saveCourse()">Save Course</button>
-              <button class="btn btn-outline" onclick="resetCourseForm()">Clear</button>
             </div>
           </div>
-          <div class="table-wrap" style="margin-top:12px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Course Name</th>
-                  <th>Fees (₹)</th>
-                  <th>Duration</th>
-                  <th>Edit / Delete</th>
-                </tr>
-              </thead>
-              <tbody id="coursesTbody"></tbody>
-            </table>
-          </div>
+          <ul id="courseUl" style="margin-top:10px;"></ul>
         </div>
       </section>
 
       <!-- TAB: AI SEO ADVISOR -->
       <section id="tab-aiSeo" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">AI SEO &amp; Social Media Advisor (Facebook • Instagram • WhatsApp Business • GBP)</h3>
-          <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">
-            Analyzes your salon's Facebook, Instagram, WhatsApp Business, and Google Business Profile (GBP) presence using privacy-safe service data, generates booking video scripts, and keeps your social media active.
-          </p>
-          <div class="row">
-            <div class="col"><label>Facebook Page / Handle</label><input type="text" id="seoFb" placeholder="@thevelvettressrewari" /></div>
-            <div class="col"><label>Instagram Handle</label><input type="text" id="seoIg" placeholder="@thevelvettress_rewari" /></div>
-            <div class="col"><label>WhatsApp Business Number</label><input type="text" id="seoWa" value="9588523830" /></div>
-            <div class="col"><label>Google Business Profile (GBP) Location</label><input type="text" id="seoGbp" value="THE VELVET TRESS, PhoneX Mall, Rewari" /></div>
-          </div>
-          <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-maroon" onclick="runSocialAudit('audit')">1. Analyze FB / IG / WhatsApp / GBP</button>
-            <button class="btn btn-gold" onclick="runSocialAudit('video')">2. Create Booking Video Scripts</button>
-            <button class="btn btn-outline" onclick="runSocialAudit('gbp')">3. GBP &amp; Social Media Daily Ideas</button>
-          </div>
-          <div id="seoOutputBox" class="rules-box" style="margin-top:12px;">Select an option above to generate your tailored Rewari salon marketing &amp; booking video kit.</div>
+          <h3 class="panel-title">AI SEO &amp; Reel Hook Advisor (Privacy-Safe)</h3>
+          <p style="font-size:0.84rem;color:var(--muted);">Uses only anonymized salon service summaries for Rewari local SEO and Reel hook scripts.</p>
+          <button class="btn btn-maroon" onclick="generateSeoHooks()">Generate Bridal &amp; Salon Reel Hooks</button>
+          <div id="seoOutputBox" class="rules-box" style="margin-top:10px;">Tap button to generate Rewari Reel hooks.</div>
         </div>
       </section>
 
-      <!-- TAB: SYNC & BACKUP (Exact v2.9.2 Sync & Backup Engine) -->
+      <!-- TAB: SYNC & BACKUP -->
       <section id="tab-syncBackup" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">Sync &amp; Backup (v2.9.2 Master Sheet &amp; Rolling Drive Backup)</h3>
-          <div class="row">
+          <h3 class="panel-title">Sync &amp; Backup</h3>
+          <div class="row" style="margin-top:8px;">
             <button class="btn btn-maroon write-control" onclick="syncToCloud(true)">Primary POS: Sync Google Sheet + Rolling Drive Backup</button>
             <button class="btn btn-outline write-control" onclick="syncToCloud(false)">Sync Google Sheet Only</button>
             <button class="btn btn-outline" onclick="pullFromCloud()">Secondary Device: Pull Latest Snapshot</button>
           </div>
-          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
-          <div class="row">
+          <div class="row" style="margin-top:10px;">
             <div class="col" style="max-width:260px;">
-              <label>Encrypted Backup Passphrase</label>
+              <label>Backup Passphrase</label>
               <input type="password" id="backupPass" placeholder="Min 4 chars" />
             </div>
-            <button class="btn btn-gold" onclick="downloadLocalBackup()">Export Encrypted .vtenc Backup</button>
+            <button class="btn btn-gold" onclick="downloadLocalBackup()">Download Local .vtenc Backup</button>
             <div class="col" style="max-width:250px;">
-              <label>Restore From .vtenc File</label>
+              <label>Restore From .vtenc Backup</label>
               <input type="file" accept=".vtenc,.json" onchange="restoreLocalBackup(event)" />
             </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB: SETTINGS & BRANDING (Logo Upload Moved Here) -->
+      <!-- TAB: SETTINGS & BRANDING -->
       <section id="tab-settings" class="tab-pane hidden">
         <div class="panel-card">
-          <h3 class="panel-title" style="margin-bottom:10px;">Settings &amp; Branding</h3>
-          <div class="row">
+          <h3 class="panel-title">Settings &amp; Branding</h3>
+          <div class="row" style="margin-top:8px;">
             <div class="col"><label>Salon Name</label><input type="text" id="setSalon" /></div>
             <div class="col"><label>Branch</label><input type="text" id="setBranch" /></div>
             <div class="col"><label>Owner / Signatory</label><input type="text" id="setOwner" /></div>
             <div class="col"><label>Phone</label><input type="text" id="setPhone" /></div>
           </div>
           <div class="row" style="margin-top:10px;">
-            <div class="col"><label>Apps Script Web App URL (/exec)</label><input type="text" id="setScriptUrl" /></div>
+            <div class="col"><label>Apps Script URL (/exec)</label><input type="text" id="setScriptUrl" /></div>
             <div class="col"><label>API PIN</label><input type="password" id="setApiPin" /></div>
-            <div class="col"><label>Unlock PIN</label><input type="text" id="setUnlockPin" /></div>
+            <div class="col">
+              <label>Device Role</label>
+              <select id="setDeviceRole">
+                <option value="PRIMARY_TABLET">Primary POS (WRITE)</option>
+                <option value="SECONDARY_VIEWER">Secondary Viewer (READ ONLY)</option>
+              </select>
+            </div>
           </div>
           <div class="row" style="margin-top:10px;">
-            <div class="col">
-              <label>Upload Salon Logo (Branding)</label>
-              <input type="file" accept="image/*" onchange="handleBrandFile(event,'logo')" />
-            </div>
-            <div class="col">
-              <label>Upload Authorised Signature</label>
-              <input type="file" accept="image/*" onchange="handleBrandFile(event,'sig')" />
-            </div>
+            <div class="col"><label>Upload Salon Logo</label><input type="file" accept="image/*" onchange="handleBrandFile(event,'logo')" /></div>
+            <div class="col"><label>Upload Signature</label><input type="file" accept="image/*" onchange="handleBrandFile(event,'sig')" /></div>
           </div>
-          <div style="margin-top:12px;"><button class="btn btn-maroon write-control" onclick="saveSettings()">Save Settings &amp; Branding</button></div>
+          <div style="margin-top:12px;"><button class="btn btn-maroon write-control" onclick="saveSettings()">Save Settings</button></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- INITIAL BALANCE MODAL -->
-  <div id="initialBalanceModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="panel-header">
-        <h3 class="panel-title">Set Initial / Opening Balance</h3>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('initialBalanceModal').classList.add('hidden')">Close</button>
-      </div>
-      <p style="font-size:0.83rem;color:var(--muted);margin-top:0;">
-        Your starting Cash in Hand and Bank/UPI balances carry forward automatically across days.
-      </p>
-      <div class="row">
-        <div class="col"><label>Opening Cash in Hand (₹)</label><input type="number" id="initCashInput" min="0" value="0" /></div>
-        <div class="col"><label>Opening Bank / UPI (₹)</label><input type="number" id="initBankInput" min="0" value="0" /></div>
-      </div>
-      <div style="margin-top:8px;"><label>As of Date</label><input type="date" id="initDateInput" /></div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;">
-        <button class="btn btn-maroon" onclick="saveInitialBalance()">Save Initial Balance</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADD EXPENDITURE MODAL -->
-  <div id="expenseModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:440px;">
-      <div class="panel-header">
-        <h3 class="panel-title">Add Expenditure</h3>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('expenseModal').classList.add('hidden')">Close</button>
-      </div>
-      <div class="row">
-        <div class="col"><label>Description *</label><input type="text" id="expDesc" placeholder="e.g. Salon Supplies / Tea" /></div>
-        <div class="col"><label>Amount (₹) *</label><input type="number" id="expAmt" min="1" /></div>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <div class="col"><label>Date</label><input type="date" id="expDate" /></div>
-        <div class="col">
-          <label>Payment Mode</label>
-          <select id="expMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select>
-        </div>
-      </div>
-      <div class="row" style="justify-content:flex-end;margin-top:12px;">
-        <button class="btn btn-maroon" onclick="saveExpense()">Save Expenditure</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ADD APPOINTMENT / PACKAGE BOOKING MODAL -->
+  <!-- ADD APPOINTMENT MODAL -->
   <div id="addApptModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:650px;">
+    <div class="modal-card" style="max-width:560px;">
       <div class="panel-header">
-        <h3 class="panel-title">Add Appointment / Package Booking</h3>
+        <h3 class="panel-title">Add Appointment</h3>
         <button class="btn btn-outline btn-sm" onclick="document.getElementById('addApptModal').classList.add('hidden')">Close</button>
       </div>
       <div class="row">
-        <div class="col"><label>Mobile No. *</label><input type="text" id="apMobile" placeholder="10-digit mobile" oninput="lookupCustomerForAppt()" /></div>
-        <div class="col"><label>Customer Name *</label><input type="text" id="apName" placeholder="Full Name" /></div>
-        <div class="col"><label>Booking / Main Date *</label><input type="date" id="apDate" onchange="recalcApptPackagePreview()" /></div>
-        <div class="col" style="max-width:120px;"><label>Timing *</label><input type="time" id="apTime" value="11:00" /></div>
+        <div class="col"><label>Mobile No. *</label><input type="text" id="apMobile" oninput="lookupCustomerForAppt()" /></div>
+        <div class="col"><label>Customer Name *</label><input type="text" id="apName" /></div>
+        <div class="col"><label>Date *</label><input type="date" id="apDate" /></div>
+        <div class="col"><label>Timing *</label><input type="time" id="apTime" value="11:00" /></div>
       </div>
       <div class="row" style="margin-top:10px;">
-        <div class="col" style="flex:2 1 220px;"><label>Select Service or Package *</label><select id="apServiceSelect" onchange="onApptServiceSelectChange()"></select></div>
-        <div class="col" style="max-width:110px;"><label>Rate (₹)</label><input type="number" id="apRate" min="0" oninput="recalcApptPackagePreview()" /></div>
-        <div class="col" style="max-width:115px;"><label>Booking Disc % *</label><input type="number" id="apDiscPct" value="0" min="0" max="100" oninput="recalcApptPackagePreview()" /></div>
+        <div class="col"><label>Service *</label><select id="apServiceSelect"></select></div>
+        <div class="col" style="max-width:110px;"><label>Discount %</label><input type="number" id="apDiscPct" value="0" min="0" max="100" /></div>
+        <div class="col" style="max-width:130px;"><label>Advance Paid (₹)</label><input type="number" id="apAdvance" value="0" min="0" /></div>
+        <div class="col" style="max-width:120px;">
+          <label>Mode</label>
+          <select id="apPayMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select>
+        </div>
       </div>
-      <div class="row" style="margin-top:10px;">
-        <div class="col"><label>Advance Payment (₹)</label><input type="number" id="apAdvance" value="0" min="0" oninput="recalcApptPackagePreview()" /></div>
-        <div class="col"><label>Payment Method</label><select id="apPayMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select></div>
-      </div>
-      <div id="apPackageSchedulePreview" class="rules-box hidden" style="margin-top:10px;"></div>
-      <div id="apSummaryBox" class="rules-box" style="margin-top:10px;"></div>
       <div class="row" style="justify-content:flex-end;margin-top:12px;">
         <button class="btn btn-maroon" onclick="saveAppointmentBooking()">Save Appointment &amp; Generate Invoice</button>
       </div>
     </div>
   </div>
 
-  <!-- SELECT APPOINTMENT FOR FINAL BILL MODAL -->
-  <div id="selectApptModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:650px;">
-      <div class="panel-header">
-        <h3 class="panel-title">Select Booked Appointment for Final Bill</h3>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('selectApptModal').classList.add('hidden')">Close</button>
-      </div>
-      <p style="font-size:0.82rem;color:var(--muted);margin-top:0;">
-        Booked items maintain the exact discount given at booking; new services added on the spot will not inherit this booking discount.
-      </p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Booking ID</th><th>Date</th><th>Customer</th><th>Service / Package</th><th>Booking Disc %</th><th>Net / Adv / Due</th><th>Action</th></tr></thead>
-          <tbody id="openApptsForBillTbody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- STAFF PAYOUT / STUDENT INSTALLMENT MODAL -->
-  <div id="ledgerActionModal" class="modal-backdrop hidden">
-    <div class="modal-card" style="max-width:520px;">
-      <div class="panel-header">
-        <h3 class="panel-title" id="ledgerActionTitle">Record Payment</h3>
-        <button class="btn btn-outline btn-sm" onclick="document.getElementById('ledgerActionModal').classList.add('hidden')">Close</button>
-      </div>
-      <div id="ledgerActionBody"></div>
-    </div>
-  </div>
-
-  <!-- GENERIC DASHBOARD DETAIL POPUP MODAL (Used for Cash, Today's Sale, Expenditure, Members, Staff, Students) -->
+  <!-- GENERIC DASHBOARD DETAIL POPUP MODAL -->
   <div id="detailPopupModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="panel-header">
@@ -1464,11 +1066,11 @@
     </div>
   </div>
 
-  <!-- CALENDAR & APPOINTMENTS MODAL -->
+  <!-- CALENDAR MODAL -->
   <div id="calendarModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="panel-header">
-        <h3 class="panel-title">Appointments &amp; Package Schedule Calendar</h3>
+        <h3 class="panel-title">Appointments Calendar</h3>
         <div class="row">
           <button class="btn btn-outline btn-sm" onclick="shiftCalMonth(-1)">◀ Prev</button>
           <strong id="calMonthTitle" style="padding:5px 8px;color:var(--maroon-mid);"></strong>
@@ -1482,7 +1084,7 @@
         <h4 id="calDayTitle" style="margin:0 0 8px;color:var(--maroon-mid);">Appointments</h4>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Service</th><th>Package / Booking</th><th>Action</th></tr></thead>
+            <thead><tr><th>Time</th><th>Name</th><th>Mobile</th><th>Service</th><th>Advance / Disc</th><th>Receipt</th></tr></thead>
             <tbody id="calDayTbody"></tbody>
           </table>
         </div>
@@ -1502,69 +1104,37 @@
     </div>
   </div>
 
+  <!-- ADD EXPENDITURE MODAL -->
+  <div id="expenseModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:420px;">
+      <h3 class="panel-title" style="margin-bottom:10px;">Add Expenditure</h3>
+      <div class="row">
+        <div class="col"><label>Description *</label><input type="text" id="expDesc" /></div>
+        <div class="col"><label>Amount (₹) *</label><input type="number" id="expAmt" min="1" /></div>
+        <div class="col">
+          <label>Mode</label>
+          <select id="expMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select>
+        </div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:12px;">
+        <button class="btn btn-maroon" onclick="saveExpense()">Save</button>
+        <button class="btn btn-outline" onclick="document.getElementById('expenseModal').classList.add('hidden')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="status-bar">
-    <span id="statusRole">Role: Primary POS (WRITE) • v2.9.6</span>
+    <span id="statusRole">Role: Primary POS (WRITE) • v2.9.2</span>
     <span id="statusSync">Last Sync: Not yet</span>
     <span id="statusBackup">Last Backup: None</span>
   </footer>
 
   <script>
-    const STORAGE_KEY = 'velvet_tress_pos_v296';
+    const STORAGE_KEY = 'velvet_tress_pos_v292';
     const MEMBERSHIP_RULES = {
-      'GOLD': {
-        minDeposit: 3000,
-        threshold: 5000,
-        validityMonths: 10,
-        fixedWallet: null,
-        deductBeforeThreshold: false,
-        progressiveDiscount: true,
-        tierRules: [
-          'Minimum Deposit: ₹3,000 | Wallet Balance: Equal to deposit amount.',
-          'Spend Threshold: ₹5,000 (including initial deposit). Wallet starts reducing only after ₹5,000 spend threshold.',
-          'Service Discount: 10% on 1st use of a service, +5% on each repeat of that service (up to 50% max). 0% on products.',
-          'Validity: 10 Months from activation date.'
-        ]
-      },
-      'GOLD ALPHA': {
-        minDeposit: 3000,
-        threshold: 5000,
-        validityMonths: 10,
-        fixedWallet: 6500,
-        deductBeforeThreshold: true,
-        progressiveDiscount: false,
-        tierRules: [
-          'Minimum Deposit: ₹3,000 | Fixed Wallet Balance: ₹6,500.',
-          'Spend Threshold: ₹5,000 (including initial deposit). Wallet reduces on every eligible service bill before & after threshold; customer pays out-of-pocket until ₹5,000 threshold is reached.',
-          'Same billing & free-service quota rules as Platinum & Diamond (0% automatic service discount).',
-          'Validity: 10 Months period.'
-        ]
-      },
-      'PLATINUM': {
-        minDeposit: 5000,
-        threshold: 10000,
-        validityMonths: 10,
-        fixedWallet: 14000,
-        deductBeforeThreshold: true,
-        progressiveDiscount: false,
-        tierRules: [
-          'Minimum Deposit: ₹5,000 | Fixed Wallet Balance: ₹14,000.',
-          'Spend Threshold: ₹10,000 (including initial deposit). Wallet reduces on every eligible service bill before & after threshold.',
-          '0% automatic service discount; 10-month free-service quotas & lifetime wallet validity.'
-        ]
-      },
-      'DIAMOND': {
-        minDeposit: 5000,
-        threshold: 20000,
-        validityMonths: 10,
-        fixedWallet: 30000,
-        deductBeforeThreshold: true,
-        progressiveDiscount: false,
-        tierRules: [
-          'Minimum Deposit: ₹5,000 | Fixed Wallet Balance: ₹30,000.',
-          'Spend Threshold: ₹20,000 (including initial deposit). Wallet reduces on every eligible service bill before & after threshold.',
-          '0% automatic service discount; 10-month free-service quotas & lifetime wallet validity.'
-        ]
-      }
+      'GOLD': { minDeposit: 3000, threshold: 5000, validityMonths: 10, fixedWallet: null, deductBeforeThreshold: false, progressiveDiscount: true },
+      'PLATINUM': { minDeposit: 5000, threshold: 10000, validityMonths: 10, fixedWallet: 14000, deductBeforeThreshold: true, progressiveDiscount: false },
+      'DIAMOND': { minDeposit: 5000, threshold: 20000, validityMonths: 10, fixedWallet: 30000, deductBeforeThreshold: true, progressiveDiscount: false }
     };
 
     function todayISO() { return new Date().toISOString().slice(0, 10); }
@@ -1572,11 +1142,6 @@
     function addMonthsISO(iso, m) {
       const d = new Date((iso || todayISO()) + 'T00:00:00');
       d.setMonth(d.getMonth() + Number(m || 0));
-      return d.toISOString().slice(0, 10);
-    }
-    function addDaysISO(baseIso, offset) {
-      const d = new Date((baseIso || todayISO()) + 'T00:00:00');
-      d.setDate(d.getDate() + Number(offset || 0));
       return d.toISOString().slice(0, 10);
     }
     function formatDMY(iso) {
@@ -1588,7 +1153,7 @@
     function defaultState() {
       return {
         settings: {
-          salonName: 'THE VELVET TRESS',
+          salonName: 'The Velvet Tress',
           branchName: 'PhoneX Mall Rewari',
           ownerName: 'Mukesh Kumari',
           phone: '9588523830',
@@ -1599,38 +1164,14 @@
           logoDataUrl: '',
           signatureDataUrl: ''
         },
-        initialBalances: {
-          cash: 0,
-          bank: 0,
-          asOfDate: todayISO()
-        },
         catalogue: [
-          { id: 'CAT-1', code: 'VT-101', name: 'Bridal Facial', type: 'Service', rate: 2500, stockQty: 999, freeGold: 1, freeGoldAlfa: 1, freePlatinum: 2, freeDiamond: 4, packageSchedule: [] },
-          { id: 'CAT-2', code: 'VT-102', name: 'Pedicure', type: 'Service', rate: 1200, stockQty: 999, freeGold: 1, freeGoldAlfa: 1, freePlatinum: 2, freeDiamond: 3, packageSchedule: [] },
-          { id: 'CAT-3', code: 'VT-103', name: 'Body Wax', type: 'Service', rate: 1500, stockQty: 999, freeGold: 1, freeGoldAlfa: 1, freePlatinum: 2, freeDiamond: 3, packageSchedule: [] },
-          { id: 'CAT-4', code: 'VT-104', name: 'Bridal Makeup', type: 'Service', rate: 15000, stockQty: 999, freeGold: 0, freeGoldAlfa: 0, freePlatinum: 0, freeDiamond: 0, packageSchedule: [] },
-          {
-            id: 'CAT-5',
-            code: 'VT-PKG1',
-            name: 'Bridal Deluxe Package',
-            type: 'Package',
-            rate: 22000,
-            stockQty: 999,
-            freeGold: 0,
-            freeGoldAlfa: 0,
-            freePlatinum: 0,
-            freeDiamond: 0,
-            packageSchedule: [
-              { serviceName: 'Body Wax', offsetDays: -5, time: '11:00' },
-              { serviceName: 'Pedicure', offsetDays: -3, time: '11:00' },
-              { serviceName: 'Facial', offsetDays: -2, time: '12:00' },
-              { serviceName: 'Makeup', offsetDays: 0, time: '16:00' }
-            ]
-          }
+          { id: 'CAT-1', code: 'VT-101', name: 'Facial', type: 'Service', rate: 1800, stockQty: 999, freeGold: 2, freePlatinum: 2, freeDiamond: 4 },
+          { id: 'CAT-2', code: 'VT-102', name: 'Haircut', type: 'Service', rate: 600, stockQty: 999, freeGold: 3, freePlatinum: 3, freeDiamond: 5 },
+          { id: 'CAT-3', code: 'VT-103', name: 'Hair Spa', type: 'Service', rate: 1200, stockQty: 999, freeGold: 1, freePlatinum: 2, freeDiamond: 3 },
+          { id: 'CAT-4', code: 'VT-201', name: 'Shampoo', type: 'Product', rate: 750, stockQty: 15, freeGold: 0, freePlatinum: 0, freeDiamond: 0 }
         ],
         customers: [],
         memberships: [],
-        bookings: [],
         invoices: [],
         appointments: [],
         expenses: [],
@@ -1644,28 +1185,17 @@
 
     let state = (() => {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('velvet_tress_pos_v293_clean') || localStorage.getItem('velvet_tress_pos_v292');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const merged = Object.assign(defaultState(), parsed);
-          merged.initialBalances = Object.assign({ cash: 0, bank: 0, asOfDate: todayISO() }, parsed.initialBalances || {});
-          merged.bookings = parsed.bookings || [];
-          return merged;
-        }
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('velvet_tress_pos_v290');
+        if (raw) return Object.assign(defaultState(), JSON.parse(raw));
       } catch (e) {}
       return defaultState();
     })();
 
     let invLines = [];
-    let invPackageSchedule = [];
     let selectedInvCustId = null;
-    let activeBookingForFinalBill = null;
     let activeBillForModal = null;
-    let tempCustPhotoDataUrl = '';
-    let tempMemPhotoDataUrl = '';
     let calCursor = new Date();
     let selectedCalDate = todayISO();
-    let lastKnownToday = todayISO();
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1685,59 +1215,29 @@
       if (document.getElementById('pinInput').value.trim() === (state.settings.pin || '2026')) {
         document.getElementById('lockScreen').classList.add('hidden');
         document.getElementById('appShell').classList.remove('hidden');
-        resetInvoiceForm();
+        document.getElementById('invDate').value = todayISO();
         document.getElementById('dashInvDatePicker').value = todayISO();
-        document.getElementById('repSalesDateFilter').value = todayISO();
-        document.getElementById('stuStartDate').value = todayISO();
+        document.getElementById('spMonth').value = currentYM();
+        document.getElementById('stuStart').value = todayISO();
         applyBranding();
         applyDeviceRole();
         renderAll();
-        startLiveDashboardClock();
       } else {
-        toast('Incorrect PIN. Default is 2026.');
+        toast('Incorrect PIN.');
       }
     }
 
-    function startLiveDashboardClock() {
-      const tick = () => {
-        const now = new Date();
-        document.getElementById('liveClockLabel').textContent =
-          now.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }) +
-          ' • ' + now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const curDay = todayISO();
-        if (curDay !== lastKnownToday) {
-          lastKnownToday = curDay;
-          document.getElementById('invDate').value = curDay;
-          document.getElementById('dashInvDatePicker').value = curDay;
-          document.getElementById('repSalesDateFilter').value = curDay;
-          renderAll();
-        }
-      };
-      tick();
-      clearInterval(window._liveTimer);
-      window._liveTimer = setInterval(tick, 1000);
-    }
-
-    function setDeviceRole(role) {
-      state.settings.deviceRole = role;
-      saveState();
-      applyDeviceRole();
-      toast(role === 'SECONDARY_VIEWER' ? 'Switched to View-Only mode.' : 'Switched to Primary POS (Write) mode.');
-    }
-
     function applyDeviceRole() {
-      const role = state.settings.deviceRole || 'PRIMARY_TABLET';
-      document.getElementById('deviceRoleSelect').value = role;
-      const isReadOnly = role === 'SECONDARY_VIEWER';
-      document.body.classList.toggle('read-only-mode', isReadOnly);
-      document.getElementById('statusRole').textContent = isReadOnly
-        ? 'Role: Secondary Viewer (VIEW ONLY) • v2.9.6'
-        : 'Role: Primary POS (WRITE) • v2.9.6';
+      const ro = state.settings.deviceRole === 'SECONDARY_VIEWER';
+      document.body.classList.toggle('read-only-mode', ro);
+      document.getElementById('statusRole').textContent = ro
+        ? 'Role: Secondary Viewer (READ ONLY) • v2.9.2'
+        : 'Role: Primary POS (WRITE) • v2.9.2';
     }
 
     function applyBranding() {
       const s = state.settings;
-      document.getElementById('hdrLine1').textContent = s.salonName || 'THE VELVET TRESS';
+      document.getElementById('hdrLine1').textContent = s.salonName || 'The Velvet Tress';
       document.getElementById('hdrLine2').textContent = s.branchName || 'PhoneX Mall Rewari';
       document.getElementById('hdrLine3').textContent = `Welcome back ${s.ownerName || 'Mukesh Kumari'}`;
       if (s.logoDataUrl) {
@@ -1751,7 +1251,7 @@
       document.getElementById('setPhone').value = s.phone || '';
       document.getElementById('setScriptUrl').value = s.scriptUrl || '';
       document.getElementById('setApiPin').value = s.apiPin || '';
-      document.getElementById('setUnlockPin').value = s.pin || '2026';
+      document.getElementById('setDeviceRole').value = s.deviceRole || 'PRIMARY_TABLET';
     }
 
     function switchTab(tab) {
@@ -1761,9 +1261,6 @@
       if (pane) pane.classList.remove('hidden');
       const btn = document.querySelector(`.side-tab[data-tab="${tab}"]`);
       if (btn) btn.classList.add('active');
-      if (tab === 'invoice' && !invLines.length && !activeBookingForFinalBill) {
-        document.getElementById('invDate').value = todayISO();
-      }
       renderAll();
     }
 
@@ -1785,58 +1282,14 @@
     function tierBadge(tier) {
       if (!tier) return '<span class="badge b-none">Non-Member</span>';
       if (tier === 'GOLD') return '<span class="badge b-gold">GOLD</span>';
-      if (tier === 'GOLD ALPHA') return '<span class="badge b-alfa">GOLD ALPHA</span>';
       if (tier === 'PLATINUM') return '<span class="badge b-plat">PLATINUM</span>';
       if (tier === 'DIAMOND') return '<span class="badge b-dia">DIAMOND</span>';
       return `<span class="badge b-none">${tier}</span>`;
     }
 
-    /* ---------------- INITIAL BALANCE & EXPENDITURE ---------------- */
-    function openInitialBalanceModal() {
-      const ib = state.initialBalances || { cash: 0, bank: 0, asOfDate: todayISO() };
-      document.getElementById('initCashInput').value = ib.cash || 0;
-      document.getElementById('initBankInput').value = ib.bank || 0;
-      document.getElementById('initDateInput').value = ib.asOfDate || todayISO();
-      document.getElementById('initialBalanceModal').classList.remove('hidden');
-    }
-
-    function saveInitialBalance() {
-      state.initialBalances = {
-        cash: Math.max(0, Number(document.getElementById('initCashInput').value) || 0),
-        bank: Math.max(0, Number(document.getElementById('initBankInput').value) || 0),
-        asOfDate: document.getElementById('initDateInput').value || todayISO()
-      };
-      saveState();
-      document.getElementById('initialBalanceModal').classList.add('hidden');
-      renderDashboard();
-      toast('Initial opening balance saved (carries forward automatically).');
-    }
-
-    function openExpenseModal() {
-      document.getElementById('expDesc').value = '';
-      document.getElementById('expAmt').value = '';
-      document.getElementById('expDate').value = todayISO();
-      document.getElementById('expMode').value = 'Cash';
-      document.getElementById('expenseModal').classList.remove('hidden');
-    }
-
-    function saveExpense() {
-      const desc = document.getElementById('expDesc').value.trim();
-      const amount = Number(document.getElementById('expAmt').value) || 0;
-      const date = document.getElementById('expDate').value || todayISO();
-      const mode = document.getElementById('expMode').value;
-      if (!desc || amount <= 0) return toast('Enter description and amount.');
-      state.expenses.push({ id: 'EXP-' + Date.now(), date, desc, amount, mode });
-      saveState();
-      document.getElementById('expenseModal').classList.add('hidden');
-      renderAll();
-      toast('Expenditure saved.');
-    }
-
-    /* ---------------- DASHBOARD & POPUPS (INCLUDING CLICKABLE TODAY'S SALE) ---------------- */
+    /* ---------------- DASHBOARD ---------------- */
     function renderDashboard() {
       const today = todayISO();
-      const openCash = Number((state.initialBalances && state.initialBalances.cash) || 0);
       const cashIn = state.invoices.filter(i => i.payMode === 'Cash').reduce((s, i) => s + Number(i.paidAmount || 0), 0) +
                      state.students.reduce((s, st) => s + (st.feePayments || []).filter(p => p.mode === 'Cash').reduce((a, b) => a + Number(b.amount || 0), 0), 0);
       const cashOut = state.expenses.filter(e => (e.mode || 'Cash') === 'Cash').reduce((s, e) => s + Number(e.amount || 0), 0) +
@@ -1844,8 +1297,7 @@
       const todaySale = state.invoices.filter(i => i.date === today).reduce((s, i) => s + Number(i.paidAmount || 0), 0);
       const todayExp = state.expenses.filter(e => e.date === today).reduce((s, e) => s + Number(e.amount || 0), 0);
 
-      document.getElementById('tileCashInHand').textContent = '₹' + (openCash + cashIn - cashOut).toLocaleString('en-IN');
-      document.getElementById('tileCashSub').textContent = `Opening ₹${openCash.toLocaleString('en-IN')} • Tap details`;
+      document.getElementById('tileCashInHand').textContent = '₹' + (cashIn - cashOut).toLocaleString('en-IN');
       document.getElementById('tileTodaySale').textContent = '₹' + todaySale.toLocaleString('en-IN');
       document.getElementById('tileTodayExp').textContent = '₹' + todayExp.toLocaleString('en-IN');
 
@@ -1865,7 +1317,7 @@
       document.getElementById('tileMemTotal').textContent = activeMems.length;
       document.getElementById('tileMemDiamond').textContent = cnt('DIAMOND');
       document.getElementById('tileMemPlatinum').textContent = cnt('PLATINUM');
-      document.getElementById('tileMemGoldCombo').textContent = `${cnt('GOLD')} / ${cnt('GOLD ALPHA')}`;
+      document.getElementById('tileMemGold').textContent = cnt('GOLD');
       document.getElementById('tileMemLiability').textContent = '₹' + liability.toLocaleString('en-IN');
       document.getElementById('tileMemExpiring').textContent = expiringNextMonth.length;
 
@@ -1893,8 +1345,8 @@
               <td>${formatDMY(i.date)}</td>
               <td>${i.customerName}</td>
               <td>${tierBadge(i.membershipTier)}</td>
-              <td class="num">₹${Number(i.totalAmount).toLocaleString('en-IN')}</td>
-              <td class="num">₹${Number(i.paidAmount).toLocaleString('en-IN')}</td>
+              <td>₹${Number(i.totalAmount).toLocaleString('en-IN')}</td>
+              <td>₹${Number(i.paidAmount).toLocaleString('en-IN')}</td>
               <td><button class="btn btn-outline btn-sm" onclick="openSavedBill('${i.invoiceNo}')">Open Bill</button></td>
             </tr>
           `).join('')
@@ -1908,39 +1360,12 @@
     }
     function closeDetailPopup() { document.getElementById('detailPopupModal').classList.add('hidden'); }
 
-    /* Clickable Today's Sale Popup (with date picker for older dates) */
-    function openSalesLedgerPopup(dateStr = todayISO()) {
-      const list = state.invoices.filter(i => i.date === dateStr);
-      const total = list.reduce((s, i) => s + Number(i.paidAmount || 0), 0);
-      const cash = list.filter(i => i.payMode === 'Cash').reduce((s, i) => s + Number(i.paidAmount || 0), 0);
-      const upi = list.filter(i => i.payMode === 'UPI').reduce((s, i) => s + Number(i.paidAmount || 0), 0);
-      const card = list.filter(i => i.payMode === 'Card').reduce((s, i) => s + Number(i.paidAmount || 0), 0);
-
-      openDetailPopup(`Sales Details — ${formatDMY(dateStr)}`, `
-        <div class="row" style="margin-bottom:10px;justify-content:space-between;">
-          <div style="width:190px;"><label>Change Date to View Older Sales</label><input type="date" value="${dateStr}" onchange="openSalesLedgerPopup(this.value)" /></div>
-          <div style="font-size:0.86rem;text-align:right;">
-            <strong>Total Sale: ₹${total.toLocaleString('en-IN')}</strong> (${list.length} bills)<br/>
-            <span style="color:var(--muted);">Cash: ₹${cash} • UPI: ₹${upi} • Card: ₹${card}</span>
-          </div>
-        </div>
-        <table>
-          <thead><tr><th>Invoice #</th><th>Customer</th><th>Tier</th><th>Mode</th><th>Amount Paid (₹)</th></tr></thead>
-          <tbody>
-            ${list.length ? list.map(r => `<tr><td><strong>${r.invoiceNo}</strong></td><td>${r.customerName}</td><td>${tierBadge(r.membershipTier)}</td><td>${r.payMode}</td><td><strong>₹${Number(r.paidAmount).toLocaleString('en-IN')}</strong></td></tr>`).join('') : '<tr><td colspan="5">No sales recorded on this date.</td></tr>'}
-          </tbody>
-        </table>
-      `);
-    }
-
     function openCashLedgerPopup(dateStr = todayISO()) {
-      const ib = state.initialBalances || { cash: 0, asOfDate: todayISO() };
       const cashReceipts = state.invoices.filter(i => i.payMode === 'Cash' && i.date === dateStr);
       const cashExps = state.expenses.filter(e => (e.mode || 'Cash') === 'Cash' && e.date === dateStr);
       openDetailPopup('Cash in Hand Transactions', `
-        <div class="row" style="margin-bottom:10px;justify-content:space-between;">
+        <div class="row" style="margin-bottom:10px;">
           <div style="width:180px;"><label>Filter Date</label><input type="date" value="${dateStr}" onchange="openCashLedgerPopup(this.value)" /></div>
-          <div style="font-size:0.85rem;color:var(--maroon-mid);"><strong>Initial Opening Cash (${formatDMY(ib.asOfDate)}): ₹${Number(ib.cash || 0).toLocaleString('en-IN')}</strong></div>
         </div>
         <table>
           <thead><tr><th>Type</th><th>Ref / Description</th><th>Amount (₹)</th></tr></thead>
@@ -1973,7 +1398,7 @@
       let list = activeMems;
       if (filter === 'DIAMOND') list = activeMems.filter(m => m.tier === 'DIAMOND');
       if (filter === 'PLATINUM') list = activeMems.filter(m => m.tier === 'PLATINUM');
-      if (filter === 'GOLD_ALL') list = activeMems.filter(m => m.tier === 'GOLD' || m.tier === 'GOLD ALPHA');
+      if (filter === 'GOLD') list = activeMems.filter(m => m.tier === 'GOLD');
       if (filter === 'EXPIRING_NEXT_MONTH') {
         const now = new Date();
         const nm = (now.getMonth() + 1) % 12;
@@ -1993,21 +1418,11 @@
       `);
     }
 
-    function getStaffCurrentMonthStats(st) {
-      const ym = currentYM();
-      const paidThisMonth = (st.salaryPayments || []).filter(p => p.month === ym).reduce((s, p) => s + Number(p.amount || 0), 0);
-      const pendingThisMonth = Math.max(0, Number(st.salary || 0) - paidThisMonth);
-      return { ym, paidThisMonth, pendingThisMonth };
-    }
-
     function openStaffPopup() {
-      openDetailPopup('Staff Details & Current Month Status', `
+      openDetailPopup('Staff Details', `
         <table>
-          <thead><tr><th>Name</th><th>Mobile</th><th>Emergency</th><th>Package</th><th>Current Month Pending</th></tr></thead>
-          <tbody>${state.staff.length ? state.staff.map(s => {
-            const st = getStaffCurrentMonthStats(s);
-            return `<tr><td>${s.name}</td><td>${s.mobile || '—'}</td><td>${s.emergencyContact || '—'}</td><td>₹${s.salary || 0}</td><td><strong>₹${st.pendingThisMonth}</strong></td></tr>`;
-          }).join('') : '<tr><td colspan="5">No staff added.</td></tr>'}</tbody>
+          <thead><tr><th>Name</th><th>Mobile</th><th>DOJ</th><th>Package</th></tr></thead>
+          <tbody>${state.staff.length ? state.staff.map(s => `<tr><td>${s.name}</td><td>${s.mobile || '—'}</td><td>${formatDMY(s.doj)}</td><td>₹${s.salary || 0}</td></tr>`).join('') : '<tr><td colspan="4">No staff added.</td></tr>'}</tbody>
         </table>
       `);
     }
@@ -2046,7 +1461,19 @@
       `);
     }
 
-    /* ---------------- APPOINTMENT BOOKING & LOCKED DISCOUNT ---------------- */
+    function openCustomerProfileLookup() {
+      const q = (document.getElementById('custSearchBox').value || '').trim().toLowerCase();
+      const c = state.customers.find(x => x.name.toLowerCase().includes(q) || x.mobile.includes(q));
+      if (!c) return toast('Enter matching customer name or mobile first.');
+      const m = getActiveMembership(c.id);
+      openDetailPopup('Customer Profile', `
+        <div><strong>Name:</strong> ${c.name}</div>
+        <div><strong>Mobile:</strong> ${c.mobile}</div>
+        <div><strong>Membership:</strong> ${m ? `${m.tier} (${m.membershipNo}) — Wallet ₹${m.walletBalance}` : 'Non-Member'}</div>
+      `);
+    }
+
+    /* ---------------- APPOINTMENTS ---------------- */
     function openAddAppointmentModal() {
       document.getElementById('apDate').value = selectedCalDate || todayISO();
       document.getElementById('apName').value = '';
@@ -2054,10 +1481,9 @@
       document.getElementById('apDiscPct').value = '0';
       document.getElementById('apAdvance').value = '0';
       document.getElementById('apServiceSelect').innerHTML = state.catalogue
-        .filter(c => c.type === 'Service' || c.type === 'Package')
-        .map(c => `<option value="${c.id}">[${c.type}] ${c.name} — ₹${c.rate}</option>`)
+        .filter(c => c.type === 'Service')
+        .map(c => `<option value="${c.id}">${c.name} — ₹${c.rate}</option>`)
         .join('');
-      onApptServiceSelectChange();
       document.getElementById('addApptModal').classList.remove('hidden');
     }
 
@@ -2068,102 +1494,21 @@
       if (found) document.getElementById('apName').value = found.name;
     }
 
-    function onApptServiceSelectChange() {
-      const item = state.catalogue.find(c => c.id === document.getElementById('apServiceSelect').value);
-      if (!item) return;
-      document.getElementById('apRate').value = item.rate;
-      recalcApptPackagePreview();
-    }
-
-    function recalcApptPackagePreview() {
-      const item = state.catalogue.find(c => c.id === document.getElementById('apServiceSelect').value);
-      const baseDate = document.getElementById('apDate').value || todayISO();
-      const baseTime = document.getElementById('apTime').value || '11:00';
-      const rate = Math.max(0, Number(document.getElementById('apRate').value) || 0);
-      const discPct = Math.min(100, Math.max(0, Number(document.getElementById('apDiscPct').value) || 0));
-      const netTotal = Math.round(rate * (1 - discPct / 100));
-      const adv = Math.max(0, Number(document.getElementById('apAdvance').value) || 0);
-
-      const schedBox = document.getElementById('apPackageSchedulePreview');
-      if (item && item.type === 'Package' && (item.packageSchedule || []).length) {
-        schedBox.classList.remove('hidden');
-        schedBox.innerHTML = `
-          <h4>Package Schedule Preview (Auto-Reflects in Calendar &amp; Invoice)</h4>
-          <table>
-            <thead><tr><th>Service</th><th>Schedule</th><th>Scheduled Date</th><th>Time</th></tr></thead>
-            <tbody>
-              ${item.packageSchedule.map(s => `
-                <tr>
-                  <td><strong>${s.serviceName}</strong></td>
-                  <td>${s.offsetDays === 0 ? 'Booking Day (0d)' : `${Math.abs(s.offsetDays)} days before (${s.offsetDays}d)`}</td>
-                  <td><strong>${formatDMY(addDaysISO(baseDate, s.offsetDays))}</strong></td>
-                  <td>${s.time || baseTime}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        `;
-      } else {
-        schedBox.classList.add('hidden');
-      }
-
-      document.getElementById('apSummaryBox').innerHTML = `
-        <strong>Booking Summary:</strong> Gross ₹${rate.toLocaleString('en-IN')} •
-        Booking Discount: <strong>${discPct}%</strong> (Maintained for this booked item at final billing; not applicable on new on-the-spot services) •
-        Net Price: <strong>₹${netTotal.toLocaleString('en-IN')}</strong> •
-        Advance Paid: <strong>₹${adv.toLocaleString('en-IN')}</strong> •
-        Balance Due at Final Bill: <strong>₹${Math.max(0, netTotal - adv).toLocaleString('en-IN')}</strong>
-      `;
-    }
-
     function saveAppointmentBooking() {
       const customerName = document.getElementById('apName').value.trim();
       const mobile = document.getElementById('apMobile').value.trim();
       const date = document.getElementById('apDate').value || todayISO();
       const time = document.getElementById('apTime').value || '11:00';
       const item = state.catalogue.find(c => c.id === document.getElementById('apServiceSelect').value);
-      if (!customerName || !item) return toast('Enter customer name and select a service/package.');
+      if (!customerName || !item) return toast('Enter customer name and select a service.');
 
-      const rate = Math.max(0, Number(document.getElementById('apRate').value) || 0);
       const discPct = Math.min(100, Math.max(0, Number(document.getElementById('apDiscPct').value) || 0));
-      const netTotal = Math.round(rate * (1 - discPct / 100));
+      const netTotal = Math.round(item.rate * (1 - discPct / 100));
       const advancePaid = Math.max(0, Number(document.getElementById('apAdvance').value) || 0);
       const payMode = document.getElementById('apPayMode').value;
-
-      let scheduleList = [];
-      if (item.type === 'Package' && (item.packageSchedule || []).length) {
-        scheduleList = item.packageSchedule.map((s, idx) => ({
-          id: 'SCH-' + Date.now() + '-' + idx,
-          serviceName: s.serviceName,
-          offsetDays: Number(s.offsetDays) || 0,
-          date: addDaysISO(date, Number(s.offsetDays) || 0),
-          time: s.time || time
-        }));
-      }
-
-      const bookingId = 'BK-' + (101 + state.bookings.length);
       const invNo = 'VT-' + String(1001 + state.invoices.length);
 
-      state.bookings.push({
-        bookingId,
-        advanceInvoiceNo: invNo,
-        customerName,
-        mobile,
-        date,
-        time,
-        catalogueId: item.id,
-        itemName: item.name,
-        itemType: item.type,
-        grossRate: rate,
-        bookingDiscPct: discPct,
-        netTotal,
-        advancePaid,
-        payMode,
-        packageSchedule: scheduleList,
-        status: 'BOOKED'
-      });
-
-      const advInvoice = {
+      const inv = {
         invoiceNo: invNo,
         date: todayISO(),
         customerId: null,
@@ -2171,135 +1516,36 @@
         customerMobile: mobile,
         membershipTier: '',
         membershipNo: '',
-        isMembershipEnrollment: false,
         isAppointmentInvoice: true,
-        bookingId,
-        bookingDiscPct: discPct,
-        lines: [{
-          catalogueId: item.id,
-          name: `${item.name} (Advance Booking)`,
-          type: item.type,
-          qty: 1,
-          rate,
-          discPct,
-          total: netTotal
-        }],
+        lines: [{ name: `Appointment Booking: ${item.name} (${formatDMY(date)} ${time})`, type: 'Service', qty: 1, rate: item.rate, discPct, total: netTotal }],
         serviceAmount: netTotal,
         productAmount: 0,
         totalAmount: netTotal,
-        advancePaid,
         balanceDue: Math.max(0, netTotal - advancePaid),
         walletDeducted: 0,
         paidAmount: advancePaid,
-        payMode,
-        packageSchedule: scheduleList
+        payMode
       };
-      state.invoices.push(advInvoice);
-
-      if (scheduleList.length) {
-        scheduleList.forEach(s => {
-          state.appointments.push({
-            id: 'APT-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-            bookingId,
-            invoiceNo: invNo,
-            scheduleId: s.id,
-            customerName,
-            mobile,
-            date: s.date,
-            time: s.time,
-            service: s.serviceName,
-            packageName: item.name,
-            bookingDiscPct: discPct
-          });
-        });
-      } else {
-        state.appointments.push({
-          id: 'APT-' + Date.now(),
-          bookingId,
-          invoiceNo: invNo,
-          customerName,
-          mobile,
-          date,
-          time,
-          service: item.name,
-          packageName: '',
-          bookingDiscPct: discPct
-        });
-      }
-
+      state.invoices.push(inv);
+      state.appointments.push({
+        id: 'APT-' + Date.now(),
+        invoiceNo: invNo,
+        customerName,
+        mobile,
+        date,
+        time,
+        service: item.name,
+        discPct,
+        advancePaid
+      });
       saveState();
       document.getElementById('addApptModal').classList.add('hidden');
       renderAll();
-      showBillModal(advInvoice);
-      toast(`Appointment ${bookingId} saved & reflected in Calendar!`);
+      showBillModal(inv);
+      toast('Appointment saved & invoice generated!');
     }
 
-    function openSelectAppointmentModal() {
-      const openList = state.bookings.filter(b => b.status === 'BOOKED');
-      document.getElementById('openApptsForBillTbody').innerHTML = openList.length
-        ? openList.map(b => `
-            <tr>
-              <td><strong>${b.bookingId}</strong></td>
-              <td>${formatDMY(b.date)}</td>
-              <td>${b.customerName}<br/><small>${b.mobile || ''}</small></td>
-              <td>${b.itemName}</td>
-              <td><span class="badge b-ok">${b.bookingDiscPct}% Locked</span></td>
-              <td>Net: ₹${b.netTotal}<br/>Adv: ₹${b.advancePaid}<br/><strong>Due: ₹${Math.max(0, b.netTotal - b.advancePaid)}</strong></td>
-              <td><button class="btn btn-maroon btn-sm" onclick="loadAppointmentIntoFinalBill('${b.bookingId}')">Prepare Final Bill</button></td>
-            </tr>
-          `).join('')
-        : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No pending booked appointments.</td></tr>';
-      document.getElementById('selectApptModal').classList.remove('hidden');
-    }
-
-    function loadAppointmentIntoFinalBill(bookingId) {
-      const bk = state.bookings.find(b => b.bookingId === bookingId);
-      if (!bk) return;
-      resetInvoiceForm();
-      activeBookingForFinalBill = bk;
-
-      document.getElementById('invCustName').value = bk.customerName;
-      document.getElementById('invCustMobile').value = bk.mobile || '';
-      const matchedCust = state.customers.find(c => c.mobile && c.mobile === bk.mobile);
-      if (matchedCust) pickInvCustomer(matchedCust.id);
-
-      invLines = [{
-        catalogueId: bk.catalogueId,
-        name: bk.itemName,
-        type: bk.itemType,
-        qty: 1,
-        rate: bk.grossRate,
-        discPct: bk.bookingDiscPct,
-        total: bk.netTotal,
-        isBookedItem: true
-      }];
-
-      if (bk.packageSchedule && bk.packageSchedule.length) {
-        document.getElementById('invPkgMainDate').value = bk.date;
-        invPackageSchedule = JSON.parse(JSON.stringify(bk.packageSchedule));
-        renderInvPackageSchedule();
-      }
-
-      const banner = document.getElementById('invLinkedApptBanner');
-      banner.classList.remove('hidden');
-      banner.innerHTML = `
-        <h4>Final Bill for Appointment ${bk.bookingId} (${bk.itemName})</h4>
-        <div>
-          Booking Discount Maintained on Booked Item: <strong>${bk.bookingDiscPct}%</strong> (New on-the-spot services will be billed at normal rates) •
-          Advance Paid: <strong>₹${bk.advancePaid.toLocaleString('en-IN')}</strong>
-        </div>
-      `;
-
-      document.getElementById('selectApptModal').classList.add('hidden');
-      renderInvLines();
-      toast(`Loaded ${bk.bookingId} with ${bk.bookingDiscPct}% booking discount.`);
-    }
-
-    /* ---------------- CALENDAR MODAL ---------------- */
-    function openCalendarModal() {
-      renderCalendarModal();
-      document.getElementById('calendarModal').classList.remove('hidden');
-    }
+    function openCalendarModal() { renderCalendarModal(); document.getElementById('calendarModal').classList.remove('hidden'); }
     function closeCalendarModal() { document.getElementById('calendarModal').classList.add('hidden'); }
     function shiftCalMonth(delta) { calCursor.setMonth(calCursor.getMonth() + delta); renderCalendarModal(); }
 
@@ -2318,7 +1564,7 @@
         cells += `<div class="cal-cell ${selectedCalDate === iso ? 'active' : ''}" onclick="selectedCalDate='${iso}';renderCalendarModal()"><span class="dnum">${d}</span>${cnt ? `<span class="dcnt">${cnt}</span>` : ''}</div>`;
       }
       document.getElementById('calGrid').innerHTML = heads + cells;
-      document.getElementById('calDayTitle').textContent = `Schedule on ${formatDMY(selectedCalDate)}`;
+      document.getElementById('calDayTitle').textContent = `Appointments on ${formatDMY(selectedCalDate)}`;
       const appts = state.appointments.filter(a => a.date === selectedCalDate).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       document.getElementById('calDayTbody').innerHTML = appts.length
         ? appts.map(a => `
@@ -2326,70 +1572,29 @@
               <td><strong>${a.time || '11:00'}</strong></td>
               <td>${a.customerName}</td>
               <td>${a.mobile || '—'}</td>
-              <td><strong>${a.service}</strong></td>
-              <td>${a.packageName ? `<span class="badge b-dia">${a.packageName}</span> ` : ''}${a.bookingId ? `(${a.bookingId} • ${a.bookingDiscPct || 0}% disc)` : ''}</td>
-              <td>
-                ${a.bookingId ? `<button class="btn btn-maroon btn-sm" onclick="closeCalendarModal();switchTab('invoice');loadAppointmentIntoFinalBill('${a.bookingId}')">Final Bill</button>` : ''}
-                ${a.invoiceNo ? `<button class="btn btn-outline btn-sm" onclick="closeCalendarModal();openSavedBill('${a.invoiceNo}')">Receipt</button>` : ''}
-              </td>
+              <td>${a.service}</td>
+              <td>Adv ₹${a.advancePaid || 0} (${a.discPct || 0}% disc)</td>
+              <td><button class="btn btn-outline btn-sm" onclick="closeCalendarModal();openSavedBill('${a.invoiceNo}')">Receipt</button></td>
             </tr>
           `).join('')
         : '<tr><td colspan="6" style="text-align:center;color:var(--muted);">No appointments on this date.</td></tr>';
     }
 
-    /* ---------------- CATALOGUE & PACKAGE SCHEDULE SETUP ---------------- */
-    function onCatTypeChange() {
-      const isPkg = document.getElementById('catType').value === 'Package';
-      const box = document.getElementById('catPkgScheduleBox');
-      box.classList.toggle('hidden', !isPkg);
-      if (isPkg && !document.getElementById('catPkgTemplateTbody').children.length) {
-        addPkgTemplateRow('Body Wax', -5, '11:00');
-        addPkgTemplateRow('Pedicure', -3, '11:00');
-        addPkgTemplateRow('Facial', -2, '12:00');
-        addPkgTemplateRow('Makeup', 0, '16:00');
-      }
-    }
-
-    function addPkgTemplateRow(serviceName = '', offsetDays = 0, time = '11:00') {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td><input type="text" class="pkg-s-name" value="${serviceName}" placeholder="e.g. Facial / Makeup" /></td>
-        <td><input type="number" class="pkg-s-off" value="${offsetDays}" /></td>
-        <td><input type="time" class="pkg-s-time" value="${time}" /></td>
-        <td><button class="btn btn-danger btn-sm" onclick="this.closest('tr').remove()">✕</button></td>
-      `;
-      document.getElementById('catPkgTemplateTbody').appendChild(tr);
-    }
-
+    /* ---------------- CATALOGUE ---------------- */
     function saveCatalogueItem() {
       const name = document.getElementById('catName').value.trim();
       const type = document.getElementById('catType').value;
       const rate = Number(document.getElementById('catRate').value) || 0;
       if (!name || rate <= 0) return toast('Enter valid item name and rate.');
-
-      const packageSchedule = [];
-      if (type === 'Package') {
-        document.querySelectorAll('#catPkgTemplateTbody tr').forEach(tr => {
-          const sName = tr.querySelector('.pkg-s-name').value.trim();
-          const off = Number(tr.querySelector('.pkg-s-off').value) || 0;
-          const tm = tr.querySelector('.pkg-s-time').value || '11:00';
-          if (sName) packageSchedule.push({ serviceName: sName, offsetDays: off, time: tm });
-        });
-      }
-
       const editId = document.getElementById('catEditId').value;
-      const code = document.getElementById('catCode').value.trim().toUpperCase() ||
-        ((type === 'Package' ? 'VT-PKG' : type === 'Product' ? 'VT-2' : 'VT-1') + (100 + state.catalogue.length + 1));
-
+      const code = document.getElementById('catCode').value.trim().toUpperCase() || ((type === 'Product' ? 'VT-2' : 'VT-1') + (100 + state.catalogue.length + 1));
       const obj = {
         id: editId || ('CAT-' + Date.now()),
         code, name, type, rate,
         stockQty: Number(document.getElementById('catStock').value) || 0,
         freeGold: Number(document.getElementById('catFreeGold').value) || 0,
-        freeGoldAlfa: Number(document.getElementById('catFreeGoldAlfa').value) || 0,
         freePlatinum: Number(document.getElementById('catFreePlatinum').value) || 0,
-        freeDiamond: Number(document.getElementById('catFreeDiamond').value) || 0,
-        packageSchedule
+        freeDiamond: Number(document.getElementById('catFreeDiamond').value) || 0
       };
       if (editId) {
         const idx = state.catalogue.findIndex(c => c.id === editId);
@@ -2413,194 +1618,91 @@
       document.getElementById('catCode').value = c.code;
       document.getElementById('catStock').value = c.stockQty;
       document.getElementById('catFreeGold').value = c.freeGold || 0;
-      document.getElementById('catFreeGoldAlfa').value = c.freeGoldAlfa || 0;
       document.getElementById('catFreePlatinum').value = c.freePlatinum || 0;
       document.getElementById('catFreeDiamond').value = c.freeDiamond || 0;
-      const tbody = document.getElementById('catPkgTemplateTbody');
-      tbody.innerHTML = '';
-      if (c.type === 'Package') {
-        document.getElementById('catPkgScheduleBox').classList.remove('hidden');
-        (c.packageSchedule || []).forEach(s => addPkgTemplateRow(s.serviceName, s.offsetDays, s.time));
-      } else {
-        document.getElementById('catPkgScheduleBox').classList.add('hidden');
-      }
     }
 
     function resetCatalogueForm() {
       document.getElementById('catEditId').value = '';
       document.getElementById('catName').value = '';
-      document.getElementById('catType').value = 'Service';
       document.getElementById('catRate').value = '';
       document.getElementById('catCode').value = '';
-      document.getElementById('catPkgTemplateTbody').innerHTML = '';
-      document.getElementById('catPkgScheduleBox').classList.add('hidden');
     }
 
     function renderCatalogue() {
-      document.getElementById('catalogueTbody').innerHTML = state.catalogue.map(c => {
-        const sch = c.type === 'Package' && (c.packageSchedule || []).length
-          ? c.packageSchedule.map(s => `${s.serviceName} (${s.offsetDays === 0 ? 'Booking day' : Math.abs(s.offsetDays) + 'd before'})`).join(', ')
-          : '—';
-        return `
-          <tr>
-            <td><strong>${c.code}</strong></td>
-            <td>${c.name}</td>
-            <td>${c.type}</td>
-            <td class="num">₹${Number(c.rate).toLocaleString('en-IN')}</td>
-            <td>${c.freeGold || 0} / ${c.freeGoldAlfa || 0} / ${c.freePlatinum || 0} / ${c.freeDiamond || 0}</td>
-            <td style="font-size:0.78rem;">${sch}</td>
-            <td><button class="btn btn-outline btn-sm write-control" onclick="editCatItem('${c.id}')">Edit</button></td>
-          </tr>
-        `;
-      }).join('');
+      document.getElementById('catalogueTbody').innerHTML = state.catalogue.map(c => `
+        <tr>
+          <td><strong>${c.code}</strong></td>
+          <td>${c.name}</td>
+          <td>${c.type}</td>
+          <td>₹${Number(c.rate).toLocaleString('en-IN')}</td>
+          <td>${c.freeGold || 0} / ${c.freePlatinum || 0} / ${c.freeDiamond || 0}</td>
+          <td>${c.stockQty}</td>
+          <td><button class="btn btn-outline btn-sm write-control" onclick="editCatItem('${c.id}')">Edit</button></td>
+        </tr>
+      `).join('');
     }
 
-    /* ---------------- CUSTOMERS (Edit/Delete, Membership Customer Photo, Mandatory Membership Rules on Invoice) ---------------- */
-    function handleCustPhoto(ev) {
-      const f = ev.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => {
-        tempCustPhotoDataUrl = r.result;
-        document.getElementById('custPhotoPreviewImg').src = r.result;
-        document.getElementById('custPhotoPreviewWrap').classList.remove('hidden');
-      };
-      r.readAsDataURL(f);
-    }
-
-    function handleMemPhoto(ev) {
-      const f = ev.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { tempMemPhotoDataUrl = r.result; };
-      r.readAsDataURL(f);
-    }
-
+    /* ---------------- CUSTOMERS & MEMBERSHIPS ---------------- */
     function onCustTierSelect() {
       const t = document.getElementById('custTier').value;
       const wrap = document.getElementById('custDepWrap');
-      const payWrap = document.getElementById('custPayModeWrap');
       const prev = document.getElementById('custRulesPreview');
-      if (!t) { wrap.style.display = 'none'; payWrap.style.display = 'none'; prev.classList.add('hidden'); return; }
+      if (!t) { wrap.style.display = 'none'; prev.classList.add('hidden'); return; }
       const r = MEMBERSHIP_RULES[t];
       wrap.style.display = 'block';
-      payWrap.style.display = 'block';
       document.getElementById('custDep').min = r.minDeposit;
       document.getElementById('custDep').value = r.minDeposit;
       prev.classList.remove('hidden');
-      const walletLabel = r.fixedWallet !== null ? `₹${r.fixedWallet.toLocaleString('en-IN')} fixed wallet` : 'Equal to deposit';
-      prev.innerHTML = `<strong>${t}:</strong> Min Deposit ₹${r.minDeposit.toLocaleString('en-IN')} • Wallet: ${walletLabel} • Spend Threshold: ₹${r.threshold.toLocaleString('en-IN')}`;
+      prev.innerHTML = `<strong>${t}:</strong> Min Deposit ₹${r.minDeposit} • Spend Threshold ₹${r.threshold} • Validity ${r.validityMonths} Months`;
     }
 
     function saveCustomer() {
       const name = document.getElementById('custName').value.trim();
       const mobile = document.getElementById('custMobile').value.trim();
       const tier = document.getElementById('custTier').value;
-      const editId = document.getElementById('custEditId').value;
       if (!name || !mobile) return toast('Enter name and mobile.');
-
-      if (editId) {
-        const existing = state.customers.find(c => c.id === editId);
-        if (existing) {
-          existing.name = name;
-          existing.mobile = mobile;
-          if (tempCustPhotoDataUrl) existing.photoDataUrl = tempCustPhotoDataUrl;
-          const mem = getActiveMembership(editId);
-          if (mem) {
-            mem.customerName = name;
-            if (tempCustPhotoDataUrl) mem.photoDataUrl = tempCustPhotoDataUrl;
-          }
-        }
-        saveState();
-        resetCustomerForm();
-        renderAll();
-        toast('Customer updated.');
-        return;
-      }
-
       const custId = 'CUST-' + Date.now();
-      state.customers.push({ id: custId, name, mobile, photoDataUrl: tempCustPhotoDataUrl });
+      state.customers.push({ id: custId, name, mobile });
       if (tier) {
         const dep = Number(document.getElementById('custDep').value) || 0;
-        const payMode = document.getElementById('custPayMode').value || 'UPI';
         if (dep < MEMBERSHIP_RULES[tier].minDeposit) return toast(`Min deposit for ${tier} is ₹${MEMBERSHIP_RULES[tier].minDeposit}.`);
-        createMembership(custId, tier, dep, payMode, tempCustPhotoDataUrl);
+        createMembership(custId, tier, dep, 'UPI');
       }
       saveState();
-      resetCustomerForm();
+      document.getElementById('custName').value = '';
+      document.getElementById('custMobile').value = '';
+      document.getElementById('custTier').value = '';
+      onCustTierSelect();
       renderAll();
       toast('Customer saved.');
     }
 
-    function editCustomer(custId) {
-      const c = state.customers.find(x => x.id === custId);
-      if (!c) return;
-      document.getElementById('custEditId').value = c.id;
-      document.getElementById('custFormTitle').textContent = 'Edit Customer';
-      document.getElementById('custName').value = c.name;
-      document.getElementById('custMobile').value = c.mobile;
-      document.getElementById('custTier').value = '';
-      onCustTierSelect();
-      if (c.photoDataUrl) {
-        tempCustPhotoDataUrl = c.photoDataUrl;
-        document.getElementById('custPhotoPreviewImg').src = c.photoDataUrl;
-        document.getElementById('custPhotoPreviewWrap').classList.remove('hidden');
-      }
-    }
-
-    function deleteCustomer(custId) {
-      if (!confirm('Delete this customer record?')) return;
-      state.customers = state.customers.filter(c => c.id !== custId);
-      state.memberships = state.memberships.filter(m => m.customerId !== custId);
-      saveState();
-      renderAll();
-      toast('Customer deleted.');
-    }
-
-    function resetCustomerForm() {
-      document.getElementById('custEditId').value = '';
-      document.getElementById('custFormTitle').textContent = 'Add / Edit Customer';
-      document.getElementById('custName').value = '';
-      document.getElementById('custMobile').value = '';
-      document.getElementById('custTier').value = '';
-      document.getElementById('custPhotoInput').value = '';
-      tempCustPhotoDataUrl = '';
-      document.getElementById('custPhotoPreviewWrap').classList.add('hidden');
-      onCustTierSelect();
-    }
-
-    function createMembership(custId, tier, deposit, payMode, photoUrl = '') {
+    function createMembership(custId, tier, deposit, payMode) {
       const cust = state.customers.find(c => c.id === custId);
       const rule = MEMBERSHIP_RULES[tier];
       const prev = getActiveMembership(custId);
       let carry = 0;
-      let memNo = `VT-${tier.replace(/\s+/g, '')}-${100 + state.memberships.length + 1}`;
+      let memNo = `VT-${tier}-${100 + state.memberships.length + 1}`;
       if (prev) {
-        if (prev.tier !== 'GOLD') {
-          carry = Number(prev.walletBalance || 0);
-          memNo = prev.membershipNo;
-        }
+        if (prev.tier !== 'GOLD') { carry = Number(prev.walletBalance || 0); memNo = prev.membershipNo; }
         prev.status = 'CLOSED';
       }
       const start = todayISO();
       const expiry = addMonthsISO(start, rule.validityMonths);
       const wallet = (rule.fixedWallet !== null ? rule.fixedWallet : deposit) + carry;
-      const finalPhoto = photoUrl || (cust && cust.photoDataUrl) || '';
-      if (cust && finalPhoto) cust.photoDataUrl = finalPhoto;
 
       state.memberships.push({
         id: 'MEM-' + Date.now(),
         membershipNo: memNo,
         customerId: custId,
         customerName: cust ? cust.name : '',
-        tier,
-        deposit,
+        tier, deposit,
         walletBalance: wallet,
         spendProgress: deposit,
         startDate: start,
         expiryDate: expiry,
         status: 'ACTIVE',
-        photoDataUrl: finalPhoto,
         serviceCounts: {}
       });
 
@@ -2613,16 +1715,14 @@
         customerMobile: cust ? cust.mobile : '',
         membershipTier: tier,
         membershipNo: memNo,
-        isMembershipEnrollment: true, // Triggers tier rules + non-transferable & no-refund clauses on invoice
         walletRemaining: wallet,
-        lines: [{ name: `${tier} Membership Enrollment (${memNo})`, type: 'Membership', qty: 1, rate: deposit, discPct: 0, total: deposit }],
+        lines: [{ name: `${tier} Membership Deposit (${memNo})`, type: 'Membership', qty: 1, rate: deposit, discPct: 0, total: deposit }],
         serviceAmount: 0,
         productAmount: 0,
         totalAmount: deposit,
         walletDeducted: 0,
         paidAmount: deposit,
-        payMode,
-        packageSchedule: []
+        payMode
       };
       state.invoices.push(inv);
       showBillModal(inv);
@@ -2642,9 +1742,7 @@
       const mode = document.getElementById('memPayMode').value;
       if (!custId) return toast('Select a customer first.');
       if (dep < MEMBERSHIP_RULES[tier].minDeposit) return toast(`Min deposit is ₹${MEMBERSHIP_RULES[tier].minDeposit}.`);
-      createMembership(custId, tier, dep, mode, tempMemPhotoDataUrl);
-      tempMemPhotoDataUrl = '';
-      document.getElementById('memPhotoInput').value = '';
+      createMembership(custId, tier, dep, mode);
       saveState();
       renderAll();
     }
@@ -2656,20 +1754,14 @@
         .map(c => {
           const m = getActiveMembership(c.id);
           const r = m ? MEMBERSHIP_RULES[m.tier] : null;
-          const pic = c.photoDataUrl || (m && m.photoDataUrl) || '';
           return `
             <tr>
-              <td>${pic ? `<img src="${pic}" class="avatar-sm" alt="Photo" />` : '—'}</td>
               <td><strong>${c.name}</strong></td>
               <td>${c.mobile}</td>
               <td>${m ? `${tierBadge(m.tier)} <small>${m.membershipNo}</small>` : tierBadge('')}</td>
-              <td class="num">${m ? '₹' + Number(m.walletBalance).toLocaleString('en-IN') : '—'}</td>
+              <td>${m ? '₹' + Number(m.walletBalance).toLocaleString('en-IN') : '—'}</td>
               <td>${m ? `₹${m.spendProgress} / ₹${r.threshold}` : '—'}</td>
               <td>${m ? formatDMY(m.expiryDate) : '—'}</td>
-              <td>
-                <button class="btn btn-outline btn-sm write-control" onclick="editCustomer('${c.id}')">Edit</button>
-                <button class="btn btn-danger btn-sm write-control" onclick="deleteCustomer('${c.id}')">Delete</button>
-              </td>
             </tr>
           `;
         }).join('');
@@ -2681,12 +1773,11 @@
         const r = MEMBERSHIP_RULES[m.tier] || { threshold: 0 };
         return `
           <tr>
-            <td>${m.photoDataUrl ? `<img src="${m.photoDataUrl}" class="avatar-sm" alt="Member" />` : '—'}</td>
             <td><strong>${m.membershipNo}</strong></td>
             <td>${m.customerName}</td>
             <td>${tierBadge(m.tier)}</td>
-            <td class="num">₹${Number(m.deposit).toLocaleString('en-IN')}</td>
-            <td class="num"><strong>₹${Number(m.walletBalance).toLocaleString('en-IN')}</strong></td>
+            <td>₹${Number(m.deposit).toLocaleString('en-IN')}</td>
+            <td><strong>₹${Number(m.walletBalance).toLocaleString('en-IN')}</strong></td>
             <td>₹${m.spendProgress} / ₹${r.threshold}</td>
             <td>${formatDMY(m.startDate)} → ${formatDMY(m.expiryDate)}</td>
             <td><span class="badge b-ok">${m.status}</span></td>
@@ -2695,11 +1786,9 @@
       }).join('');
     }
 
-    /* ---------------- INVOICE (EMPTY BY DEFAULT & RESETS EMPTY AFTER SAVE) ---------------- */
+    /* ---------------- INVOICE ---------------- */
     function renderInvPicker() {
-      document.getElementById('invItemPicker').innerHTML = state.catalogue.map(c =>
-        `<option value="${c.id}">[${c.type}] ${c.name} — ₹${c.rate}</option>`
-      ).join('');
+      document.getElementById('invItemPicker').innerHTML = state.catalogue.map(c => `<option value="${c.id}">[${c.type}] ${c.name} — ₹${c.rate}</option>`).join('');
       onInvItemPickerChange();
     }
 
@@ -2743,13 +1832,12 @@
       document.getElementById('invCustMobile').value = c.mobile;
       document.getElementById('invCustLookupResults').innerHTML = '';
       document.getElementById('invCustLookup').value = '';
-
       const mem = getActiveMembership(custId);
       const banner = document.getElementById('invMemberBanner');
       if (mem) {
-        const rule = MEMBERSHIP_RULES[mem.tier];
+        const r = MEMBERSHIP_RULES[mem.tier];
         banner.classList.remove('hidden');
-        banner.innerHTML = `<strong>Active Member:</strong> ${mem.tier} (${mem.membershipNo}) • Wallet: ₹${mem.walletBalance} • Spend: ₹${mem.spendProgress} / ₹${rule.threshold}`;
+        banner.innerHTML = `<strong>Active Member:</strong> ${mem.tier} (${mem.membershipNo}) • Wallet: ₹${mem.walletBalance} • Spend: ₹${mem.spendProgress} / ₹${r.threshold}`;
       } else {
         banner.classList.add('hidden');
       }
@@ -2764,38 +1852,7 @@
       const rate = Math.max(0, Number(document.getElementById('invItemRate').value) || 0);
       const discPct = Math.min(100, Math.max(0, Number(document.getElementById('invItemDisc').value) || 0));
       const total = Math.round(qty * rate * (1 - discPct / 100));
-
-      invLines.push({
-        catalogueId: item.id,
-        name: item.name,
-        type: item.type,
-        qty,
-        rate,
-        discPct,
-        total,
-        isBookedItem: false
-      });
-
-      if (item.type === 'Package' && (item.packageSchedule || []).length) {
-        const mainDate = document.getElementById('invPkgMainDate').value || todayISO();
-        document.getElementById('invPkgMainDate').value = mainDate;
-        invPackageSchedule = item.packageSchedule.map(s => ({
-          serviceName: s.serviceName,
-          offsetDays: Number(s.offsetDays) || 0,
-          date: addDaysISO(mainDate, Number(s.offsetDays) || 0),
-          time: s.time || '11:00'
-        }));
-        renderInvPackageSchedule();
-      }
-      renderInvLines();
-    }
-
-    function removeInvLine(idx) {
-      invLines.splice(idx, 1);
-      if (!invLines.some(l => l.type === 'Package')) {
-        invPackageSchedule = [];
-        document.getElementById('invPackageScheduleBox').classList.add('hidden');
-      }
+      invLines.push({ catalogueId: item.id, name: item.name, type: item.type, qty, rate, discPct, total });
       renderInvLines();
     }
 
@@ -2803,59 +1860,20 @@
       document.getElementById('invLinesTbody').innerHTML = invLines.map((l, i) => `
         <tr>
           <td>${i + 1}</td>
-          <td><strong>${l.name}</strong> ${l.isBookedItem ? '<span class="badge b-ok">Booked Disc</span>' : (activeBookingForFinalBill ? '<span class="badge b-none">On-Spot</span>' : '')}</td>
+          <td><strong>${l.name}</strong></td>
           <td>${l.type}</td>
           <td>${l.qty}</td>
-          <td class="num">₹${l.rate.toLocaleString('en-IN')}</td>
+          <td>₹${l.rate.toLocaleString('en-IN')}</td>
           <td>${l.discPct}%</td>
-          <td class="num"><strong>₹${l.total.toLocaleString('en-IN')}</strong></td>
-          <td><button class="btn btn-danger btn-sm" onclick="removeInvLine(${i})">✕</button></td>
+          <td><strong>₹${l.total.toLocaleString('en-IN')}</strong></td>
+          <td><button class="btn btn-danger btn-sm" onclick="invLines.splice(${i},1);renderInvLines()">✕</button></td>
         </tr>
       `).join('');
       recalcInvoiceTotals();
     }
 
-    function recalcInvPackageDates() {
-      const mainDate = document.getElementById('invPkgMainDate').value || todayISO();
-      invPackageSchedule.forEach(r => { r.date = addDaysISO(mainDate, Number(r.offsetDays) || 0); });
-      renderInvPackageSchedule();
-    }
-
-    function addInvPkgScheduleRow() {
-      const mainDate = document.getElementById('invPkgMainDate').value || todayISO();
-      invPackageSchedule.push({ serviceName: 'Pre-Bridal Service', offsetDays: -1, date: addDaysISO(mainDate, -1), time: '12:00' });
-      renderInvPackageSchedule();
-    }
-
-    function updateInvPkgRow(idx, key, val) {
-      const r = invPackageSchedule[idx];
-      if (!r) return;
-      if (key === 'offsetDays') {
-        r.offsetDays = Number(val) || 0;
-        r.date = addDaysISO(document.getElementById('invPkgMainDate').value || todayISO(), r.offsetDays);
-        renderInvPackageSchedule();
-      } else {
-        r[key] = val;
-      }
-    }
-
-    function renderInvPackageSchedule() {
-      const box = document.getElementById('invPackageScheduleBox');
-      if (!invPackageSchedule.length) { box.classList.add('hidden'); return; }
-      box.classList.remove('hidden');
-      document.getElementById('invPkgScheduleTbody').innerHTML = invPackageSchedule.map((r, i) => `
-        <tr>
-          <td><input type="text" value="${r.serviceName}" onchange="updateInvPkgRow(${i},'serviceName',this.value)" /></td>
-          <td><input type="number" value="${r.offsetDays}" onchange="updateInvPkgRow(${i},'offsetDays',this.value)" /></td>
-          <td><input type="date" value="${r.date}" onchange="updateInvPkgRow(${i},'date',this.value)" /></td>
-          <td><input type="time" value="${r.time}" onchange="updateInvPkgRow(${i},'time',this.value)" /></td>
-          <td><button class="btn btn-danger btn-sm" onclick="invPackageSchedule.splice(${i},1);renderInvPackageSchedule()">✕</button></td>
-        </tr>
-      `).join('');
-    }
-
     function calcBillMath() {
-      const serviceAmount = invLines.filter(l => l.type === 'Service' || l.type === 'Package').reduce((s, l) => s + l.total, 0);
+      const serviceAmount = invLines.filter(l => l.type === 'Service').reduce((s, l) => s + l.total, 0);
       const productAmount = invLines.filter(l => l.type === 'Product').reduce((s, l) => s + l.total, 0);
       const totalAmount = serviceAmount + productAmount;
       const mem = getActiveMembership(selectedInvCustId);
@@ -2871,19 +1889,16 @@
             ? Math.min(serviceAmount, remThresh) + Math.max(0, serviceAmount - walletDeducted - remThresh)
             : Math.max(0, serviceAmount - walletDeducted);
         } else {
-          if (remThresh >= serviceAmount) {
-            oopService = serviceAmount;
-            walletDeducted = 0;
-          } else {
+          if (remThresh >= serviceAmount) { oopService = serviceAmount; walletDeducted = 0; }
+          else {
             const after = serviceAmount - remThresh;
             walletDeducted = Math.min(Number(mem.walletBalance || 0), after);
             oopService = remThresh + (after - walletDeducted);
           }
         }
       }
-      const advanceAdjusted = activeBookingForFinalBill ? Number(activeBookingForFinalBill.advancePaid || 0) : 0;
-      const payable = Math.max(0, (oopService + productAmount) - advanceAdjusted);
-      return { serviceAmount, productAmount, totalAmount, walletDeducted, advanceAdjusted, payable, mem };
+      const payable = oopService + productAmount;
+      return { serviceAmount, productAmount, totalAmount, walletDeducted, payable, mem };
     }
 
     function recalcInvoiceTotals() {
@@ -2891,11 +1906,10 @@
       const paid = Number(document.getElementById('invAmountPaid').value) || 0;
       const rem = Math.max(0, m.payable - paid);
       let html = '';
-      if (m.serviceAmount > 0) html += `<div>Service / Package Amount: <strong>₹${m.serviceAmount.toLocaleString('en-IN')}</strong></div>`;
+      if (m.serviceAmount > 0) html += `<div>Service Amount: <strong>₹${m.serviceAmount.toLocaleString('en-IN')}</strong></div>`;
       if (m.productAmount > 0) html += `<div>Product Amount: <strong>₹${m.productAmount.toLocaleString('en-IN')}</strong></div>`;
-      html += `<div>Grand Total: <strong>₹${m.totalAmount.toLocaleString('en-IN')}</strong></div>`;
+      html += `<div>Total Amount: <strong>₹${m.totalAmount.toLocaleString('en-IN')}</strong></div>`;
       if (m.mem) html += `<div>Wallet Deduction (${m.mem.tier}): <strong>-₹${m.walletDeducted.toLocaleString('en-IN')}</strong></div>`;
-      if (m.advanceAdjusted > 0) html += `<div style="color:var(--success);">Advance Adjusted (${activeBookingForFinalBill.bookingId}): <strong>-₹${m.advanceAdjusted.toLocaleString('en-IN')}</strong></div>`;
       html += `<div style="font-size:1.05rem;color:var(--maroon-mid);margin-top:4px;">Payable By Customer: <strong>₹${m.payable.toLocaleString('en-IN')}</strong></div>`;
       document.getElementById('invSummaryTile').innerHTML = html;
 
@@ -2929,14 +1943,6 @@
         });
       }
 
-      const scheduleCopy = invPackageSchedule.map((s, idx) => ({
-        id: 'SCH-' + Date.now() + '-' + idx,
-        serviceName: s.serviceName,
-        offsetDays: s.offsetDays,
-        date: s.date,
-        time: s.time || '11:00'
-      }));
-
       const inv = {
         invoiceNo: invNo,
         date,
@@ -2945,10 +1951,6 @@
         customerMobile: custMobile,
         membershipTier: m.mem ? m.mem.tier : '',
         membershipNo: m.mem ? m.mem.membershipNo : '',
-        isMembershipEnrollment: false,
-        bookingId: activeBookingForFinalBill ? activeBookingForFinalBill.bookingId : '',
-        bookingDiscPct: activeBookingForFinalBill ? activeBookingForFinalBill.bookingDiscPct : null,
-        advanceAdjusted: m.advanceAdjusted,
         walletRemaining,
         lines: JSON.parse(JSON.stringify(invLines)),
         serviceAmount: m.serviceAmount,
@@ -2956,32 +1958,11 @@
         totalAmount: m.totalAmount,
         walletDeducted: m.walletDeducted,
         paidAmount: paid,
-        payMode,
-        packageSchedule: scheduleCopy
+        payMode
       };
       state.invoices.push(inv);
-
-      if (activeBookingForFinalBill) {
-        activeBookingForFinalBill.status = 'COMPLETED';
-        activeBookingForFinalBill.finalInvoiceNo = invNo;
-      } else if (scheduleCopy.length) {
-        scheduleCopy.forEach(s => {
-          state.appointments.push({
-            id: 'APT-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-            invoiceNo: invNo,
-            scheduleId: s.id,
-            customerName: custName,
-            mobile: custMobile,
-            date: s.date,
-            time: s.time,
-            service: s.serviceName,
-            packageName: (invLines.find(l => l.type === 'Package') || {}).name || 'Package'
-          });
-        });
-      }
-
       saveState();
-      resetInvoiceForm(); // Automatically becomes empty after saving
+      resetInvoiceForm();
       renderAll();
       showBillModal(inv);
       toast(`Invoice ${invNo} saved!`);
@@ -2989,24 +1970,14 @@
 
     function resetInvoiceForm() {
       invLines = [];
-      invPackageSchedule = [];
       selectedInvCustId = null;
-      activeBookingForFinalBill = null;
-      document.getElementById('invCustLookup').value = '';
-      document.getElementById('invCustLookupResults').innerHTML = '';
       document.getElementById('invCustName').value = '';
       document.getElementById('invCustMobile').value = '';
-      document.getElementById('invDate').value = todayISO();
-      document.getElementById('invPkgMainDate').value = todayISO();
-      document.getElementById('invItemQty').value = '1';
-      document.getElementById('invAmountPaid').value = '';
-      document.getElementById('invLinkedApptBanner').classList.add('hidden');
+      document.getElementById('invAmountPaid').value = '0';
       document.getElementById('invMemberBanner').classList.add('hidden');
-      document.getElementById('invPackageScheduleBox').classList.add('hidden');
       renderInvLines();
     }
 
-    /* ---------------- BILL / INVOICE MODAL ---------------- */
     function openSavedBill(invNo) {
       const inv = state.invoices.find(i => i.invoiceNo === invNo);
       if (inv) showBillModal(inv);
@@ -3015,14 +1986,9 @@
     function showBillModal(inv) {
       activeBillForModal = inv;
       const s = state.settings;
-      const hasSchedule = inv.packageSchedule && inv.packageSchedule.length > 0;
-      const showMembershipRules = !!(inv.isMembershipEnrollment && inv.membershipTier && MEMBERSHIP_RULES[inv.membershipTier]);
-      const memRule = showMembershipRules ? MEMBERSHIP_RULES[inv.membershipTier] : null;
-
       let html = `
         <div style="border:2px solid var(--maroon-mid);border-radius:11px;padding:15px;background:#fff;">
           <div style="text-align:center;border-bottom:2px solid var(--gold);padding-bottom:8px;margin-bottom:10px;">
-            ${s.logoDataUrl ? `<img src="${s.logoDataUrl}" style="width:54px;height:54px;border-radius:50%;object-fit:cover;border:1px solid var(--gold);margin-bottom:4px;" alt="Logo" />` : ''}
             <h2 style="margin:0;color:var(--maroon-mid);">${s.salonName}</h2>
             <div style="font-size:0.86rem;color:#7c5612;">${s.branchName} • Ph: ${s.phone}</div>
           </div>
@@ -3031,7 +1997,6 @@
               <strong>Invoice:</strong> ${inv.invoiceNo}<br/>
               <strong>Date:</strong> ${formatDMY(inv.date)}<br/>
               <strong>Payment Mode:</strong> ${inv.payMode}
-              ${inv.bookingId ? `<br/><strong>Booking Ref:</strong> ${inv.bookingId}` : ''}
             </div>
             <div style="text-align:right;">
               <strong>Customer:</strong> ${inv.customerName}<br/>
@@ -3046,56 +2011,14 @@
             </tbody>
           </table>
           <div style="text-align:right;margin-top:10px;font-size:0.88rem;">
-            ${inv.serviceAmount > 0 ? `<div>Service / Package Amount: <strong>₹${inv.serviceAmount}</strong></div>` : ''}
+            ${inv.serviceAmount > 0 ? `<div>Service Amount: <strong>₹${inv.serviceAmount}</strong></div>` : ''}
             ${inv.productAmount > 0 ? `<div>Product Amount: <strong>₹${inv.productAmount}</strong></div>` : ''}
             <div>Total Amount: <strong>₹${inv.totalAmount}</strong></div>
             ${inv.walletDeducted > 0 ? `<div>Wallet Deducted: <strong>-₹${inv.walletDeducted}</strong></div>` : ''}
-            ${inv.advanceAdjusted > 0 ? `<div>Advance Adjusted: <strong>-₹${inv.advanceAdjusted}</strong></div>` : ''}
             <div style="font-size:1.05rem;color:var(--maroon-mid);">Amount Paid: <strong>₹${inv.paidAmount}</strong></div>
-            ${inv.balanceDue > 0 ? `<div>Balance Due at Final Bill: <strong>₹${inv.balanceDue}</strong></div>` : ''}
             ${inv.walletRemaining !== null && inv.walletRemaining !== undefined ? `<div>Remaining Wallet Balance: <strong>₹${inv.walletRemaining}</strong></div>` : ''}
           </div>
-      `;
-
-      if (showMembershipRules && memRule) {
-        html += `
-          <div class="rules-box" style="margin-top:12px;">
-            <h4>${inv.membershipTier} Membership Terms &amp; Conditions (${inv.membershipNo})</h4>
-            <ul>
-              ${memRule.tierRules.map(r => `<li>${r}</li>`).join('')}
-              <li><strong>1. Membership is not transferable.</strong></li>
-              <li><strong>2. No refund on cancellation.</strong></li>
-            </ul>
-          </div>
-        `;
-      }
-
-      if (hasSchedule) {
-        html += `
-          <div class="rules-box" style="margin-top:12px;">
-            <h4 style="margin:0 0 6px;">Package Service Schedule</h4>
-            <table>
-              <thead><tr><th>#</th><th>Service</th><th>Schedule</th><th>Date</th><th>Time</th></tr></thead>
-              <tbody>
-                ${inv.packageSchedule.map((r, idx) => `
-                  <tr>
-                    <td>${idx + 1}</td>
-                    <td><strong>${r.serviceName}</strong></td>
-                    <td>${r.offsetDays === 0 ? 'Booking Day' : `${Math.abs(r.offsetDays)} days before`}</td>
-                    <td><strong>${formatDMY(r.date)}</strong></td>
-                    <td>${r.time || '11:00'}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-            ${inv.isAppointmentInvoice ? `<p style="margin:8px 0 0;font-size:0.77rem;color:var(--muted);">Note: Advance payment will not be refunded on cancellation of appointment.</p>` : ''}
-          </div>
-        `;
-      } else if (inv.isAppointmentInvoice) {
-        html += `<p style="margin:10px 0 0;font-size:0.77rem;color:var(--muted);">Note: Advance payment will not be refunded on cancellation of appointment.</p>`;
-      }
-
-      html += `
+          ${inv.isAppointmentInvoice ? `<p style="margin:10px 0 0;font-size:0.77rem;color:var(--muted);">Note: Advance payment will not be refunded on cancellation of appointment.</p>` : ''}
           <div style="margin-top:14px;text-align:right;font-size:0.84rem;">
             ${s.signatureDataUrl ? `<img src="${s.signatureDataUrl}" style="max-height:44px;display:block;margin-left:auto;" alt="Sign" />` : ''}
             <strong>${s.ownerName || 'Mukesh Kumari'}</strong><br/>
@@ -3110,427 +2033,233 @@
     function shareBillWhatsApp() {
       if (!activeBillForModal) return;
       const inv = activeBillForModal;
-      const msg = encodeURIComponent(
-        `THE VELVET TRESS (PhoneX Mall Rewari)\nInvoice: ${inv.invoiceNo} | Date: ${formatDMY(inv.date)}\nCustomer: ${inv.customerName}\nPaid: ₹${inv.paidAmount}` +
-        (inv.packageSchedule && inv.packageSchedule.length
-          ? '\nPackage Schedule:\n' + inv.packageSchedule.map(r => `• ${formatDMY(r.date)} (${r.time}): ${r.serviceName}`).join('\n')
-          : '')
-      );
+      const msg = encodeURIComponent(`THE VELVET TRESS (PhoneX Mall Rewari)\nInvoice: ${inv.invoiceNo} | Date: ${formatDMY(inv.date)}\nCustomer: ${inv.customerName}\nPaid: ₹${inv.paidAmount}`);
       const mob = (inv.customerMobile || '').replace(/\D/g, '');
       window.open(mob ? `https://wa.me/91${mob.slice(-10)}?text=${msg}` : `https://wa.me/?text=${msg}`, '_blank');
     }
     function closeBillModal() { document.getElementById('billModal').classList.add('hidden'); }
 
-    /* ---------------- REPORTS (2 CIRCULAR GRAPHS + TODAY SALES DEFAULT) ---------------- */
+    /* ---------------- REPORTS (3 CIRCULAR CHARTS + LEDGER) ---------------- */
     function renderReports() {
-      // 1. Circular Chart: Income vs Expenditure
-      const totalIncome = state.invoices.reduce((s, i) => s + Number(i.paidAmount || 0), 0) +
-                          state.students.reduce((s, st) => s + Number(st.paid || 0), 0);
-      const totalExpenditure = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0) +
-                               state.staff.reduce((s, st) => s + (st.salaryPayments || []).reduce((a, b) => a + Number(b.amount || 0), 0), 0);
-      const sum1 = Math.max(1, totalIncome + totalExpenditure);
-      const incDeg = Math.round((totalIncome / sum1) * 360);
-      document.getElementById('chartIncExpRing').style.background = `conic-gradient(#1f6f43 0deg ${incDeg}deg, #b42318 ${incDeg}deg 360deg)`;
-      document.getElementById('chartIncExpCenter').textContent = `₹${totalIncome.toLocaleString('en-IN')}`;
-      document.getElementById('chartIncExpLegend').innerHTML = `
-        <div><span style="color:#1f6f43;font-weight:700;">● Income:</span> ₹${totalIncome.toLocaleString('en-IN')}</div>
-        <div><span style="color:#b42318;font-weight:700;">● Expenditure:</span> ₹${totalExpenditure.toLocaleString('en-IN')}</div>
-      `;
+      const inc = state.invoices.reduce((s, i) => s + Number(i.paidAmount || 0), 0) +
+                  state.students.reduce((s, st) => s + Number(st.paid || 0), 0);
+      const exp = state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0) +
+                  state.staff.reduce((s, st) => s + (st.salaryPayments || []).reduce((a, b) => a + Number(b.amount || 0), 0), 0);
+      const d1 = Math.round((inc / Math.max(1, inc + exp)) * 360);
+      document.getElementById('ringIncExp').style.background = `conic-gradient(#1f6f43 0deg ${d1}deg, #b42318 ${d1}deg 360deg)`;
+      document.getElementById('centerIncExp').textContent = `₹${inc}`;
+      document.getElementById('legIncExp').innerHTML = `<strong>Income vs Expense</strong><br/>Income: ₹${inc}<br/>Expense: ₹${exp}`;
 
-      // 2. Circular Chart: Membership Income vs Non-Membership Income
-      const memIncome = state.invoices.filter(i => i.membershipTier).reduce((s, i) => s + Number(i.paidAmount || 0), 0);
-      const nonMemIncome = state.invoices.filter(i => !i.membershipTier).reduce((s, i) => s + Number(i.paidAmount || 0), 0);
-      const sum2 = Math.max(1, memIncome + nonMemIncome);
-      const memDeg = Math.round((memIncome / sum2) * 360);
-      document.getElementById('chartMemNonMemRing').style.background = `conic-gradient(#5c1327 0deg ${memDeg}deg, #c99a3c ${memDeg}deg 360deg)`;
-      document.getElementById('chartMemNonMemCenter').textContent = `₹${(memIncome + nonMemIncome).toLocaleString('en-IN')}`;
-      document.getElementById('chartMemNonMemLegend').innerHTML = `
-        <div><span style="color:#5c1327;font-weight:700;">● Membership Customers:</span> ₹${memIncome.toLocaleString('en-IN')}</div>
-        <div><span style="color:#c99a3c;font-weight:700;">● Non-Membership Customers:</span> ₹${nonMemIncome.toLocaleString('en-IN')}</div>
-      `;
+      const memInc = state.invoices.filter(i => i.membershipTier).reduce((s, i) => s + Number(i.paidAmount || 0), 0);
+      const nonInc = state.invoices.filter(i => !i.membershipTier).reduce((s, i) => s + Number(i.paidAmount || 0), 0);
+      const d2 = Math.round((memInc / Math.max(1, memInc + nonInc)) * 360);
+      document.getElementById('ringMemNon').style.background = `conic-gradient(#5c1327 0deg ${d2}deg, #c99a3c ${d2}deg 360deg)`;
+      document.getElementById('centerMemNon').textContent = `₹${memInc + nonInc}`;
+      document.getElementById('legMemNon').innerHTML = `<strong>Member vs Non-Member</strong><br/>Member: ₹${memInc}<br/>Non-Member: ₹${nonInc}`;
 
-      // 3. Only Today's Sales by default; older seen by changing date
-      const selDate = document.getElementById('repSalesDateFilter').value || todayISO();
-      document.getElementById('repSalesTitle').textContent = selDate === todayISO()
-        ? `Sales Ledger — Today (${formatDMY(selDate)})`
-        : `Sales Ledger — ${formatDMY(selDate)}`;
-      const rows = state.invoices.filter(i => i.date === selDate);
-      document.getElementById('reportsInvoicesTbody').innerHTML = rows.length
-        ? rows.map(i => `
-            <tr>
-              <td><strong>${i.invoiceNo}</strong></td>
-              <td>${formatDMY(i.date)}</td>
-              <td>${i.customerName}</td>
-              <td>${tierBadge(i.membershipTier)}</td>
-              <td>${i.lines.map(l => l.name).join(', ')}</td>
-              <td class="num">₹${i.totalAmount}</td>
-              <td class="num">₹${i.paidAmount}</td>
-              <td>${i.payMode}</td>
-              <td><button class="btn btn-outline btn-sm" onclick="openSavedBill('${i.invoiceNo}')">View</button></td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="9" style="text-align:center;color:var(--muted);">No sales on ${formatDMY(selDate)}. Change date above to view older sales.</td></tr>`;
-    }
+      const srvInc = state.invoices.reduce((s, i) => s + Number(i.serviceAmount || 0), 0);
+      const prdInc = state.invoices.reduce((s, i) => s + Number(i.productAmount || 0), 0);
+      const d3 = Math.round((srvInc / Math.max(1, srvInc + prdInc)) * 360);
+      document.getElementById('ringSrvProd').style.background = `conic-gradient(#380b16 0deg ${d3}deg, #8c6218 ${d3}deg 360deg)`;
+      document.getElementById('centerSrvProd').textContent = `₹${srvInc + prdInc}`;
+      document.getElementById('legSrvProd').innerHTML = `<strong>Service vs Product</strong><br/>Service: ₹${srvInc}<br/>Product: ₹${prdInc}`;
 
-    /* ---------------- STAFF, STUDENTS & COURSES (EDIT/DELETE + PAYMENT RECORDS) ---------------- */
-    function saveStaff() {
-      const name = document.getElementById('stfName').value.trim();
-      const mobile = document.getElementById('stfMobile').value.trim();
-      const emergencyContact = document.getElementById('stfEmergency').value.trim();
-      const address = document.getElementById('stfAddress').value.trim();
-      const salary = Math.max(0, Number(document.getElementById('stfSalary').value) || 0);
-      const editId = document.getElementById('stfEditId').value;
-      if (!name) return toast('Enter staff name.');
-
-      if (editId) {
-        const st = state.staff.find(x => x.id === editId);
-        if (st) Object.assign(st, { name, mobile, emergencyContact, address, salary });
-      } else {
-        state.staff.push({ id: 'STF-' + Date.now(), name, mobile, emergencyContact, address, salary, salaryPayments: [] });
-      }
-      saveState();
-      resetStaffForm();
-      renderAll();
-      toast('Staff saved.');
-    }
-
-    function editStaff(id) {
-      const st = state.staff.find(x => x.id === id);
-      if (!st) return;
-      document.getElementById('stfEditId').value = st.id;
-      document.getElementById('stfFormTitle').textContent = 'Edit Staff';
-      document.getElementById('stfName').value = st.name;
-      document.getElementById('stfMobile').value = st.mobile || '';
-      document.getElementById('stfEmergency').value = st.emergencyContact || '';
-      document.getElementById('stfAddress').value = st.address || '';
-      document.getElementById('stfSalary').value = st.salary || 0;
-    }
-
-    function deleteStaff(id) {
-      if (!confirm('Delete this staff record?')) return;
-      state.staff = state.staff.filter(x => x.id !== id);
-      saveState();
-      renderAll();
-      toast('Staff deleted.');
-    }
-
-    function resetStaffForm() {
-      document.getElementById('stfEditId').value = '';
-      document.getElementById('stfFormTitle').textContent = 'Staff Management & Monthly Salary Records';
-      document.getElementById('stfName').value = '';
-      document.getElementById('stfMobile').value = '';
-      document.getElementById('stfEmergency').value = '';
-      document.getElementById('stfAddress').value = '';
-      document.getElementById('stfSalary').value = '15000';
-    }
-
-    function openStaffPayoutModal(staffId) {
-      const st = state.staff.find(x => x.id === staffId);
-      if (!st) return;
-      const stats = getStaffCurrentMonthStats(st);
-      document.getElementById('ledgerActionTitle').textContent = `Salary Payout — ${st.name}`;
-      document.getElementById('ledgerActionBody').innerHTML = `
-        <div class="rules-box" style="margin-top:0;margin-bottom:10px;">
-          Monthly Package: <strong>₹${st.salary}</strong> • Current Month (${stats.ym}) Paid: <strong>₹${stats.paidThisMonth}</strong> • Pending: <strong>₹${stats.pendingThisMonth}</strong>
-        </div>
-        <div class="row">
-          <div class="col"><label>Salary Month (YYYY-MM)</label><input type="text" id="spMonth" value="${stats.ym}" /></div>
-          <div class="col"><label>Amount (₹) *</label><input type="number" id="spAmt" value="${stats.pendingThisMonth || st.salary}" min="1" /></div>
-          <div class="col"><label>Mode</label><select id="spMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card</option></select></div>
-        </div>
-        <div style="margin-top:10px;"><button class="btn btn-maroon" onclick="recordStaffSalaryPayout('${st.id}')">Save Salary Payment</button></div>
-        <h4 style="margin:12px 0 6px;color:var(--maroon-mid);">Payment History</h4>
-        <table>
-          <thead><tr><th>Date</th><th>Month</th><th>Mode</th><th>Amount (₹)</th></tr></thead>
-          <tbody>${(st.salaryPayments || []).length ? st.salaryPayments.map(p => `<tr><td>${formatDMY(p.date)}</td><td>${p.month}</td><td>${p.mode}</td><td>₹${p.amount}</td></tr>`).join('') : '<tr><td colspan="4">No salary payments recorded yet.</td></tr>'}</tbody>
-        </table>
-      `;
-      document.getElementById('ledgerActionModal').classList.remove('hidden');
-    }
-
-    function recordStaffSalaryPayout(staffId) {
-      const st = state.staff.find(x => x.id === staffId);
-      if (!st) return;
-      const month = document.getElementById('spMonth').value.trim() || currentYM();
-      const amount = Number(document.getElementById('spAmt').value) || 0;
-      const mode = document.getElementById('spMode').value;
-      if (amount <= 0) return toast('Enter valid amount.');
-      st.salaryPayments = st.salaryPayments || [];
-      st.salaryPayments.push({ date: todayISO(), month, amount, mode });
-      saveState();
-      renderAll();
-      openStaffPayoutModal(staffId);
-      toast('Staff salary payment recorded.');
-    }
-
-    function onStuCourseChange() {
-      const crs = state.courses.find(c => c.id === document.getElementById('stuCourseSel').value);
-      if (crs) document.getElementById('stuTotalFee').value = crs.fee;
-    }
-
-    function saveStudent() {
-      const name = document.getElementById('stuName').value.trim();
-      const mobile = document.getElementById('stuMobile').value.trim();
-      const emergencyContact = document.getElementById('stuEmergency').value.trim();
-      const address = document.getElementById('stuAddress').value.trim();
-      const crs = state.courses.find(c => c.id === document.getElementById('stuCourseSel').value);
-      const fee = Math.max(0, Number(document.getElementById('stuTotalFee').value) || (crs ? crs.fee : 0));
-      const paid = Math.max(0, Number(document.getElementById('stuPaid').value) || 0);
-      const mode = document.getElementById('stuPayMode').value;
-      const startDate = document.getElementById('stuStartDate').value || todayISO();
-      const endDate = addMonthsISO(startDate, crs ? crs.months : 3);
-      const editId = document.getElementById('stuEditId').value;
-      if (!name) return toast('Enter student name.');
-
-      if (editId) {
-        const stu = state.students.find(x => x.id === editId);
-        if (stu) {
-          Object.assign(stu, {
-            name, mobile, emergencyContact, address,
-            courseId: crs ? crs.id : '',
-            courseName: crs ? crs.name : '',
-            fee, startDate, endDate
-          });
-        }
-      } else {
-        state.students.push({
-          id: 'STU-' + Date.now(),
-          name, mobile, emergencyContact, address,
-          courseId: crs ? crs.id : '',
-          courseName: crs ? crs.name : '',
-          fee, paid, startDate, endDate,
-          feePayments: paid > 0 ? [{ date: startDate, amount: paid, mode }] : []
-        });
-      }
-      saveState();
-      resetStudentForm();
-      renderAll();
-      toast('Student saved.');
-    }
-
-    function editStudent(id) {
-      const s = state.students.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById('stuEditId').value = s.id;
-      document.getElementById('stuFormTitle').textContent = 'Edit Student';
-      document.getElementById('stuName').value = s.name;
-      document.getElementById('stuMobile').value = s.mobile || '';
-      document.getElementById('stuEmergency').value = s.emergencyContact || '';
-      document.getElementById('stuAddress').value = s.address || '';
-      if (s.courseId) document.getElementById('stuCourseSel').value = s.courseId;
-      document.getElementById('stuTotalFee').value = s.fee || 0;
-      document.getElementById('stuPaid').value = s.paid || 0;
-      document.getElementById('stuStartDate').value = s.startDate || todayISO();
-    }
-
-    function deleteStudent(id) {
-      if (!confirm('Delete this student record?')) return;
-      state.students = state.students.filter(x => x.id !== id);
-      saveState();
-      renderAll();
-      toast('Student deleted.');
-    }
-
-    function resetStudentForm() {
-      document.getElementById('stuEditId').value = '';
-      document.getElementById('stuFormTitle').textContent = 'Academy Students & Installment Records';
-      document.getElementById('stuName').value = '';
-      document.getElementById('stuMobile').value = '';
-      document.getElementById('stuEmergency').value = '';
-      document.getElementById('stuAddress').value = '';
-      document.getElementById('stuPaid').value = '0';
-      document.getElementById('stuStartDate').value = todayISO();
-      onStuCourseChange();
-    }
-
-    function openStudentInstallmentModal(stuId) {
-      const s = state.students.find(x => x.id === stuId);
-      if (!s) return;
-      const due = Math.max(0, Number(s.fee || 0) - Number(s.paid || 0));
-      document.getElementById('ledgerActionTitle').textContent = `Fee Installment — ${s.name}`;
-      document.getElementById('ledgerActionBody').innerHTML = `
-        <div class="rules-box" style="margin-top:0;margin-bottom:10px;">
-          Course: <strong>${s.courseName}</strong> • Total Fee: <strong>₹${s.fee}</strong> • Paid: <strong>₹${s.paid}</strong> • Remaining Due: <strong>₹${due}</strong>
-        </div>
-        <div class="row">
-          <div class="col"><label>Installment Amount (₹) *</label><input type="number" id="siAmt" value="${due}" min="1" /></div>
-          <div class="col"><label>Mode</label><select id="siMode"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Card">Card</option></select></div>
-        </div>
-        <div style="margin-top:10px;"><button class="btn btn-maroon" onclick="recordStudentInstallment('${s.id}')">Add Fee Payment</button></div>
-        <h4 style="margin:12px 0 6px;color:var(--maroon-mid);">Fee Payment History</h4>
-        <table>
-          <thead><tr><th>Date</th><th>Mode</th><th>Amount (₹)</th></tr></thead>
-          <tbody>${(s.feePayments || []).length ? s.feePayments.map(p => `<tr><td>${formatDMY(p.date)}</td><td>${p.mode}</td><td>₹${p.amount}</td></tr>`).join('') : '<tr><td colspan="3">No installments recorded yet.</td></tr>'}</tbody>
-        </table>
-      `;
-      document.getElementById('ledgerActionModal').classList.remove('hidden');
-    }
-
-    function recordStudentInstallment(stuId) {
-      const s = state.students.find(x => x.id === stuId);
-      if (!s) return;
-      const amount = Number(document.getElementById('siAmt').value) || 0;
-      const mode = document.getElementById('siMode').value;
-      if (amount <= 0) return toast('Enter valid amount.');
-      s.paid = Number(s.paid || 0) + amount;
-      s.feePayments = s.feePayments || [];
-      s.feePayments.push({ date: todayISO(), amount, mode });
-      saveState();
-      renderAll();
-      openStudentInstallmentModal(stuId);
-      toast('Student fee installment recorded.');
-    }
-
-    /* COURSES (Add / Edit / Delete) */
-    function saveCourse() {
-      const name = document.getElementById('crsName').value.trim();
-      const fee = Math.max(0, Number(document.getElementById('crsFee').value) || 0);
-      const months = Math.max(1, Number(document.getElementById('crsMonths').value) || 1);
-      const editId = document.getElementById('crsEditId').value;
-      if (!name) return toast('Enter course name.');
-      if (editId) {
-        const c = state.courses.find(x => x.id === editId);
-        if (c) Object.assign(c, { name, fee, months });
-      } else {
-        state.courses.push({ id: 'CRS-' + Date.now(), name, fee, months });
-      }
-      saveState();
-      resetCourseForm();
-      renderAll();
-      toast('Course saved.');
-    }
-
-    function editCourse(id) {
-      const c = state.courses.find(x => x.id === id);
-      if (!c) return;
-      document.getElementById('crsEditId').value = c.id;
-      document.getElementById('crsFormTitle').textContent = 'Edit Academy Course';
-      document.getElementById('crsName').value = c.name;
-      document.getElementById('crsFee').value = c.fee;
-      document.getElementById('crsMonths').value = c.months;
-    }
-
-    function deleteCourse(id) {
-      if (!confirm('Delete this course?')) return;
-      state.courses = state.courses.filter(x => x.id !== id);
-      saveState();
-      renderAll();
-      toast('Course deleted.');
-    }
-
-    function resetCourseForm() {
-      document.getElementById('crsEditId').value = '';
-      document.getElementById('crsFormTitle').textContent = 'Add / Edit Academy Course';
-      document.getElementById('crsName').value = '';
-      document.getElementById('crsFee').value = '20000';
-      document.getElementById('crsMonths').value = '3';
-    }
-
-    function renderStaffStudentsCourses() {
-      document.getElementById('staffTbody').innerHTML = state.staff.length
-        ? state.staff.map(s => {
-            const st = getStaffCurrentMonthStats(s);
-            return `
-              <tr>
-                <td><strong>${s.name}</strong></td>
-                <td>${s.mobile || '—'}<br/><small>Emg: ${s.emergencyContact || '—'}</small></td>
-                <td>${s.address || '—'}</td>
-                <td class="num">₹${Number(s.salary || 0).toLocaleString('en-IN')}</td>
-                <td class="num" style="color:var(--success);">₹${st.paidThisMonth.toLocaleString('en-IN')}</td>
-                <td class="num" style="color:var(--danger);"><strong>₹${st.pendingThisMonth.toLocaleString('en-IN')}</strong></td>
-                <td>
-                  <button class="btn btn-gold btn-sm write-control" onclick="openStaffPayoutModal('${s.id}')">Pay Salary</button>
-                  <button class="btn btn-outline btn-sm write-control" onclick="editStaff('${s.id}')">Edit</button>
-                  <button class="btn btn-danger btn-sm write-control" onclick="deleteStaff('${s.id}')">Del</button>
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No staff added yet.</td></tr>';
-
-      const sel = document.getElementById('stuCourseSel');
-      const prevVal = sel.value;
-      sel.innerHTML = state.courses.map(c => `<option value="${c.id}">${c.name} (₹${c.fee} • ${c.months}m)</option>`).join('');
-      if (prevVal) sel.value = prevVal;
-      if (!document.getElementById('stuEditId').value && state.courses.length && !document.getElementById('stuTotalFee').value) {
-        onStuCourseChange();
-      }
-
-      document.getElementById('studentsTbody').innerHTML = state.students.length
-        ? state.students.map(s => {
-            const due = Math.max(0, Number(s.fee || 0) - Number(s.paid || 0));
-            return `
-              <tr>
-                <td><strong>${s.name}</strong></td>
-                <td>${s.mobile || '—'}<br/><small>Emg: ${s.emergencyContact || '—'}</small></td>
-                <td>${s.address || '—'}</td>
-                <td>${s.courseName || '—'}<br/><small>Ends: ${formatDMY(s.endDate)}</small></td>
-                <td class="num">₹${Number(s.fee || 0).toLocaleString('en-IN')}</td>
-                <td class="num" style="color:var(--success);">₹${Number(s.paid || 0).toLocaleString('en-IN')}</td>
-                <td class="num" style="color:var(--danger);"><strong>₹${due.toLocaleString('en-IN')}</strong></td>
-                <td>
-                  <button class="btn btn-gold btn-sm write-control" onclick="openStudentInstallmentModal('${s.id}')">+ Fee</button>
-                  <button class="btn btn-outline btn-sm write-control" onclick="editStudent('${s.id}')">Edit</button>
-                  <button class="btn btn-danger btn-sm write-control" onclick="deleteStudent('${s.id}')">Del</button>
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : '<tr><td colspan="8" style="text-align:center;color:var(--muted);">No students added yet.</td></tr>';
-
-      document.getElementById('coursesTbody').innerHTML = state.courses.map(c => `
+      document.getElementById('reportsInvoicesTbody').innerHTML = state.invoices.slice().reverse().map(i => `
         <tr>
-          <td><strong>${c.name}</strong></td>
-          <td class="num">₹${Number(c.fee).toLocaleString('en-IN')}</td>
-          <td>${c.months} Months</td>
-          <td>
-            <button class="btn btn-outline btn-sm write-control" onclick="editCourse('${c.id}')">Edit</button>
-            <button class="btn btn-danger btn-sm write-control" onclick="deleteCourse('${c.id}')">Delete</button>
-          </td>
+          <td><strong>${i.invoiceNo}</strong></td>
+          <td>${formatDMY(i.date)}</td>
+          <td>${i.customerName}</td>
+          <td>${tierBadge(i.membershipTier)}</td>
+          <td>${i.lines.map(l => l.name).join(', ')}</td>
+          <td>₹${i.totalAmount}</td>
+          <td>₹${i.paidAmount}</td>
+          <td><button class="btn btn-outline btn-sm" onclick="openSavedBill('${i.invoiceNo}')">View</button></td>
         </tr>
       `).join('');
     }
 
-    /* ---------------- AI SEO ADVISOR ---------------- */
-    function runSocialAudit(mode) {
-      const fb = document.getElementById('seoFb').value.trim() || 'Facebook Page';
-      const ig = document.getElementById('seoIg').value.trim() || 'Instagram';
-      const wa = document.getElementById('seoWa').value.trim() || '9588523830';
-      const gbp = document.getElementById('seoGbp').value.trim() || 'THE VELVET TRESS, PhoneX Mall, Rewari';
-      const box = document.getElementById('seoOutputBox');
-
-      if (mode === 'audit') {
-        box.innerHTML = `
-          <h4>Social &amp; GBP Growth Checklist (${gbp})</h4>
-          <ul>
-            <li><strong>Google Business Profile (GBP):</strong> Post weekly Bridal Makeup &amp; Facial offers with "Book Now" button linked to WhatsApp (${wa}) and ask every happy client for a 5-star Rewari review.</li>
-            <li><strong>Instagram (${ig}):</strong> Pin 3 reels at the top (1. Bridal Transformation, 2. GOLD ALFA ₹3,000 → ₹6,500 Offer, 3. Academy Student Hands-On Training).</li>
-            <li><strong>Facebook (${fb}):</strong> Cross-post Instagram reels and add direct WhatsApp click-to-chat button on your cover banner.</li>
-            <li><strong>WhatsApp Business (${wa}):</strong> Set Greeting Message, Quick Replies for Bridal Packages &amp; GOLD ALFA Membership, and update Catalog items with clear pricing.</li>
-          </ul>
-        `;
-      } else if (mode === 'video') {
-        box.innerHTML = `
-          <h4>Ready-to-Shoot Booking Video &amp; Reel Scripts (15–25 Seconds)</h4>
-          <ul>
-            <li><strong>Video 1 — Bridal Multi-Day Package Booking:</strong><br/><em>Hook (0-3s):</em> "Getting married in Rewari? Watch how we prep your glow 5 days before your wedding!"<br/><em>Body (4-15s):</em> Show Body Wax (-5d), Pedicure (-3d), Bridal Facial (-2d), and HD Bridal Makeup (Wedding Day) at THE VELVET TRESS, PhoneX Mall.<br/><em>CTA (16-20s):</em> "Lock your bridal date &amp; advance discount today — WhatsApp ${wa}!"</li>
-            <li><strong>Video 2 — GOLD ALFA Membership Offer:</strong><br/><em>Hook (0-3s):</em> "Turn ₹3,000 into ₹6,500 salon beauty value in Rewari!"<br/><em>Body (4-15s):</em> Highlight hair, skin &amp; nail services usable across 10 months with priority booking.<br/><em>CTA:</em> "Visit PhoneX Mall, Rewari or message ${wa} to activate GOLD ALFA."</li>
-          </ul>
-        `;
-      } else {
-        box.innerHTML = `
-          <h4>Weekly GBP &amp; Social Media Stay-Updated Plan</h4>
-          <ul>
-            <li><strong>Monday (GBP Update):</strong> Upload 2 fresh salon photos + "Pre-Bridal &amp; Party Makeup Slots Open This Week in Rewari".</li>
-            <li><strong>Wednesday (Instagram Reel):</strong> Before/after hair spa or bridal eye makeup transition with trending audio.</li>
-            <li><strong>Friday (WhatsApp Status Broadcast):</strong> Weekend glow package &amp; student academy enrollment reminder.</li>
-            <li><strong>Sunday (Review Drive):</strong> Share direct GBP review link on WhatsApp after final bridal or membership bills.</li>
-          </ul>
-        `;
-      }
+    /* ---------------- STAFF, STUDENTS & COURSES (v2.9.2 MULTIPLE PAYMENTS) ---------------- */
+    function openExpenseModal() { document.getElementById('expenseModal').classList.remove('hidden'); }
+    function saveExpense() {
+      const desc = document.getElementById('expDesc').value.trim();
+      const amount = Number(document.getElementById('expAmt').value) || 0;
+      const mode = document.getElementById('expMode').value;
+      if (!desc || amount <= 0) return toast('Enter description and amount.');
+      state.expenses.push({ id: 'EXP-' + Date.now(), date: todayISO(), desc, amount, mode });
+      saveState();
+      document.getElementById('expenseModal').classList.add('hidden');
+      renderAll();
+      toast('Expenditure saved.');
     }
 
-    /* ---------------- SYNC & BACKUP (v2.9.2 ENGINE INTACT) ---------------- */
+    function addStaff() {
+      const name = document.getElementById('stfName').value.trim();
+      if (!name) return toast('Enter staff name.');
+      state.staff.push({
+        id: 'STF-' + Date.now(),
+        name,
+        mobile: document.getElementById('stfMobile').value.trim(),
+        emergencyContact: document.getElementById('stfEmergency').value.trim(),
+        address: document.getElementById('stfAddress').value.trim(),
+        doj: document.getElementById('stfDoj').value || todayISO(),
+        salary: Number(document.getElementById('stfSalary').value) || 0,
+        salaryPayments: [],
+        monthlyTargets: {},
+        settledMonths: {}
+      });
+      saveState();
+      document.getElementById('stfName').value = '';
+      renderAll();
+      toast('Staff saved.');
+    }
+
+    function onSalaryStaffOrMonthChange() {
+      const st = state.staff.find(s => s.id === document.getElementById('spStaffSel').value);
+      const ym = document.getElementById('spMonth').value || currentYM();
+      const box = document.getElementById('spMonthSummary');
+      if (!st) { box.innerHTML = 'Add staff first to record monthly salary payments.'; return; }
+      st.monthlyTargets = st.monthlyTargets || {};
+      st.settledMonths = st.settledMonths || {};
+      st.salaryPayments = st.salaryPayments || {};
+      const target = st.monthlyTargets[ym] !== undefined ? Number(st.monthlyTargets[ym]) : Number(st.salary || 0);
+      document.getElementById('spTarget').value = target;
+      const list = Array.isArray(st.salaryPayments) ? st.salaryPayments.filter(p => p.month === ym) : [];
+      const paid = list.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const rem = Math.max(0, target - paid);
+      document.getElementById('spAmount').value = rem;
+      const settled = !!st.settledMonths[ym];
+      box.innerHTML = `
+        <strong>${st.name} (${ym}):</strong> Monthly Target ₹${target} • Paid ₹${paid} • Remaining ₹${rem} •
+        Status: ${settled ? '<span class="badge b-ok">Settled / Final Paid</span>' : '<span class="badge b-gold">Open</span>'}
+        ${list.length ? '<ul>' + list.map(p => `<li>${formatDMY(p.date)}: ₹${p.amount} (${p.mode}) ${p.isFinal ? '[Final]' : '[Part]'}</li>`).join('') + '</ul>' : ''}
+      `;
+    }
+
+    function addStaffSalaryPayment(forceFinal) {
+      const st = state.staff.find(s => s.id === document.getElementById('spStaffSel').value);
+      if (!st) return toast('Select a staff member.');
+      const ym = document.getElementById('spMonth').value || currentYM();
+      const target = Math.max(0, Number(document.getElementById('spTarget').value) || 0);
+      const amount = Math.max(0, Number(document.getElementById('spAmount').value) || 0);
+      const mode = document.getElementById('spMode').value;
+      const isFinal = forceFinal || document.getElementById('spFinalFlag').value === 'YES';
+      if (amount <= 0 && !isFinal) return toast('Enter payout amount.');
+
+      st.monthlyTargets = st.monthlyTargets || {};
+      st.settledMonths = st.settledMonths || {};
+      if (!Array.isArray(st.salaryPayments)) st.salaryPayments = [];
+      st.monthlyTargets[ym] = target;
+      if (amount > 0) {
+        st.salaryPayments.push({ date: todayISO(), month: ym, amount, mode, isFinal });
+      }
+      if (isFinal) st.settledMonths[ym] = true;
+      saveState();
+      renderAll();
+      onSalaryStaffOrMonthChange();
+      toast(isFinal ? `Month ${ym} settled as Final Payment!` : 'Salary payment added.');
+    }
+
+    function saveCourse() {
+      const name = document.getElementById('crsName').value.trim();
+      const fee = Number(document.getElementById('crsFee').value) || 0;
+      const months = Number(document.getElementById('crsMonths').value) || 1;
+      const editId = document.getElementById('crsEditId').value;
+      if (!name) return;
+      if (editId) {
+        const c = state.courses.find(x => x.id === editId);
+        if (c) {
+          const old = c.name;
+          c.name = name; c.fee = fee; c.months = months;
+          state.students.forEach(s => { if (s.courseName === old) { s.courseName = name; s.fee = fee; s.endDate = addMonthsISO(s.startDate, months); } });
+        }
+      } else {
+        state.courses.push({ id: 'CRS-' + Date.now(), name, fee, months });
+      }
+      document.getElementById('crsEditId').value = '';
+      document.getElementById('crsName').value = '';
+      saveState();
+      renderAll();
+    }
+
+    function addStudent() {
+      const name = document.getElementById('stuName').value.trim();
+      const crs = state.courses.find(c => c.id === document.getElementById('stuCourseSel').value);
+      if (!name) return toast('Enter student name.');
+      const startDate = document.getElementById('stuStart').value || todayISO();
+      const paid = Number(document.getElementById('stuPaid').value) || 0;
+      state.students.push({
+        id: 'STU-' + Date.now(),
+        name,
+        mobile: document.getElementById('stuMobile').value.trim(),
+        emergencyContact: document.getElementById('stuEmergency').value.trim(),
+        address: document.getElementById('stuAddress').value.trim(),
+        courseName: crs ? crs.name : '',
+        fee: crs ? crs.fee : 0,
+        paid,
+        startDate,
+        endDate: addMonthsISO(startDate, crs ? crs.months : 3),
+        feePayments: paid > 0 ? [{ date: startDate, amount: paid, mode: 'UPI', note: 'Initial Fee' }] : []
+      });
+      saveState();
+      document.getElementById('stuName').value = '';
+      renderAll();
+      toast('Student saved.');
+    }
+
+    function addStudentFeeInstallment() {
+      const st = state.students.find(s => s.id === document.getElementById('sfStudentSel').value);
+      if (!st) return toast('Select a student.');
+      const amount = Number(document.getElementById('sfAmount').value) || 0;
+      const mode = document.getElementById('sfMode').value;
+      const note = document.getElementById('sfNote').value.trim() || 'Installment';
+      if (amount <= 0) return toast('Enter installment amount.');
+      st.paid = Number(st.paid || 0) + amount;
+      st.feePayments = st.feePayments || [];
+      st.feePayments.push({ date: todayISO(), amount, mode, note });
+      document.getElementById('sfAmount').value = '';
+      document.getElementById('sfNote').value = '';
+      saveState();
+      renderAll();
+      renderStudentFeeHistory();
+      toast('Student fee installment recorded.');
+    }
+
+    function renderStudentFeeHistory() {
+      const st = state.students.find(s => s.id === document.getElementById('sfStudentSel').value);
+      const box = document.getElementById('sfHistoryBox');
+      if (!st) { box.innerHTML = 'Add a student to track fee installments.'; return; }
+      const due = Math.max(0, Number(st.fee || 0) - Number(st.paid || 0));
+      const list = st.feePayments || [];
+      box.innerHTML = `
+        <strong>${st.name} (${st.courseName}):</strong> Total ₹${st.fee} • Paid ₹${st.paid} • Remaining ₹${due}
+        ${list.length ? '<ul>' + list.map(p => `<li>${formatDMY(p.date)}: ₹${p.amount} (${p.mode}) — ${p.note}</li>`).join('') + '</ul>' : ''}
+      `;
+    }
+
+    function renderStaffStudentsCourses() {
+      document.getElementById('spStaffSel').innerHTML = state.staff.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      document.getElementById('staffUl').innerHTML = state.staff.map(s => `<li><strong>${s.name}</strong> (${s.mobile || '—'}) • Package ₹${s.salary}</li>`).join('');
+      onSalaryStaffOrMonthChange();
+
+      document.getElementById('stuCourseSel').innerHTML = state.courses.map(c => `<option value="${c.id}">${c.name} (₹${c.fee})</option>`).join('');
+      document.getElementById('sfStudentSel').innerHTML = state.students.map(s => `<option value="${s.id}">${s.name} (${s.courseName})</option>`).join('');
+      document.getElementById('studentUl').innerHTML = state.students.map(s => `<li><strong>${s.name}</strong> — ${s.courseName} (Paid ₹${s.paid} / Due ₹${Math.max(0, s.fee - s.paid)})</li>`).join('');
+      renderStudentFeeHistory();
+
+      document.getElementById('courseUl').innerHTML = state.courses.map(c => `<li><strong>${c.name}</strong> — ₹${c.fee} (${c.months}m) <button class="btn btn-outline btn-sm" onclick="document.getElementById('crsEditId').value='${c.id}';document.getElementById('crsName').value='${c.name}';document.getElementById('crsFee').value='${c.fee}';document.getElementById('crsMonths').value='${c.months}'">Edit</button></li>`).join('');
+    }
+
+    /* ---------------- AI SEO, SYNC & SETTINGS ---------------- */
+    function generateSeoHooks() {
+      document.getElementById('seoOutputBox').innerHTML = `
+        <h4>Rewari Salon &amp; Bridal Reel Hooks</h4>
+        <ul>
+          <li><strong>Bridal Hook:</strong> "Bride-to-be in Rewari? Book your pre-bridal glow at THE VELVET TRESS, PhoneX Mall!"</li>
+          <li><strong>Membership Hook:</strong> "Unlock luxury salon care &amp; wallet perks at PhoneX Mall, Rewari."</li>
+        </ul>
+      `;
+    }
+
     async function syncToCloud(backup) {
       if (!state.settings.scriptUrl) return toast('Enter Apps Script URL in Settings first.');
       try {
@@ -3543,7 +2272,7 @@
         state.lastSync = new Date().toLocaleString('en-IN');
         if (backup) state.lastBackup = state.lastSync;
         saveState();
-        toast(backup ? 'Synced to Google Sheet + Rolling Drive Backup.' : 'Synced to Google Sheet.');
+        toast('Sync sent.');
       } catch (e) { toast('Sync error: ' + e.message); }
     }
 
@@ -3556,9 +2285,7 @@
           state = Object.assign(defaultState(), data.payload);
           saveState();
           renderAll();
-          toast('Snapshot pulled from cloud.');
-        } else {
-          toast('No snapshot returned.');
+          toast('Snapshot pulled.');
         }
       } catch (e) { toast('Pull error: ' + e.message); }
     }
@@ -3569,11 +2296,10 @@
       const data = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' }));
-      a.download = `THE_VELVET_TRESS_${todayISO()}.vtenc`;
+      a.download = `THE_VELVET_TRESS_v2.9.2_${todayISO()}.vtenc`;
       a.click();
       state.lastBackup = new Date().toLocaleString('en-IN');
       saveState();
-      toast('Encrypted .vtenc backup downloaded.');
     }
 
     function restoreLocalBackup(ev) {
@@ -3588,13 +2314,12 @@
           applyBranding();
           applyDeviceRole();
           renderAll();
-          toast('Backup restored successfully.');
+          toast('Backup restored.');
         } catch (e) { toast('Invalid backup file.'); }
       };
       r.readAsText(f);
     }
 
-    /* ---------------- SETTINGS & BRANDING ---------------- */
     function handleBrandFile(ev, kind) {
       const f = ev.target.files[0];
       if (!f) return;
@@ -3604,23 +2329,23 @@
         if (kind === 'sig') state.settings.signatureDataUrl = r.result;
         saveState();
         applyBranding();
-        toast(kind === 'logo' ? 'Salon logo updated in Settings & Branding.' : 'Signature updated.');
+        toast('Updated.');
       };
       r.readAsDataURL(f);
     }
 
     function saveSettings() {
-      state.settings.salonName = document.getElementById('setSalon').value.trim() || 'THE VELVET TRESS';
+      state.settings.salonName = document.getElementById('setSalon').value.trim() || 'The Velvet Tress';
       state.settings.branchName = document.getElementById('setBranch').value.trim() || 'PhoneX Mall Rewari';
       state.settings.ownerName = document.getElementById('setOwner').value.trim() || 'Mukesh Kumari';
       state.settings.phone = document.getElementById('setPhone').value.trim() || '9588523830';
       state.settings.scriptUrl = document.getElementById('setScriptUrl').value.trim();
       state.settings.apiPin = document.getElementById('setApiPin').value.trim();
-      const newPin = document.getElementById('setUnlockPin').value.trim();
-      if (newPin.length >= 4) state.settings.pin = newPin;
+      state.settings.deviceRole = document.getElementById('setDeviceRole').value;
       saveState();
       applyBranding();
-      toast('Settings & Branding saved.');
+      applyDeviceRole();
+      toast('Settings saved.');
     }
   </script>
 </body>
