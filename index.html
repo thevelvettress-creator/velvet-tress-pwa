@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.2</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.3</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -123,6 +123,7 @@
     .pill-paid { background: var(--green-bg); color: var(--green); }
     .pill-partial { background: var(--amber-bg); color: var(--amber); }
     .pill-GOLD { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .pill-GOLD_ALPHA { background: #fde68a; color: #78350f; border: 1px solid #d97706; }
     .pill-PLATINUM { background: #e2e8f0; color: #1e293b; border: 1px solid #94a3b8; }
     .pill-DIAMOND { background: #fce7f3; color: #9d174d; border: 1px solid #f472b6; }
     .pill-NONE { background: #f3f4f6; color: #4b5563; }
@@ -147,7 +148,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.2</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.3</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -271,9 +272,9 @@
             <div class="kpi-card clickable" onclick="openMembershipListModal('GOLD')">
               <div class="kpi-icon">🏅</div>
               <div>
-                <div class="kpi-label">Gold Membership</div>
+                <div class="kpi-label">Gold / ALPHA</div>
                 <div class="kpi-value" id="kpiGoldMembers">0</div>
-                <div class="kpi-note">Tap to view Gold members</div>
+                <div class="kpi-note">Tap to view Gold &amp; Gold Alpha members</div>
               </div>
             </div>
             <div class="kpi-card">
@@ -520,6 +521,7 @@
                 <div style="font-size:0.78rem;font-weight:700;color:var(--maroon);margin-bottom:6px;">Free Service Count for Members (10 Months Validity — 0 = Paid Service)</div>
                 <div class="form-grid" style="margin-bottom:0;">
                   <div><label>GOLD Free Times</label><input type="number" id="spFreeGold" min="0" value="0" /></div>
+                  <div><label>GOLD ALPHA Free Times</label><input type="number" id="spFreeGoldAlpha" min="0" value="0" /></div>
                   <div><label>PLATINUM Free Times</label><input type="number" id="spFreePlat" min="0" value="0" /></div>
                   <div><label>DIAMOND Free Times</label><input type="number" id="spFreeDia" min="0" value="0" /></div>
                 </div>
@@ -540,7 +542,7 @@
             <div class="panel-header"><span>Available Services, Products & Free Quotas</span></div>
             <div class="panel-body table-wrap">
               <table>
-                <thead><tr><th>Sl no.</th><th>Name</th><th>Service / Product</th><th>Rate</th><th>Free Quota (G / P / D)</th><th>Stock</th><th></th></tr></thead>
+                <thead><tr><th>Sl no.</th><th>Name</th><th>Service / Product</th><th>Rate</th><th>Free Quota (G / GA / P / D)</th><th>Stock</th><th></th></tr></thead>
                 <tbody id="spListBody"></tbody>
               </table>
             </div>
@@ -580,6 +582,7 @@
                   <select id="custInitTier" onchange="onCustInitTierChange()">
                     <option value="NONE">Non-Member</option>
                     <option value="GOLD">GOLD (Min ₹3,000 | Threshold ₹5,000)</option>
+                    <option value="GOLD_ALPHA">GOLD ALPHA (Min ₹3,000 | Wallet ₹6,500 | Threshold ₹5,000)</option>
                     <option value="PLATINUM">PLATINUM (Min ₹5,000 | Wallet ₹14,000 | Threshold ₹10,000)</option>
                     <option value="DIAMOND">DIAMOND (Min ₹5,000 | Wallet ₹30,000 | Threshold ₹20,000)</option>
                   </select>
@@ -647,6 +650,7 @@
                 <label>Membership Tier</label>
                 <select id="memPlanSelect" onchange="onMemPlanSelectChange()">
                   <option value="GOLD">GOLD (Min ₹3,000 | Wallet = Deposit | Threshold ₹5,000 | 10M)</option>
+                  <option value="GOLD_ALPHA">GOLD ALPHA (Min ₹3,000 | Wallet ₹6,500 | Threshold ₹5,000 | Lifetime Wallet)</option>
                   <option value="PLATINUM">PLATINUM (Min ₹5,000 | Wallet ₹14,000 | Threshold ₹10,000 | Lifetime Wallet)</option>
                   <option value="DIAMOND">DIAMOND (Min ₹5,000 | Wallet ₹30,000 | Threshold ₹20,000 | Lifetime Wallet)</option>
                 </select>
@@ -676,7 +680,7 @@
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
               <button type="button" class="btn btn-maroon write-control" onclick="enrollNewMembership()">Enroll New Membership</button>
               <button type="button" class="btn btn-gold write-control" id="btnSaveMemEdits" onclick="saveEditedMembership()" style="display:none;">Save Membership Edits</button>
-              <button type="button" class="btn btn-outline write-control" onclick="renewPlatinumOrDiamond()">Renew PLATINUM / DIAMOND (₹5,000+)</button>
+              <button type="button" class="btn btn-outline write-control" onclick="renewPlatinumOrDiamond()">Renew GOLD ALPHA / PLATINUM / DIAMOND</button>
               <button type="button" class="btn btn-danger write-control" onclick="closeExpiredGoldMembership()">Close Expired GOLD</button>
             </div>
           </div>
@@ -1070,7 +1074,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.2</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.3</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1192,8 +1196,8 @@
     function todayIso() { return new Date().toISOString().slice(0, 10); }
     function addMonthsIso(isoStr, months) { const d = isoStr ? new Date(isoStr + 'T00:00:00') : new Date(); d.setMonth(d.getMonth() + Number(months || 0)); return d.toISOString().slice(0, 10); }
     function getNextCalendarMonthInfo() { const now = new Date(); const nm = (now.getMonth() + 1) % 12; const ny = now.getMonth() === 11 ? now.getFullYear() + 1 : now.getFullYear(); const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return { prefix: `${ny}-${String(nm+1).padStart(2,'0')}`, label: `${mNames[nm]} ${ny}` }; }
-    function buildQuotasFromCatalogue(tier) { const q = {}; for (const item of state.catalogue) { if (item.type !== 'Service') continue; const cnt = tier === 'GOLD' ? (Number(item.freeGold) || 0) : tier === 'PLATINUM' ? (Number(item.freePlatinum) || 0) : tier === 'DIAMOND' ? (Number(item.freeDiamond) || 0) : 0; if (cnt > 0) q[item.name] = cnt; } return q; }
-    function isWalletActive(m) { if (!m || m.closed) return false; if (m.tier === 'PLATINUM' || m.tier === 'DIAMOND') return true; return m.expiryDate ? new Date() <= new Date(m.expiryDate + 'T23:59:59') : false; }
+    function buildQuotasFromCatalogue(tier) { const q = {}; for (const item of state.catalogue) { if (item.type !== 'Service') continue; const cnt = tier === 'GOLD' ? (Number(item.freeGold) || 0) : tier === 'GOLD_ALPHA' ? (Number(item.freeGoldAlpha) || 0) : tier === 'PLATINUM' ? (Number(item.freePlatinum) || 0) : tier === 'DIAMOND' ? (Number(item.freeDiamond) || 0) : 0; if (cnt > 0) q[item.name] = cnt; } return q; }
+    function isWalletActive(m) { if (!m || m.closed) return false; if (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') return true; return m.expiryDate ? new Date() <= new Date(m.expiryDate + 'T23:59:59') : false; }
     function areFreeServicesValid(m) { if (!m || m.closed || !m.expiryDate) return false; return new Date() <= new Date(m.expiryDate + 'T23:59:59'); }
 
     /* ================= CASH IN HAND ENGINE ================= */
@@ -1437,7 +1441,10 @@
       const activeMembers = state.customers.filter(c => c.membership && !c.membership.closed);
       let list = activeMembers;
       let title = `All Active Members (${activeMembers.length})`;
-      if (filterType === 'GOLD' || filterType === 'PLATINUM' || filterType === 'DIAMOND') {
+      if (filterType === 'GOLD') {
+        list = activeMembers.filter(c => c.membership.tier === 'GOLD' || c.membership.tier === 'GOLD_ALPHA');
+        title = `Gold & Gold Alpha Members (${list.length})`;
+      } else if (filterType === 'PLATINUM' || filterType === 'DIAMOND') {
         list = activeMembers.filter(c => c.membership.tier === filterType);
         title = `${filterType} Membership Members (${list.length})`;
       } else if (filterType === 'EXPIRING') {
@@ -2664,6 +2671,7 @@
       document.getElementById('spCategory').value = item.category || 'Salon & Care';
       document.getElementById('spDisc').value = item.discPct || 0;
       document.getElementById('spFreeGold').value = item.freeGold || 0;
+      if (document.getElementById('spFreeGoldAlpha')) document.getElementById('spFreeGoldAlpha').value = item.freeGoldAlpha || 0;
       document.getElementById('spFreePlat').value = item.freePlatinum || 0;
       document.getElementById('spFreeDia').value = item.freeDiamond || 0;
       document.getElementById('spStockQty').value = item.stockQty || 0;
@@ -2685,7 +2693,7 @@
       let code = document.getElementById('spCode').value.trim().toUpperCase();
       if (!code) code = `${type === 'Package' ? 'VT-PKG' : (type === 'Service' ? 'VT-1' : 'VT-2')}${10 + state.catalogue.length}`; else if (!code.startsWith('VT-')) code = 'VT-' + code.replace(/^VT-?/i, '');
       const category = document.getElementById('spCategory').value.trim() || (type === 'Package' ? 'Package' : (type === 'Service' ? 'Service' : 'Product')), discPct = Math.min(100, Math.max(0, Number(document.getElementById('spDisc').value) || 0));
-      const freeGold = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeGold').value) || 0) : 0, freePlatinum = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreePlat').value) || 0) : 0, freeDiamond = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeDia').value) || 0) : 0;
+      const freeGold = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeGold').value) || 0) : 0, freeGoldAlpha = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeGoldAlpha')?.value) || 0) : 0, freePlatinum = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreePlat').value) || 0) : 0, freeDiamond = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeDia').value) || 0) : 0;
       const stockQty = Math.max(0, Number(document.getElementById('spStockQty').value) || 0), minStock = Math.max(0, Number(document.getElementById('spMinStock').value) || 0), cost = Math.max(0, Number(document.getElementById('spCost').value) || 0);
       let packageSchedule = [];
       if (type === 'Package') {
@@ -2697,11 +2705,11 @@
         });
       }
       if (!name || rate <= 0) return toast('Enter name and rate.');
-      const item = { code, name, type, category, rate, discPct, freeGold, freePlatinum, freeDiamond, packageSchedule, active: true, cost: type === 'Product' ? cost : 0, stockQty: type === 'Product' ? stockQty : 0, minStock: type === 'Product' ? minStock : 0 };
+      const item = { code, name, type, category, rate, discPct, freeGold, freeGoldAlpha, freePlatinum, freeDiamond, packageSchedule, active: true, cost: type === 'Product' ? cost : 0, stockQty: type === 'Product' ? stockQty : 0, minStock: type === 'Product' ? minStock : 0 };
       const idx = state.catalogue.findIndex(x => x.code === code); if (idx >= 0) state.catalogue[idx] = item; else state.catalogue.push(item);
       await dbPut('catalogue', item); await addAudit('SP_SAVE', `Saved ${type}: ${name} (${code})`);
       document.getElementById('spName').value = ''; document.getElementById('spCode').value = ''; document.getElementById('spRate').value = '';
-      document.getElementById('spFreeGold').value = 0; document.getElementById('spFreePlat').value = 0; document.getElementById('spFreeDia').value = 0;
+      document.getElementById('spFreeGold').value = 0; if (document.getElementById('spFreeGoldAlpha')) document.getElementById('spFreeGoldAlpha').value = 0; document.getElementById('spFreePlat').value = 0; document.getElementById('spFreeDia').value = 0;
       if (document.getElementById('spPkgScheduleBody')) document.getElementById('spPkgScheduleBody').innerHTML = '';
       toggleSpTypeFields();
       refreshAll(); await queueOrAutoSync(); toast(`${type} "${name}" saved!`);
@@ -2737,15 +2745,15 @@
       } catch (e) { toast('Could not parse upload file.'); }
     }
 
-    function onCustInitTierChange() { const tier = document.getElementById('custInitTier').value, box = document.getElementById('custInitMemBox'); if (tier === 'NONE') box.style.display = 'none'; else { box.style.display = 'block'; document.getElementById('custInitDeposit').value = tier === 'GOLD' ? 3000 : 5000; const start = todayIso(); document.getElementById('custInitStartDate').value = start; document.getElementById('custInitExpiryDate').value = addMonthsIso(start, 10); } }
-    function buildMembershipObject(tier, deposit, startIso, expiryIso, existingNum) { const walletBalance = tier === 'GOLD' ? deposit : (tier === 'PLATINUM' ? 14000 : 30000), thresholdTarget = tier === 'GOLD' ? 5000 : (tier === 'PLATINUM' ? 10000 : 20000), memNum = existingNum || `VT-${tier.slice(0, 3)}-${100 + Math.floor(Math.random() * 899)}`; return { tier, number: memNum, startDateIso: startIso, expiryDate: expiryIso, closed: false, walletBalance, carryWallet: 0, thresholdTarget, thresholdProgress: deposit, serviceUseCounts: {}, freeServicesUsed: {}, quotas: buildQuotasFromCatalogue(tier) }; }
+    function onCustInitTierChange() { const tier = document.getElementById('custInitTier').value, box = document.getElementById('custInitMemBox'); if (tier === 'NONE') box.style.display = 'none'; else { box.style.display = 'block'; document.getElementById('custInitDeposit').value = (tier === 'GOLD' || tier === 'GOLD_ALPHA') ? 3000 : 5000; const start = todayIso(); document.getElementById('custInitStartDate').value = start; document.getElementById('custInitExpiryDate').value = addMonthsIso(start, 10); } }
+    function buildMembershipObject(tier, deposit, startIso, expiryIso, existingNum) { const walletBalance = tier === 'GOLD' ? deposit : (tier === 'GOLD_ALPHA' ? 6500 : (tier === 'PLATINUM' ? 14000 : 30000)), thresholdTarget = (tier === 'GOLD' || tier === 'GOLD_ALPHA') ? 5000 : (tier === 'PLATINUM' ? 10000 : 20000), prefix = tier === 'GOLD_ALPHA' ? 'GAL' : tier.slice(0, 3), memNum = existingNum || `VT-${prefix}-${100 + Math.floor(Math.random() * 899)}`; return { tier, number: memNum, startDateIso: startIso, expiryDate: expiryIso, closed: false, walletBalance, carryWallet: 0, thresholdTarget, thresholdProgress: deposit, serviceUseCounts: {}, freeServicesUsed: {}, quotas: buildQuotasFromCatalogue(tier) }; }
 
     async function saveCustomer() {
       if (!isPrimary()) return toast('Read-only device.');
       const editId = document.getElementById('custEditId').value, name = document.getElementById('custName').value.trim(), phone = document.getElementById('custPhone').value.trim(), address = document.getElementById('custAddress').value.trim();
       const initTier = document.getElementById('custInitTier').value, initDeposit = Math.max(0, Number(document.getElementById('custInitDeposit').value) || 0), initPayMode = document.getElementById('custInitPayMode').value || 'Cash';
       if (!name || !phone) return toast('Customer name and mobile number are mandatory.');
-      if (!editId && initTier !== 'NONE') { if (initTier === 'GOLD' && initDeposit < 3000) return toast('GOLD minimum deposit is ₹3,000.'); if ((initTier === 'PLATINUM' || initTier === 'DIAMOND') && initDeposit < 5000) return toast(`${initTier} minimum deposit is ₹5,000.`); }
+      if (!editId && initTier !== 'NONE') { if ((initTier === 'GOLD' || initTier === 'GOLD_ALPHA') && initDeposit < 3000) return toast(`${initTier.replace('_', ' ')} minimum deposit is ₹3,000.`); if ((initTier === 'PLATINUM' || initTier === 'DIAMOND') && initDeposit < 5000) return toast(`${initTier} minimum deposit is ₹5,000.`); }
       const dup = state.customers.find(c => c.phone === phone && c.id !== editId);
       if (dup && !confirm(`Mobile ${phone} already exists for "${dup.name}". Save anyway?`)) return;
       let c;
@@ -2791,12 +2799,12 @@
         editBox.style.display = 'block'; editBtn.style.display = 'inline-flex';
         document.getElementById('memEditWalletInput').value = (m.walletBalance || 0) + (m.carryWallet || 0);
         document.getElementById('memEditSpendInput').value = m.thresholdProgress || 0;
-        document.getElementById('memEditTargetInput').value = m.thresholdTarget || (m.tier === 'GOLD' ? 5000 : m.tier === 'PLATINUM' ? 10000 : 20000);
+        document.getElementById('memEditTargetInput').value = m.thresholdTarget || ((m.tier === 'GOLD' || m.tier === 'GOLD_ALPHA') ? 5000 : m.tier === 'PLATINUM' ? 10000 : 20000);
       } else { editBox.style.display = 'none'; editBtn.style.display = 'none'; document.getElementById('memStartDateInput').value = todayIso(); document.getElementById('memExpiryDateInput').value = addMonthsIso(todayIso(), 10); }
       renderMembershipView();
     }
 
-    function onMemPlanSelectChange() { const plan = document.getElementById('memPlanSelect').value; document.getElementById('memDepositInput').value = plan === 'GOLD' ? 3000 : 5000; }
+    function onMemPlanSelectChange() { const plan = document.getElementById('memPlanSelect').value; document.getElementById('memDepositInput').value = (plan === 'GOLD' || plan === 'GOLD_ALPHA') ? 3000 : 5000; }
     function autoSetMemExpiryFromStart() { const s = document.getElementById('memStartDateInput').value; if (s) document.getElementById('memExpiryDateInput').value = addMonthsIso(s, 10); }
 
     async function enrollNewMembership() {
@@ -2804,7 +2812,7 @@
       const c = state.customers.find(x => x.id === selectedMembershipCustomerId); if (!c) return toast('Search and select a customer first.');
       const plan = document.getElementById('memPlanSelect').value, deposit = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0), payMode = document.getElementById('memPayModeSelect').value || 'Cash';
       const startIso = document.getElementById('memStartDateInput').value || todayIso(), expiryIso = document.getElementById('memExpiryDateInput').value || addMonthsIso(startIso, 10);
-      if (plan === 'GOLD' && deposit < 3000) return toast('GOLD minimum deposit is ₹3,000.');
+      if ((plan === 'GOLD' || plan === 'GOLD_ALPHA') && deposit < 3000) return toast(`${plan.replace('_', ' ')} minimum deposit is ₹3,000.`);
       if ((plan === 'PLATINUM' || plan === 'DIAMOND') && deposit < 5000) return toast(`${plan} minimum deposit is ₹5,000.`);
       if (!confirm(`Confirm New ${plan} Membership Enrollment for ${c.name} with ₹${deposit} (${payMode})?`)) return;
       c.membership = buildMembershipObject(plan, deposit, startIso, expiryIso, null);
@@ -2826,9 +2834,10 @@
     async function renewPlatinumOrDiamond() {
       if (!isPrimary()) return toast('Read-only device.');
       const c = state.customers.find(x => x.id === selectedMembershipCustomerId); if (!c || !c.membership) return toast('Select a member first.');
-      const plan = document.getElementById('memPlanSelect').value; if (plan !== 'PLATINUM' && plan !== 'DIAMOND') return toast('GOLD is non-renewable.');
-      const pay = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0), payMode = document.getElementById('memPayModeSelect').value || 'Cash'; if (pay < 5000) return toast(`Minimum renewal is ₹5,000.`);
-      const oldMem = c.membership, carriedWallet = Math.max(0, oldMem.walletBalance || 0) + Math.max(0, oldMem.carryWallet || 0), newWallet = plan === 'PLATINUM' ? 14000 : 30000, newTarget = plan === 'PLATINUM' ? 10000 : 20000, startIso = todayIso(), expiryIso = addMonthsIso(startIso, 10);
+      const plan = document.getElementById('memPlanSelect').value; if (plan !== 'GOLD_ALPHA' && plan !== 'PLATINUM' && plan !== 'DIAMOND') return toast('GOLD is non-renewable.');
+      const minRenew = plan === 'GOLD_ALPHA' ? 3000 : 5000;
+      const pay = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0), payMode = document.getElementById('memPayModeSelect').value || 'Cash'; if (pay < minRenew) return toast(`Minimum renewal is ₹${minRenew.toLocaleString('en-IN')}.`);
+      const oldMem = c.membership, carriedWallet = Math.max(0, oldMem.walletBalance || 0) + Math.max(0, oldMem.carryWallet || 0), newWallet = plan === 'GOLD_ALPHA' ? 6500 : (plan === 'PLATINUM' ? 14000 : 30000), newTarget = plan === 'GOLD_ALPHA' ? 5000 : (plan === 'PLATINUM' ? 10000 : 20000), startIso = todayIso(), expiryIso = addMonthsIso(startIso, 10);
       if (!confirm(`Confirm ${plan} Renewal for ${c.name} with ₹${pay} (${payMode})?`)) return;
       c.membership = { tier: plan, number: oldMem.number, startDateIso: startIso, expiryDate: expiryIso, closed: false, walletBalance: newWallet, carryWallet: carriedWallet, thresholdTarget: newTarget, thresholdProgress: pay, serviceUseCounts: {}, freeServicesUsed: {}, quotas: buildQuotasFromCatalogue(plan) };
       c.totalSpend = (c.totalSpend || 0) + pay; c.fySpend = (c.fySpend || 0) + pay;
@@ -2851,7 +2860,7 @@
       const m = c.membership, wActive = isWalletActive(m), freeValid = areFreeServicesValid(m), totalWallet = (m.walletBalance || 0) + (m.carryWallet || 0);
       const walletValidityText = m.tier === 'GOLD' ? `10 Months (Expires ${m.expiryDate})` : 'LIFETIME VALIDITY';
       const usedMap = m.freeServicesUsed || {};
-      const freeLines = state.catalogue.filter(it => it.type === 'Service').map(it => { const allowed = m.tier === 'GOLD' ? (it.freeGold || 0) : (m.tier === 'PLATINUM' ? (it.freePlatinum || 0) : (it.freeDiamond || 0)); if (allowed <= 0) return null; const used = usedMap[it.name] || 0; const rem = freeValid ? Math.max(0, allowed - used) : 0; return `<span class="pill pill-${m.tier}" style="margin:2px 6px 2px 0;">${esc(it.name)}: ${rem}/${allowed} free left</span>`; }).filter(Boolean).join('') || 'None configured';
+      const freeLines = state.catalogue.filter(it => it.type === 'Service').map(it => { const allowed = m.tier === 'GOLD' ? (it.freeGold || 0) : (m.tier === 'GOLD_ALPHA' ? (it.freeGoldAlpha || 0) : (m.tier === 'PLATINUM' ? (it.freePlatinum || 0) : (it.freeDiamond || 0))); if (allowed <= 0) return null; const used = usedMap[it.name] || 0; const rem = freeValid ? Math.max(0, allowed - used) : 0; return `<span class="pill pill-${m.tier}" style="margin:2px 6px 2px 0;">${esc(it.name)}: ${rem}/${allowed} free left</span>`; }).filter(Boolean).join('') || 'None configured';
       card.style.display = 'block';
       body.innerHTML = `<div class="sum-row"><span>Member:</span><strong>${esc(c.name)} (${m.number})</strong></div><div class="sum-row"><span>Plan & Status:</span><strong>${m.tier} • ${m.closed ? 'CLOSED' : 'ACTIVE'}</strong></div><div class="sum-row"><span>Wallet Validity:</span><strong>${walletValidityText} (${wActive ? 'Active' : 'Expired'})</strong></div><div class="sum-row"><span>Remaining Wallet Balance:</span><strong>₹${totalWallet.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Cumulative Spend Threshold (Includes Deposit):</span><strong>₹${(m.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(m.thresholdTarget || 0).toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Free Services (10 Months Validity till ${m.expiryDate}):</span><div>${freeLines}</div></div>`;
     }
@@ -2889,7 +2898,7 @@
     function syncDiscountRuleForCurrentLine() {
       const c = getSelectedCustomerForInvoice(), m = (c && c.membership && !c.membership.closed) ? c.membership : null, lineType = document.getElementById('invTypeBadgeInput').value || 'Service', discInput = document.getElementById('invLineDiscInput'), hint = document.getElementById('discountRuleHint');
       if (!m) { discInput.disabled = false; hint.textContent = 'Rule (Non-Member): Individual discount % allowed on both Service and Product.'; }
-      else if (m.tier === 'PLATINUM' || m.tier === 'DIAMOND') { if (lineType === 'Service') { discInput.value = 0; discInput.disabled = true; hint.textContent = `Rule (${m.tier}): Free service quota auto-applies within 10 months; otherwise 0% service discount & wallet deducts before/after ₹${m.thresholdTarget}. Product discount allowed.`; } else { discInput.disabled = false; hint.textContent = `Rule (${m.tier}): Individual Product discount % allowed.`; } }
+      else if (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') { if (lineType === 'Service') { discInput.value = 0; discInput.disabled = true; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Free service quota auto-applies within 10 months; otherwise 0% service discount & wallet deducts before/after ₹${m.thresholdTarget}. Product discount allowed.`; } else { discInput.disabled = false; hint.textContent = `Rule (${m.tier.replace('_', ' ')}): Individual Product discount % allowed.`; } }
       else if (m.tier === 'GOLD') { if (lineType === 'Service') { discInput.value = 0; discInput.disabled = true; hint.textContent = 'Rule (GOLD): Free service quota auto-applies within 10 months; then 10% 1st use + 5% per repeat on same service (new service starts at 10%). Wallet deducts only after ₹5,000 spend threshold.'; } else { discInput.disabled = false; hint.textContent = 'Rule (GOLD): Individual Product discount % allowed.'; } }
     }
 
@@ -2909,7 +2918,7 @@
       state.billLines.splice(idx, 1);
       renderBillLines();
     }
-    function getAllowedFreeCountForItem(tier, itemName) { const cat = state.catalogue.find(x => x.type === 'Service' && x.name.toLowerCase() === itemName.toLowerCase()); if (!cat) return 0; return tier === 'GOLD' ? (Number(cat.freeGold) || 0) : tier === 'PLATINUM' ? (Number(cat.freePlatinum) || 0) : tier === 'DIAMOND' ? (Number(cat.freeDiamond) || 0) : 0; }
+    function getAllowedFreeCountForItem(tier, itemName) { const cat = state.catalogue.find(x => x.type === 'Service' && x.name.toLowerCase() === itemName.toLowerCase()); if (!cat) return 0; return tier === 'GOLD' ? (Number(cat.freeGold) || 0) : tier === 'GOLD_ALPHA' ? (Number(cat.freeGoldAlpha) || 0) : tier === 'PLATINUM' ? (Number(cat.freePlatinum) || 0) : tier === 'DIAMOND' ? (Number(cat.freeDiamond) || 0) : 0; }
 
     function computeBillCalculation() {
       const c = getSelectedCustomerForInvoice(), m = (c && c.membership && !c.membership.closed) ? c.membership : null, walletValid = m ? isWalletActive(m) : false, freeValid = m ? areFreeServicesValid(m) : false;
@@ -2947,7 +2956,7 @@
 
       let walletDed = 0, carryDed = 0, planWalletDed = 0, customerServiceOutOfPocket = serviceNet, spendProgressAdded = 0;
       if (m && serviceNet > 0) {
-        const curSpend = m.thresholdProgress || 0, targetSpend = m.thresholdTarget || (m.tier === 'GOLD' ? 5000 : (m.tier === 'PLATINUM' ? 10000 : 20000));
+        const curSpend = m.thresholdProgress || 0, targetSpend = m.thresholdTarget || ((m.tier === 'GOLD' || m.tier === 'GOLD_ALPHA') ? 5000 : (m.tier === 'PLATINUM' ? 10000 : 20000));
         const remToThreshold = Math.max(0, targetSpend - curSpend);
         const cAvail = walletValid ? Math.max(0, m.carryWallet || 0) : 0, pAvail = walletValid ? Math.max(0, m.walletBalance || 0) : 0, totalWAvail = cAvail + pAvail;
         if (m.tier === 'GOLD') {
@@ -2962,7 +2971,7 @@
 
       const customerPayable = productNet + customerServiceOutOfPocket;
       const paidInput = Math.max(0, Number(document.getElementById('invAmountPaidInput').value) || 0);
-      const extraPaid = (m && (m.tier === 'PLATINUM' || m.tier === 'DIAMOND') && paidInput > customerPayable) ? (paidInput - customerPayable) : 0;
+      const extraPaid = (m && (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') && paidInput > customerPayable) ? (paidInput - customerPayable) : 0;
       spendProgressAdded += extraPaid;
       const remainingAmount = Math.max(0, customerPayable - paidInput);
       const walletBefore = m ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
@@ -3469,7 +3478,7 @@
       const activeMembers = state.customers.filter(c => c.membership && !c.membership.closed);
       const diamondCount = activeMembers.filter(c => c.membership.tier === 'DIAMOND').length;
       const platinumCount = activeMembers.filter(c => c.membership.tier === 'PLATINUM').length;
-      const goldCount = activeMembers.filter(c => c.membership.tier === 'GOLD').length;
+      const goldCount = activeMembers.filter(c => c.membership.tier === 'GOLD' || c.membership.tier === 'GOLD_ALPHA').length;
       const totalMemLiability = activeMembers.reduce((s, c) => s + (isWalletActive(c.membership) ? ((Number(c.membership.walletBalance) || 0) + (Number(c.membership.carryWallet) || 0)) : 0), 0);
       const expiringNextMonth = activeMembers.filter(c => c.membership.expiryDate && c.membership.expiryDate.startsWith(nextMo.prefix));
 
@@ -3505,7 +3514,7 @@
 
       document.getElementById('spListBody').innerHTML = state.catalogue.map((item, idx) => {
         const midInfo = item.type === 'Service'
-          ? `G:${item.freeGold || 0} / P:${item.freePlatinum || 0} / D:${item.freeDiamond || 0}`
+          ? `G:${item.freeGold || 0} / GA:${item.freeGoldAlpha || 0} / P:${item.freePlatinum || 0} / D:${item.freeDiamond || 0}`
           : (item.type === 'Package' && Array.isArray(item.packageSchedule) && item.packageSchedule.length
               ? item.packageSchedule.map(s => `${esc(s.serviceName)} (-${s.daysBefore}d)`).join(', ')
               : '-');
@@ -3782,7 +3791,7 @@
           const goldPct = Math.min(50, 10 + (nextUse - 1) * 5);
           appliedDiscPct = manualPct > 0 ? manualPct : goldPct;
           discAmt = Math.round((rate * appliedDiscPct) / 100);
-        } else if (!m || (m.tier !== 'PLATINUM' && m.tier !== 'DIAMOND')) {
+        } else if (!m || (m.tier !== 'GOLD_ALPHA' && m.tier !== 'PLATINUM' && m.tier !== 'DIAMOND')) {
           appliedDiscPct = manualPct;
           discAmt = Math.round((rate * appliedDiscPct) / 100);
         } else {
@@ -3796,7 +3805,7 @@
 
       if (m && netServiceAmt > 0) {
         const curSpend = m.thresholdProgress || 0;
-        const targetSpend = m.thresholdTarget || (m.tier === 'GOLD' ? 5000 : (m.tier === 'PLATINUM' ? 10000 : 20000));
+        const targetSpend = m.thresholdTarget || ((m.tier === 'GOLD' || m.tier === 'GOLD_ALPHA') ? 5000 : (m.tier === 'PLATINUM' ? 10000 : 20000));
         const remToThreshold = Math.max(0, targetSpend - curSpend);
         const cAvail = walletValid ? Math.max(0, m.carryWallet || 0) : 0;
         const pAvail = walletValid ? Math.max(0, m.walletBalance || 0) : 0;
@@ -3820,7 +3829,7 @@
       }
 
       const advPaid = Math.max(0, Number(advancePaidInput) || 0);
-      const extraPaid = (m && (m.tier === 'PLATINUM' || m.tier === 'DIAMOND') && advPaid > customerOutOfPocket) ? (advPaid - customerOutOfPocket) : 0;
+      const extraPaid = (m && (m.tier === 'GOLD_ALPHA' || m.tier === 'PLATINUM' || m.tier === 'DIAMOND') && advPaid > customerOutOfPocket) ? (advPaid - customerOutOfPocket) : 0;
       spendProgressAdded += extraPaid;
       const balanceDue = Math.max(0, customerOutOfPocket - advPaid);
       const walletBefore = m ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
@@ -4082,7 +4091,7 @@
       const discInp = document.getElementById('apptDiscountPctInput');
       const activeMem = (custObj && custObj.membership && !custObj.membership.closed) ? custObj.membership : null;
       if (discInp) {
-        if (activeMem && (activeMem.tier === 'PLATINUM' || activeMem.tier === 'DIAMOND')) {
+        if (activeMem && (activeMem.tier === 'GOLD_ALPHA' || activeMem.tier === 'PLATINUM' || activeMem.tier === 'DIAMOND')) {
           discInp.value = 0;
           discInp.disabled = true;
         } else {
