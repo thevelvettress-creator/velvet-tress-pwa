@@ -414,8 +414,13 @@
               <div class="panel-header"><span>Add Service or Product Line (Single Selection Column)</span></div>
               <div class="panel-body">
                 <div class="form-grid">
+                  <div style="grid-column: 1 / -1;" class="lookup-wrap">
+                    <label>Quick Service / Item Lookup (Type 2+ Starting Letters, e.g., Fa / Ha / Sh)</label>
+                    <input type="text" id="invItemLookupInput" placeholder="Type at least 2 starting letters (e.g., Fa, Ha, Br)..." oninput="filterInvoiceItemLookup()" onfocus="filterInvoiceItemLookup()" autocomplete="off" />
+                    <div id="invItemLookupResults" class="lookup-results"></div>
+                  </div>
                   <div style="grid-column: 1 / -1;">
-                    <label>Select Service or Product (Available Catalogue)</label>
+                    <label>Or Select Service / Product / Package From List</label>
                     <select id="invSingleItemSelect" onchange="onSingleItemSelected()">
                       <option value="">-- Choose Service or Product (e.g., Facial / Shampoo) --</option>
                     </select>
@@ -2889,7 +2894,7 @@
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.lookup-wrap')) {
-        ['invLookupResults', 'memLookupResults', 'custQuickLookupResults', 'staffQuickLookupResults', 'stuQuickLookupResults'].forEach(id => {
+        ['invLookupResults', 'invItemLookupResults', 'memLookupResults', 'custQuickLookupResults', 'staffQuickLookupResults', 'stuQuickLookupResults'].forEach(id => {
           const el = document.getElementById(id);
           if (el) el.style.display = 'none';
         });
@@ -3003,7 +3008,36 @@
       syncDiscountRuleForCurrentLine(); recalcInvoice();
     }
 
-    function onSingleItemSelected() { const item = state.catalogue.find(x => x.code === document.getElementById('invSingleItemSelect').value); if (!item) return; document.getElementById('invNameInput').value = item.name; document.getElementById('invTypeBadgeInput').value = item.type; document.getElementById('invRateInput').value = item.rate; document.getElementById('invLineDiscInput').value = item.discPct || 0; syncDiscountRuleForCurrentLine(); recalcInvoice(); }
+    function filterInvoiceItemLookup() {
+      const box = document.getElementById('invItemLookupResults');
+      const inp = document.getElementById('invItemLookupInput');
+      if (!box || !inp) return;
+      const q = inp.value.trim().toLowerCase();
+      if (q.length < 2) {
+        box.style.display = 'none';
+        return;
+      }
+      const matches = state.catalogue.filter(item =>
+        (item.name || '').toLowerCase().startsWith(q)
+      ).slice(0, 15);
+      box.innerHTML = matches.length
+        ? matches.map(item => `<div class="lookup-item" onclick="selectInvoiceItemFromLookup('${esc(item.code)}')"><div><strong>${esc(item.name)}</strong> <span class="pill pill-NONE">${esc(item.type)}</span></div><div><strong>₹${Number(item.rate || 0).toLocaleString('en-IN')}</strong></div></div>`).join('')
+        : `<div class="lookup-item" style="color:var(--text-muted);">No item starting with "${esc(inp.value.trim())}"</div>`;
+      box.style.display = 'block';
+    }
+
+    function selectInvoiceItemFromLookup(code) {
+      const box = document.getElementById('invItemLookupResults');
+      if (box) box.style.display = 'none';
+      const sel = document.getElementById('invSingleItemSelect');
+      if (sel) sel.value = code;
+      const item = state.catalogue.find(x => x.code === code);
+      const inp = document.getElementById('invItemLookupInput');
+      if (inp && item) inp.value = item.name;
+      onSingleItemSelected();
+    }
+
+    function onSingleItemSelected() { const item = state.catalogue.find(x => x.code === document.getElementById('invSingleItemSelect').value); if (!item) return; document.getElementById('invNameInput').value = item.name; document.getElementById('invTypeBadgeInput').value = item.type; document.getElementById('invRateInput').value = item.rate; document.getElementById('invLineDiscInput').value = item.discPct || 0; const lInp = document.getElementById('invItemLookupInput'); if (lInp) lInp.value = item.name; syncDiscountRuleForCurrentLine(); recalcInvoice(); }
     function syncDiscountRuleForCurrentLine() {
       const c = getSelectedCustomerForInvoice(), m = (c && c.membership && !c.membership.closed) ? c.membership : null, lineType = document.getElementById('invTypeBadgeInput').value || 'Service', discInput = document.getElementById('invLineDiscInput'), hint = document.getElementById('discountRuleHint');
       if (!m) { discInput.disabled = false; hint.textContent = 'Rule (Non-Member): Individual discount % allowed on Service, Product, and Package.'; }
@@ -3018,7 +3052,7 @@
       if (!name || rate <= 0) return toast('Select an item or enter name and rate.');
       if (type === 'Product') { const cat = state.catalogue.find(x => x.code === code || x.name.toLowerCase() === name.toLowerCase()); if (cat && (cat.stockQty || 0) < qty) return toast(`Insufficient stock for ${cat.name} (Available: ${cat.stockQty || 0}).`); }
       state.billLines.push({ code, name, type, qty, rate, manualPct });
-      document.getElementById('invSingleItemSelect').value = ''; document.getElementById('invNameInput').value = ''; document.getElementById('invTypeBadgeInput').value = 'Service'; document.getElementById('invRateInput').value = ''; document.getElementById('invQtyInput').value = 1; document.getElementById('invLineDiscInput').value = 0;
+      document.getElementById('invSingleItemSelect').value = ''; if (document.getElementById('invItemLookupInput')) document.getElementById('invItemLookupInput').value = ''; document.getElementById('invNameInput').value = ''; document.getElementById('invTypeBadgeInput').value = 'Service'; document.getElementById('invRateInput').value = ''; document.getElementById('invQtyInput').value = 1; document.getElementById('invLineDiscInput').value = 0;
       syncDiscountRuleForCurrentLine(); renderBillLines();
     }
     function removeBillLine(idx) {
