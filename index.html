@@ -492,14 +492,29 @@
             <div class="panel-header"><span>Add / Edit Service or Product & Free Membership Quotas</span></div>
             <div class="panel-body">
               <div class="form-grid">
-                <div><label>Type (Service or Product)</label><select id="spType" onchange="toggleSpTypeFields()"><option value="Service">Service</option><option value="Product">Product</option></select></div>
-                <div><label>Name *</label><input type="text" id="spName" placeholder="e.g., Facial or Shampoo" /></div>
+                <div><label>Type (Service / Product / Package)</label><select id="spType" onchange="toggleSpTypeFields()"><option value="Service">Service</option><option value="Product">Product</option><option value="Package">Package</option></select></div>
+                <div><label>Name *</label><input type="text" id="spName" placeholder="e.g., Bridal Package / Facial / Shampoo" /></div>
                 <div><label>Rate (₹) *</label><input type="number" id="spRate" min="0" placeholder="0" /></div>
               </div>
               <div class="form-grid">
                 <div><label>Code (Starts With VT-)</label><input type="text" id="spCode" placeholder="Auto VT-... or custom" /></div>
                 <div><label>Category</label><input type="text" id="spCategory" value="Salon & Care" /></div>
                 <div><label>Default Disc %</label><input type="number" id="spDisc" min="0" max="100" value="0" /></div>
+              </div>
+              <div id="spPackageScheduleRow" style="display:none;background:#fbf4e6;border:1.5px solid var(--gold);padding:10px 12px;border-radius:10px;margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+                  <span style="font-size:0.8rem;font-weight:800;color:var(--maroon);">Package Multi-Day Schedule (Days Before Booking Date &amp; Time)</span>
+                  <button type="button" class="btn btn-sm btn-gold" onclick="addSpPackageScheduleRow()">+ Add Service Step</button>
+                </div>
+                <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:8px;">
+                  Example: If booking is 11 Dec, enter <strong>2</strong> days before for Pedicure (09 Dec), <strong>4</strong> days before for Facial (07 Dec), or <strong>0</strong> for same booking day. Dates remain freely editable on booking &amp; invoice.
+                </div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>Service Name</th><th style="width:120px;">Days Before</th><th style="width:120px;">Time</th><th style="width:45px;"></th></tr></thead>
+                    <tbody id="spPkgScheduleBody"></tbody>
+                  </table>
+                </div>
               </div>
               <div id="spFreeQuotaRow" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:10px;border-radius:10px;margin-bottom:12px;">
                 <div style="font-size:0.78rem;font-weight:700;color:var(--maroon);margin-bottom:6px;">Free Service Count for Members (10 Months Validity — 0 = Paid Service)</div>
@@ -2604,23 +2619,91 @@
       renderStudentInstallmentHistory(null);
     }
 
-    function toggleSpTypeFields() { const t = document.getElementById('spType').value; document.getElementById('spProductStockRow').style.display = t === 'Product' ? 'grid' : 'none'; document.getElementById('spFreeQuotaRow').style.display = t === 'Service' ? 'block' : 'none'; }
-    function editServiceOrProduct(code) { const item = state.catalogue.find(x => x.code === code); if (!item) return; document.getElementById('spType').value = item.type; document.getElementById('spName').value = item.name; document.getElementById('spRate').value = item.rate; document.getElementById('spCode').value = item.code; document.getElementById('spCategory').value = item.category || 'Salon & Care'; document.getElementById('spDisc').value = item.discPct || 0; document.getElementById('spFreeGold').value = item.freeGold || 0; document.getElementById('spFreePlat').value = item.freePlatinum || 0; document.getElementById('spFreeDia').value = item.freeDiamond || 0; document.getElementById('spStockQty').value = item.stockQty || 0; document.getElementById('spMinStock').value = item.minStock || 3; document.getElementById('spCost').value = item.cost || 0; toggleSpTypeFields(); }
+    function subtractDaysIso(baseIso, daysBefore) {
+      const d = new Date((baseIso || todayIso()) + 'T00:00:00');
+      d.setDate(d.getDate() - Math.max(0, Number(daysBefore) || 0));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function addSpPackageScheduleRow(serviceName = '', daysBefore = 0, timeStr = '11:00') {
+      const tbody = document.getElementById('spPkgScheduleBody');
+      if (!tbody) return;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="sp-pkg-srv" value="${esc(serviceName)}" placeholder="e.g., Pedicure / Facial" /></td>
+        <td><input type="number" class="sp-pkg-days" min="0" value="${Number(daysBefore) || 0}" /></td>
+        <td><input type="time" class="sp-pkg-time" value="${esc(timeStr || '11:00')}" /></td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function toggleSpTypeFields() {
+      const t = document.getElementById('spType').value;
+      document.getElementById('spProductStockRow').style.display = t === 'Product' ? 'grid' : 'none';
+      document.getElementById('spFreeQuotaRow').style.display = t === 'Service' ? 'block' : 'none';
+      const pkgRow = document.getElementById('spPackageScheduleRow');
+      if (pkgRow) {
+        pkgRow.style.display = t === 'Package' ? 'block' : 'none';
+        const tbody = document.getElementById('spPkgScheduleBody');
+        if (t === 'Package' && tbody && !tbody.children.length) {
+          addSpPackageScheduleRow('Facial', 4, '11:00');
+          addSpPackageScheduleRow('Pedicure', 2, '11:00');
+          addSpPackageScheduleRow('Main Package Service', 0, '15:00');
+        }
+      }
+    }
+
+    function editServiceOrProduct(code) {
+      const item = state.catalogue.find(x => x.code === code);
+      if (!item) return;
+      document.getElementById('spType').value = item.type;
+      document.getElementById('spName').value = item.name;
+      document.getElementById('spRate').value = item.rate;
+      document.getElementById('spCode').value = item.code;
+      document.getElementById('spCategory').value = item.category || 'Salon & Care';
+      document.getElementById('spDisc').value = item.discPct || 0;
+      document.getElementById('spFreeGold').value = item.freeGold || 0;
+      document.getElementById('spFreePlat').value = item.freePlatinum || 0;
+      document.getElementById('spFreeDia').value = item.freeDiamond || 0;
+      document.getElementById('spStockQty').value = item.stockQty || 0;
+      document.getElementById('spMinStock').value = item.minStock || 3;
+      document.getElementById('spCost').value = item.cost || 0;
+      const tbody = document.getElementById('spPkgScheduleBody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        if (item.type === 'Package' && Array.isArray(item.packageSchedule)) {
+          item.packageSchedule.forEach(s => addSpPackageScheduleRow(s.serviceName, s.daysBefore, s.timeStr));
+        }
+      }
+      toggleSpTypeFields();
+    }
 
     async function saveServiceOrProduct() {
       if (!isPrimary()) return toast('Read-only device.');
       const type = document.getElementById('spType').value, name = document.getElementById('spName').value.trim(), rate = Math.max(0, Number(document.getElementById('spRate').value) || 0);
       let code = document.getElementById('spCode').value.trim().toUpperCase();
-      if (!code) code = `${type === 'Service' ? 'VT-1' : 'VT-2'}${10 + state.catalogue.length}`; else if (!code.startsWith('VT-')) code = 'VT-' + code.replace(/^VT-?/i, '');
-      const category = document.getElementById('spCategory').value.trim() || (type === 'Service' ? 'Service' : 'Product'), discPct = Math.min(100, Math.max(0, Number(document.getElementById('spDisc').value) || 0));
+      if (!code) code = `${type === 'Package' ? 'VT-PKG' : (type === 'Service' ? 'VT-1' : 'VT-2')}${10 + state.catalogue.length}`; else if (!code.startsWith('VT-')) code = 'VT-' + code.replace(/^VT-?/i, '');
+      const category = document.getElementById('spCategory').value.trim() || (type === 'Package' ? 'Package' : (type === 'Service' ? 'Service' : 'Product')), discPct = Math.min(100, Math.max(0, Number(document.getElementById('spDisc').value) || 0));
       const freeGold = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeGold').value) || 0) : 0, freePlatinum = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreePlat').value) || 0) : 0, freeDiamond = type === 'Service' ? Math.max(0, Number(document.getElementById('spFreeDia').value) || 0) : 0;
       const stockQty = Math.max(0, Number(document.getElementById('spStockQty').value) || 0), minStock = Math.max(0, Number(document.getElementById('spMinStock').value) || 0), cost = Math.max(0, Number(document.getElementById('spCost').value) || 0);
+      let packageSchedule = [];
+      if (type === 'Package') {
+        document.querySelectorAll('#spPkgScheduleBody tr').forEach(tr => {
+          const sName = tr.querySelector('.sp-pkg-srv').value.trim();
+          const dBefore = Math.max(0, Number(tr.querySelector('.sp-pkg-days').value) || 0);
+          const tm = tr.querySelector('.sp-pkg-time').value || '11:00';
+          if (sName) packageSchedule.push({ serviceName: sName, daysBefore: dBefore, timeStr: tm });
+        });
+      }
       if (!name || rate <= 0) return toast('Enter name and rate.');
-      const item = { code, name, type, category, rate, discPct, freeGold, freePlatinum, freeDiamond, active: true, cost: type === 'Product' ? cost : 0, stockQty: type === 'Product' ? stockQty : 0, minStock: type === 'Product' ? minStock : 0 };
+      const item = { code, name, type, category, rate, discPct, freeGold, freePlatinum, freeDiamond, packageSchedule, active: true, cost: type === 'Product' ? cost : 0, stockQty: type === 'Product' ? stockQty : 0, minStock: type === 'Product' ? minStock : 0 };
       const idx = state.catalogue.findIndex(x => x.code === code); if (idx >= 0) state.catalogue[idx] = item; else state.catalogue.push(item);
       await dbPut('catalogue', item); await addAudit('SP_SAVE', `Saved ${type}: ${name} (${code})`);
       document.getElementById('spName').value = ''; document.getElementById('spCode').value = ''; document.getElementById('spRate').value = '';
       document.getElementById('spFreeGold').value = 0; document.getElementById('spFreePlat').value = 0; document.getElementById('spFreeDia').value = 0;
+      if (document.getElementById('spPkgScheduleBody')) document.getElementById('spPkgScheduleBody').innerHTML = '';
+      toggleSpTypeFields();
       refreshAll(); await queueOrAutoSync(); toast(`${type} "${name}" saved!`);
     }
 
@@ -2934,7 +3017,17 @@
       const prdRow = inv.hasProductLine ? `<div class="sum-row"><span>Product Amount:</span><strong>₹${inv.productLinesSub}</strong></div>` : '';
       const walletPdfRow = inv.membershipNumber ? `<div class="sum-row"><span>Wallet Deducted:</span><strong>₹${inv.walletDed}</strong></div><div class="sum-row"><span>Remaining Wallet Balance:</span><strong>₹${inv.walletAfter ?? 0}</strong></div>` : '';
 
-      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}${inv.priorAdvanceCredited ? `<div class="sum-row"><span>Advance Already Paid:</span><strong>₹${inv.priorAdvanceCredited}</strong></div>` : ''}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
+      const pkgSchedHtml = (Array.isArray(inv.packageSchedule) && inv.packageSchedule.length)
+        ? `<div style="margin-top:10px;padding:8px 10px;background:#fbf4e6;border:1.5px solid #d4af37;border-radius:8px;">
+            <div style="font-size:0.78rem;font-weight:800;color:#4a1220;margin-bottom:6px;">Package Service Schedule</div>
+            <table style="width:100%;border-collapse:collapse;font-size:0.75rem;">
+              <thead><tr><th style="width:48px;">Sl</th><th>Date</th><th>Time</th><th>Service</th></tr></thead>
+              <tbody>${inv.packageSchedule.map((r, idx) => `<tr><td>${idx + 1}</td><td><strong>${esc(r.dateStr || isoToDDMMYYYY(r.dateIso))}</strong></td><td>${esc(r.time12 || formatTime12Hr(r.timeStr))}</td><td><strong>${esc(r.serviceName)}</strong></td></tr>`).join('')}</tbody>
+            </table>
+          </div>`
+        : '';
+
+      return `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a1220;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:10px;">${logoHtml}<div><div style="font-family:Georgia,serif;font-weight:700;font-size:1.05rem;color:#4a1220;">THE VELVET TRESS</div><div style="font-size:0.72rem;color:#6e5259;">PhoneX Mall, Rewari, Haryana – 123401 • Ph: 9588523830</div></div></div><div style="text-align:right;font-size:0.78rem;"><strong>${inv.id}</strong><br>${inv.dateStr} ${inv.timeStr}</div></div><div style="display:flex;justify-content:space-between;align-items:center;background:#fbf4e6;padding:8px 10px;border-radius:8px;margin-bottom:10px;"><div style="display:flex;align-items:center;gap:8px;">${photoHtml}<div><strong>${esc(inv.customerName)}</strong> ${inv.customerPhone ? '(' + esc(inv.customerPhone) + ')' : ''}<br><span style="font-size:0.76rem;font-weight:700;color:#63192c;">${esc(memLine)}</span></div></div><span class="pill pill-paid">FINAL BILL</span></div><table style="width:100%;border-collapse:collapse;font-size:0.76rem;margin-bottom:10px;"><thead><tr><th>Sl no.</th><th>Item</th><th>Service / Product</th><th>Qty</th><th>Rate</th><th>Total</th></tr></thead><tbody>${rowsHtml}</tbody></table>${srvRow}${prdRow}<div class="sum-row"><span>Line Discounts Total:</span><strong>-₹${inv.totalDiscount}</strong></div><div class="sum-row"><span>Gross Bill:</span><strong>₹${inv.grossBill}</strong></div>${walletPdfRow}${inv.priorAdvanceCredited ? `<div class="sum-row"><span>Advance Already Paid:</span><strong>₹${inv.priorAdvanceCredited}</strong></div>` : ''}<div class="sum-row"><span>Amount Paid (${inv.payMode}):</span><strong>₹${inv.amountPaid}</strong></div><div class="sum-row"><span>Remaining Amount:</span><strong>₹${inv.remainingAmount ?? 0}</strong></div>${pkgSchedHtml}${inv.rescheduleNoteHtml || ''}${inv.isAppointmentInvoice ? `<div style="margin-top:10px;padding:7px 10px;background:#fef3c7;border:1px solid #f59e0b;border-radius:7px;font-size:0.74rem;font-weight:700;color:#92400e;">Note: Advance payment will not be refunded on cancellation of appointment.</div>` : ''}${sigHtml}`;
     }
 
     function previewCurrentInvoice() {
@@ -2963,7 +3056,7 @@
           if (calc.m) { calc.m.carryWallet = Math.max(0, (calc.m.carryWallet || 0) - calc.carryDed); calc.m.walletBalance = Math.max(0, (calc.m.walletBalance || 0) - calc.planWalletDed); calc.m.thresholdProgress = (calc.m.thresholdProgress || 0) + calc.spendProgressAdded; calc.m.serviceUseCounts = calc.runningGoldCounts; calc.m.freeServicesUsed = calc.runningFreeUsed; }
           await dbPut('customers', calc.c);
         }
-        const inv = { id: invNo, dateStr: formatTodayDDMMYYYY(), timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAtIso: new Date().toISOString(), customerId: calc.c ? calc.c.id : null, customerName: custName, customerPhone: custPhone, membershipTier: calc.m ? calc.m.tier : null, membershipNumber: calc.m ? calc.m.number : null, lines: calc.computedLines, hasServiceLine: calc.hasServiceLine, hasProductLine: calc.hasProductLine, serviceLinesSub: calc.serviceLinesSub, productLinesSub: calc.productLinesSub, totalDiscount: calc.totalDiscount, grossBill: calc.grossBill, priorAdvanceCredited: calc.priorAdvanceCredited || 0, walletDed: calc.walletDed, walletAfter: calc.walletAfter, amountPaid: calc.paidInput, remainingAmount: 0, payMode: calc.mode, status: 'PAID', isAppointmentInvoice: false, deviceId: getDeviceId() };
+        const inv = { id: invNo, dateStr: formatTodayDDMMYYYY(), timeStr: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), createdAtIso: new Date().toISOString(), customerId: calc.c ? calc.c.id : null, customerName: custName, customerPhone: custPhone, membershipTier: calc.m ? calc.m.tier : null, membershipNumber: calc.m ? calc.m.number : null, lines: calc.computedLines, hasServiceLine: calc.hasServiceLine, hasProductLine: calc.hasProductLine, serviceLinesSub: calc.serviceLinesSub, productLinesSub: calc.productLinesSub, totalDiscount: calc.totalDiscount, grossBill: calc.grossBill, priorAdvanceCredited: calc.priorAdvanceCredited || 0, walletDed: calc.walletDed, walletAfter: calc.walletAfter, amountPaid: calc.paidInput, remainingAmount: 0, payMode: calc.mode, status: 'PAID', isAppointmentInvoice: false, packageSchedule: (calc.activeAppt && Array.isArray(calc.activeAppt.packageSchedule)) ? calc.activeAppt.packageSchedule : [], deviceId: getDeviceId() };
         if (calc.activeAppt) {
           calc.activeAppt.status = 'Completed';
           calc.activeAppt.finalInvoiceId = invNo;
@@ -3118,6 +3211,28 @@
       }
       addSummaryRow('Amount Paid (' + (inv.payMode || 'Cash') + '):', 'Rs. ' + (inv.amountPaid || 0), true);
       addSummaryRow('Remaining Amount:', 'Rs. ' + (inv.remainingAmount ?? 0), true);
+
+      if (Array.isArray(inv.packageSchedule) && inv.packageSchedule.length && y > 135) {
+        y -= 4;
+        addText(44, y, 9, 'F2', 'Package Service Schedule:');
+        y -= 15;
+        addRect(36, y - 3, 523, 16, '0.96 0.92 0.84', '0.87 0.82 0.72');
+        addText(44, y + 1, 8, 'F2', 'Sl');
+        addText(85, y + 1, 8, 'F2', 'Date');
+        addText(195, y + 1, 8, 'F2', 'Time');
+        addText(295, y + 1, 8, 'F2', 'Service');
+        y -= 16;
+        for (var si = 0; si < inv.packageSchedule.length; si++) {
+          if (y < 115) break;
+          var sr = inv.packageSchedule[si];
+          addText(44, y, 8, 'F1', String(si + 1));
+          addText(85, y, 8, 'F2', String(sr.dateStr || isoToDDMMYYYY(sr.dateIso)));
+          addText(195, y, 8, 'F1', String(sr.time12 || formatTime12Hr(sr.timeStr)));
+          addText(295, y, 8, 'F2', String(sr.serviceName || ''));
+          addLine(36, y - 4, 559, y - 4, 0.3);
+          y -= 14;
+        }
+      }
 
       if (inv.isAppointmentInvoice && y > 95) {
         y -= 6;
@@ -3388,7 +3503,14 @@
       singleSel.innerHTML = '<option value="">-- Choose Service or Product (e.g., Facial / Shampoo) --</option>' + state.catalogue.map(item => `<option value="${item.code}">${esc(item.name)} — ${item.type} (₹${item.rate})</option>`).join('');
       singleSel.value = pSingle;
 
-      document.getElementById('spListBody').innerHTML = state.catalogue.map((item, idx) => `<tr><td>${idx + 1}</td><td><strong>${esc(item.name)}</strong></td><td>${esc(item.type)}</td><td>₹${item.rate}</td><td>${item.type === 'Service' ? `G:${item.freeGold || 0} / P:${item.freePlatinum || 0} / D:${item.freeDiamond || 0}` : '-'}</td><td>${item.type === 'Product' ? `${item.stockQty || 0}` : '-'}</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editServiceOrProduct('${item.code}')">Edit</button></td></tr>`).join('');
+      document.getElementById('spListBody').innerHTML = state.catalogue.map((item, idx) => {
+        const midInfo = item.type === 'Service'
+          ? `G:${item.freeGold || 0} / P:${item.freePlatinum || 0} / D:${item.freeDiamond || 0}`
+          : (item.type === 'Package' && Array.isArray(item.packageSchedule) && item.packageSchedule.length
+              ? item.packageSchedule.map(s => `${esc(s.serviceName)} (-${s.daysBefore}d)`).join(', ')
+              : '-');
+        return `<tr><td>${idx + 1}</td><td><strong>${esc(item.name)}</strong></td><td>${esc(item.type)}</td><td>₹${item.rate}</td><td style="font-size:0.78rem;">${midInfo}</td><td>${item.type === 'Product' ? `${item.stockQty || 0}` : '-'}</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editServiceOrProduct('${item.code}')">Edit</button></td></tr>`;
+      }).join('');
 
       const cq = (document.getElementById('custSearchInput').value || '').toLowerCase();
       const filteredCusts = state.customers.filter(c => c.name.toLowerCase().includes(cq) || (c.phone || '').includes(cq) || c.id.toLowerCase().includes(cq) || ((c.membership && c.membership.number) || '').toLowerCase().includes(cq));
@@ -3714,8 +3836,8 @@
     function openAddAppointmentModal(rescheduleApptId = '') {
       if (!isPrimary()) return toast('Only Primary POS Tablet can manage appointments.');
       const existingAppt = rescheduleApptId ? state.appointments.find(a => a.id === rescheduleApptId) : null;
-      const services = state.catalogue.filter(it => it.type === 'Service');
-      const serviceOpts = services.map(s => `<option value="${esc(s.name)}" data-rate="${s.rate}">${esc(s.name)} (₹${s.rate})</option>`).join('');
+      const services = state.catalogue.filter(it => it.type === 'Service' || it.type === 'Package');
+      const serviceOpts = services.map(s => `<option value="${esc(s.name)}" data-rate="${s.rate}" data-type="${esc(s.type)}">${s.type === 'Package' ? '[Package] ' : ''}${esc(s.name)} (₹${s.rate})</option>`).join('');
       state.pendingApptPhoto = existingAppt ? (existingAppt.photo || '') : '';
 
       document.getElementById('detailPopupTitle').textContent = existingAppt
@@ -3741,24 +3863,36 @@
         </div>
         <div class="form-grid">
           <div>
-            <label>Appointment Date *</label>
-            <input type="date" id="apptDateInput" value="${existingAppt ? existingAppt.dateIso : todayIso()}" />
+            <label>Booking / Main Date *</label>
+            <input type="date" id="apptDateInput" value="${existingAppt ? existingAppt.dateIso : todayIso()}" onchange="onApptMainDateChanged()" />
           </div>
           <div>
-            <label>Appointment Timing *</label>
+            <label>Booking Timing *</label>
             <input type="time" id="apptTimeInput" value="${existingAppt ? existingAppt.timeStr : '11:00'}" />
           </div>
           <div>
-            <label>Service *</label>
+            <label>Service / Package *</label>
             <select id="apptServiceSelect" onchange="onApptServiceOrAmountChange()">
-              <option value="">-- Select Service --</option>
+              <option value="">-- Select Service or Package --</option>
               ${serviceOpts}
             </select>
           </div>
         </div>
+        <div id="apptPackageScheduleBox" style="display:none;background:#fbf4e6;border:1.5px solid var(--gold);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+            <strong style="font-size:0.82rem;color:var(--maroon);">Package Schedule (Auto-updates Calendar &amp; Prints on Invoice — Dates Free to Change)</strong>
+            <button type="button" class="btn btn-sm btn-gold" onclick="addApptPkgScheduleRow()">+ Add Step</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th style="width:45px;">Sl</th><th>Date (Free to Change)</th><th>Time</th><th>Service</th><th style="width:45px;"></th></tr></thead>
+              <tbody id="apptPkgScheduleTbody"></tbody>
+            </table>
+          </div>
+        </div>
         <div class="form-grid">
           <div>
-            <label>Service Rate (₹)</label>
+            <label>Service / Package Rate (₹)</label>
             <input type="number" id="apptRateInput" min="0" value="${existingAppt ? (existingAppt.serviceRate || 0) : 0}" oninput="onApptServiceOrAmountChange()" />
           </div>
           <div>
@@ -3844,12 +3978,102 @@
       onApptServiceOrAmountChange();
     }
 
+    function renumberApptPkgRows() {
+      document.querySelectorAll('#apptPkgScheduleTbody tr').forEach((tr, idx) => {
+        const slCell = tr.querySelector('.ap-pkg-sl');
+        if (slCell) slCell.textContent = String(idx + 1);
+      });
+    }
+
+    function addApptPkgScheduleRow(dateIso = '', timeStr = '11:00', serviceName = '', daysBefore = 0) {
+      const tbody = document.getElementById('apptPkgScheduleTbody');
+      if (!tbody) return;
+      const baseDate = document.getElementById('apptDateInput')?.value || todayIso();
+      const useDate = dateIso || subtractDaysIso(baseDate, daysBefore);
+      const tr = document.createElement('tr');
+      tr.setAttribute('data-days-before', String(daysBefore || 0));
+      tr.innerHTML = `
+        <td class="ap-pkg-sl">${tbody.children.length + 1}</td>
+        <td><input type="date" class="ap-pkg-date" value="${esc(useDate)}" /></td>
+        <td><input type="time" class="ap-pkg-time" value="${esc(timeStr || '11:00')}" /></td>
+        <td><input type="text" class="ap-pkg-srv" value="${esc(serviceName)}" placeholder="Service name" /></td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove();renumberApptPkgRows()">×</button></td>
+      `;
+      tbody.appendChild(tr);
+    }
+
+    function populateApptPackageScheduleFromCatalogue(catItem, existingSchedule = null) {
+      const box = document.getElementById('apptPackageScheduleBox');
+      const tbody = document.getElementById('apptPkgScheduleTbody');
+      if (!box || !tbody) return;
+      const baseDate = document.getElementById('apptDateInput')?.value || todayIso();
+      const baseTime = document.getElementById('apptTimeInput')?.value || '11:00';
+      if (existingSchedule && existingSchedule.length) {
+        tbody.innerHTML = '';
+        existingSchedule.forEach(r => addApptPkgScheduleRow(r.dateIso, r.timeStr || baseTime, r.serviceName, r.daysBefore || 0));
+        box.style.display = 'block';
+        return;
+      }
+      if (catItem && catItem.type === 'Package' && Array.isArray(catItem.packageSchedule) && catItem.packageSchedule.length) {
+        tbody.innerHTML = '';
+        catItem.packageSchedule.forEach(s => {
+          const dIso = subtractDaysIso(baseDate, s.daysBefore || 0);
+          addApptPkgScheduleRow(dIso, s.timeStr || baseTime, s.serviceName, s.daysBefore || 0);
+        });
+        box.style.display = 'block';
+      } else {
+        tbody.innerHTML = '';
+        box.style.display = 'none';
+      }
+    }
+
+    function onApptMainDateChanged() {
+      const baseDate = document.getElementById('apptDateInput')?.value || todayIso();
+      document.querySelectorAll('#apptPkgScheduleTbody tr').forEach(tr => {
+        const dBefore = Number(tr.getAttribute('data-days-before'));
+        if (!isNaN(dBefore)) {
+          const dInp = tr.querySelector('.ap-pkg-date');
+          if (dInp) dInp.value = subtractDaysIso(baseDate, dBefore);
+        }
+      });
+    }
+
+    function readApptPackageScheduleRows() {
+      const rows = [];
+      document.querySelectorAll('#apptPkgScheduleTbody tr').forEach((tr, idx) => {
+        const dIso = tr.querySelector('.ap-pkg-date')?.value || todayIso();
+        const tm = tr.querySelector('.ap-pkg-time')?.value || '11:00';
+        const sName = (tr.querySelector('.ap-pkg-srv')?.value || '').trim();
+        if (sName) {
+          rows.push({
+            slNo: idx + 1,
+            dateIso: dIso,
+            dateStr: isoToDDMMYYYY(dIso),
+            timeStr: tm,
+            time12: formatTime12Hr(tm),
+            serviceName: sName
+          });
+        }
+      });
+      return rows;
+    }
+
     function onApptServiceOrAmountChange() {
       const sel = document.getElementById('apptServiceSelect');
       const rateInp = document.getElementById('apptRateInput');
       if (sel && sel.selectedIndex > 0 && document.activeElement === sel) {
         const optRate = Number(sel.options[sel.selectedIndex].getAttribute('data-rate')) || 0;
         if (optRate > 0) rateInp.value = optRate;
+        const catItem = state.catalogue.find(it => it.name === sel.value);
+        populateApptPackageScheduleFromCatalogue(catItem, null);
+      } else if (sel && sel.selectedIndex > 0) {
+        const reschedId = document.getElementById('apptRescheduleId')?.value || '';
+        const oldAppt = reschedId ? state.appointments.find(a => a.id === reschedId) : null;
+        const tbody = document.getElementById('apptPkgScheduleTbody');
+        if (tbody && !tbody.children.length) {
+          const catItem = state.catalogue.find(it => it.name === sel.value);
+          populateApptPackageScheduleFromCatalogue(catItem, oldAppt ? oldAppt.packageSchedule : null);
+        }
       }
       const custId = document.getElementById('apptMatchedCustomerId')?.value || '';
       const custObj = custId ? state.customers.find(c => c.id === custId) : null;
@@ -3965,6 +4189,8 @@
         ? `<div style="margin-top:8px;padding:7px 10px;background:#fbf4e6;border:1px solid #d4af37;border-radius:7px;font-size:0.75rem;"><strong>Reschedule &amp; Previous Payment Details:</strong> Previous Slot: ${isoToDDMMYYYY(oldAppt.dateIso)} at ${formatTime12Hr(oldAppt.timeStr)} (Prev Invoice: ${oldAppt.invoiceId || '-'}) • Previous Advance Paid: ₹${prevPaid.toLocaleString('en-IN')} (${esc(oldAppt.payMode || 'Cash')}) • New Advance Today: ₹${newAdvInput.toLocaleString('en-IN')} • New Schedule: <strong>${isoToDDMMYYYY(dateIso)} at ${formatTime12Hr(timeStr)}</strong></div>`
         : '';
 
+      const pkgScheduleRows = readApptPackageScheduleRows();
+
       const inv = {
         id: invNo,
         dateStr: formatTodayDDMMYYYY(),
@@ -4000,6 +4226,7 @@
         payMode: payMode,
         status: calc.balanceDue > 0 ? 'ADVANCE_PAID' : 'PAID',
         isAppointmentInvoice: true,
+        packageSchedule: pkgScheduleRows,
         rescheduleNoteHtml,
         deviceId: getDeviceId()
       };
@@ -4017,14 +4244,18 @@
         oldAppt.serviceName = serviceName;
         oldAppt.serviceRate = calc.rate;
         oldAppt.discountPct = calc.appliedDiscPct;
+        oldAppt.discountAmt = calc.discAmt;
+        oldAppt.netServiceAmt = calc.netServiceAmt;
         oldAppt.advancePaid = totalAdvancePaid;
         oldAppt.balanceDue = calc.balanceDue;
         oldAppt.payMode = payMode;
         oldAppt.invoiceId = inv.id;
+        oldAppt.packageSchedule = pkgScheduleRows;
         oldAppt.photo = state.pendingApptPhoto || oldAppt.photo || custObj.photo || '';
         oldAppt.status = 'Rescheduled';
         oldAppt.rescheduleCount = (oldAppt.rescheduleCount || 0) + 1;
         apptObj = oldAppt;
+        state.appointments = state.appointments.filter(a => a.parentApptId !== oldAppt.id);
         await addAudit('APPT_RESCHEDULE', `Rescheduled ${apptObj.id} for ${custObj.name} to ${isoToDDMMYYYY(dateIso)} ${formatTime12Hr(timeStr)} • Invoice ${inv.id}`);
       } else {
         apptObj = {
@@ -4043,6 +4274,7 @@
           advancePaid: totalAdvancePaid,
           balanceDue: calc.balanceDue,
           payMode,
+          packageSchedule: pkgScheduleRows,
           photo: state.pendingApptPhoto || custObj.photo || '',
           invoiceId: inv.id,
           status: 'Scheduled',
@@ -4052,6 +4284,36 @@
         await addAudit('APPT_BOOK', `Booked ${apptObj.id} for ${custObj.name} (${serviceName}) on ${isoToDDMMYYYY(dateIso)} ${formatTime12Hr(timeStr)} • Invoice ${inv.id}`);
       }
       await dbPut('appointments', apptObj);
+
+      if (pkgScheduleRows.length) {
+        for (let si = 0; si < pkgScheduleRows.length; si++) {
+          const sr = pkgScheduleRows[si];
+          const childAppt = {
+            id: `${apptObj.id}-S${si + 1}`,
+            parentApptId: apptObj.id,
+            dateIso: sr.dateIso,
+            timeStr: sr.timeStr || timeStr,
+            customerId: custObj.id,
+            name: custObj.name,
+            phone: custObj.phone,
+            serviceName: `${sr.serviceName} [${serviceName}]`,
+            serviceRate: 0,
+            discountPct: calc.appliedDiscPct,
+            discountAmt: 0,
+            netServiceAmt: 0,
+            walletDed: 0,
+            advancePaid: 0,
+            balanceDue: 0,
+            payMode,
+            photo: apptObj.photo || '',
+            invoiceId: inv.id,
+            status: 'Scheduled',
+            rescheduleCount: 0
+          };
+          state.appointments.push(childAppt);
+          await dbPut('appointments', childAppt);
+        }
+      }
 
       document.getElementById('detailPopupModal').style.display = 'none';
       refreshAll();
@@ -4160,7 +4422,7 @@
         || (digits.length >= 7 ? state.customers.find(function(c) { return (c.phone || '').replace(/\D/g, '').endsWith(digits.slice(-10)); }) : null);
 
       var catItem = state.catalogue.find(function(it) {
-        return it.type === 'Service' && it.name.toLowerCase() === String(appt.serviceName || '').toLowerCase();
+        return (it.type === 'Service' || it.type === 'Package') && it.name.toLowerCase() === String(appt.serviceName || '').toLowerCase();
       });
       var baseRate = Number(appt.serviceRate) || (catItem ? Number(catItem.rate) : 0) || 0;
       var netAmt = (appt.netServiceAmt !== undefined && appt.netServiceAmt !== null) ? Number(appt.netServiceAmt) : baseRate;
@@ -4212,6 +4474,42 @@
       toast('Loaded ' + appt.id + ' into Invoice for Final Bill settlement.');
     }
 
+    async function updateSingleAppointmentDateTime(apptId) {
+      if (!isPrimary()) return toast('Only Primary POS Tablet can update schedule dates.');
+      const a = state.appointments.find(x => x.id === apptId);
+      if (!a) return;
+      const newDate = document.getElementById('editSingleApptDate')?.value || a.dateIso;
+      const newTime = document.getElementById('editSingleApptTime')?.value || a.timeStr;
+      a.dateIso = newDate;
+      a.timeStr = newTime;
+      await dbPut('appointments', a);
+      if (a.parentApptId) {
+        const parent = state.appointments.find(x => x.id === a.parentApptId);
+        if (parent && Array.isArray(parent.packageSchedule)) {
+          const stepIdx = Number((a.id.split('-S')[1] || 1)) - 1;
+          if (parent.packageSchedule[stepIdx]) {
+            parent.packageSchedule[stepIdx].dateIso = newDate;
+            parent.packageSchedule[stepIdx].dateStr = isoToDDMMYYYY(newDate);
+            parent.packageSchedule[stepIdx].timeStr = newTime;
+            parent.packageSchedule[stepIdx].time12 = formatTime12Hr(newTime);
+            await dbPut('appointments', parent);
+          }
+          const linkedInv = state.invoices.find(i => i.id === parent.invoiceId);
+          if (linkedInv && Array.isArray(linkedInv.packageSchedule) && linkedInv.packageSchedule[stepIdx]) {
+            linkedInv.packageSchedule[stepIdx].dateIso = newDate;
+            linkedInv.packageSchedule[stepIdx].dateStr = isoToDDMMYYYY(newDate);
+            linkedInv.packageSchedule[stepIdx].timeStr = newTime;
+            linkedInv.packageSchedule[stepIdx].time12 = formatTime12Hr(newTime);
+            await dbPut('invoices', linkedInv);
+          }
+        }
+      }
+      refreshAll();
+      await queueOrAutoSync();
+      toast(`Schedule updated to ${isoToDDMMYYYY(newDate)} at ${formatTime12Hr(newTime)}!`);
+      openAppointmentFullDetailsModal(apptId);
+    }
+
     function openAppointmentFullDetailsModal(apptId) {
       const a = state.appointments.find(x => x.id === apptId);
       if (!a) return;
@@ -4230,6 +4528,11 @@
             <div class="sum-row"><span>Invoice #:</span><strong>${esc(a.invoiceId || '-')}</strong></div>
             <div class="sum-row" style="border-bottom:none;"><span>Status:</span><strong>${esc(a.status || 'Scheduled')}</strong></div>
           </div>
+        </div>
+        <div class="form-grid" style="background:#fff;border:1px solid var(--border-gold);padding:10px;border-radius:10px;margin-bottom:12px;">
+          <div><label>Change Date (Free to Edit)</label><input type="date" id="editSingleApptDate" value="${esc(a.dateIso)}" /></div>
+          <div><label>Change Time</label><input type="time" id="editSingleApptTime" value="${esc(a.timeStr)}" /></div>
+          <div style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-maroon btn-block write-control" onclick="updateSingleAppointmentDateTime('${a.id}')">Update Date &amp; Time</button></div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn btn-green write-control" style="flex:1;" onclick="startAppointmentFinalBill('${a.id}')">Generate Final Bill</button>
