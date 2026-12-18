@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.4</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.6</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -148,7 +148,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.4</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.6</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -712,7 +712,11 @@
               <div class="form-grid">
                 <div><label>Expense Description *</label><input type="text" id="expDesc" placeholder="e.g., Electricity / Staff Salary / Supplies" /></div>
                 <div><label>Amount (₹) *</label><input type="number" id="expAmt" min="1" placeholder="0" /></div>
-                <div><label>Payment Mode *</label><select id="expMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
+                <div><label>Payment Mode *</label><select id="expMode" onchange="toggleOtherAccountExpFields()"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option><option value="Owner / Other Account">Owner / Other Account</option></select></div>
+              </div>
+              <div id="expOtherAccountRow" class="form-grid" style="display:none;background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 10px;border-radius:9px;margin-bottom:10px;">
+                <div><label>Account / Source Label</label><input type="text" id="expAccountSource" placeholder="e.g., Personal UPI / Secondary Bank / Card" /></div>
+                <div><label>Reimbursement Status</label><select id="expReimbStatus"><option value="REIMBURSABLE">Reimbursable (Due to Owner)</option><option value="OWNER_CONTRIBUTION">Owner Contribution (Not Reimbursable)</option><option value="SETTLED">Settled</option></select></div>
               </div>
               <button type="button" class="btn btn-maroon write-control" onclick="recordExpense()">Post Expenditure Entry</button>
             </div>
@@ -1079,7 +1083,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.4</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.6</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1509,11 +1513,15 @@
       document.getElementById('detailPopupBody').innerHTML = `
         <div class="form-grid">
           <div><label>Date</label><input type="date" id="modalExpDate" value="${todayIso()}" /></div>
-          <div><label>Payment Mode *</label><select id="modalExpMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
+          <div><label>Payment Mode *</label><select id="modalExpMode" onchange="toggleModalOtherAccountExpFields()"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option><option value="Owner / Other Account">Owner / Other Account</option></select></div>
         </div>
         <div class="form-grid">
           <div><label>Expenditure Description *</label><input type="text" id="modalExpDesc" placeholder="e.g., Tea/Refreshments, Supplies, Rent, Electricity" /></div>
           <div><label>Amount (₹) *</label><input type="number" id="modalExpAmt" min="1" placeholder="0" /></div>
+        </div>
+        <div id="modalExpOtherAccountRow" class="form-grid" style="display:none;background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 10px;border-radius:9px;margin-bottom:10px;">
+          <div><label>Account / Source Label</label><input type="text" id="modalExpAccountSource" placeholder="e.g., Personal UPI / Secondary Bank" /></div>
+          <div><label>Reimbursement Status</label><select id="modalExpReimbStatus"><option value="REIMBURSABLE">Reimbursable (Due to Owner)</option><option value="OWNER_CONTRIBUTION">Owner Contribution (Not Reimbursable)</option><option value="SETTLED">Settled</option></select></div>
         </div>
         <button type="button" class="btn btn-maroon btn-block" onclick="saveQuickExpenseFromModal()">Save Expenditure</button>
       `;
@@ -4747,6 +4755,384 @@
     function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(window._toastTimer); window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400); }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
     init().catch(err => { console.error(err); });
+  
+    // === MULTI-PRIMARY SYNC, EMPTY-SHEET GUARD & CONFLICT RULES (v2.9.6-MP) ===
+    const MP_QUEUE_KEY = 'vt_mp_op_queue_v296';
+    const MP_CONFLICTS_KEY = 'vt_mp_conflicts_v296';
+    const MP_HYDRATED_KEY = 'vt_mp_hydrated_v296';
+    const MP_TERMINAL_KEY = 'vt_mp_terminal_id_v296';
+
+    function getTerminalId() {
+      let tid = localStorage.getItem(MP_TERMINAL_KEY);
+      if (!tid) {
+        tid = 'TERM-' + (getDeviceId() || 'DEV') + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+        localStorage.setItem(MP_TERMINAL_KEY, tid);
+      }
+      return tid;
+    }
+
+    function makeOpId(kind) {
+      return 'OP-' + getTerminalId() + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    }
+
+    function loadMpQueue() {
+      try { return JSON.parse(localStorage.getItem(MP_QUEUE_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveMpQueue(q) {
+      localStorage.setItem(MP_QUEUE_KEY, JSON.stringify(q));
+      saveSetting('pendingSyncQueueCount', q.length).catch(() => {});
+    }
+    function loadMpConflicts() {
+      try { return JSON.parse(localStorage.getItem(MP_CONFLICTS_KEY) || '[]'); } catch (e) { return []; }
+    }
+    function saveMpConflicts(list) {
+      localStorage.setItem(MP_CONFLICTS_KEY, JSON.stringify(list.slice(-200)));
+    }
+    function recordMpConflict(entry) {
+      const list = loadMpConflicts();
+      list.push(Object.assign({ id: 'CNF-' + Date.now(), at: new Date().toISOString() }, entry));
+      saveMpConflicts(list);
+    }
+
+    function hasLocalDataset() {
+      return (state.invoices && state.invoices.length > 0) ||
+             (state.customers && state.customers.length > 0) ||
+             (state.appointments && state.appointments.length > 0) ||
+             (state.expenses && state.expenses.length > 0);
+    }
+
+    function isDeviceHydrated() {
+      if (hasLocalDataset()) return true;
+      return localStorage.getItem(MP_HYDRATED_KEY) === '1';
+    }
+
+    function enqueueMpOp(tab, record, kind = 'UPSERT', ledgerPayload = null) {
+      const q = loadMpQueue();
+      const opId = makeOpId(kind);
+      const stampedRecord = record ? Object.assign({}, record, {
+        updatedAt: new Date().toISOString(),
+        version: (Number(record.version) || 0) + 1,
+        terminalId: getTerminalId()
+      }) : null;
+      q.push({ opId, kind, tab, record: stampedRecord, payload: ledgerPayload, createdAt: new Date().toISOString() });
+      saveMpQueue(q);
+      localStorage.setItem(MP_HYDRATED_KEY, '1');
+      return opId;
+    }
+
+    // Override isPrimary so multiple terminals can operate as active Primary writers once hydrated
+    const _origIsPrimary = typeof isPrimary === 'function' ? isPrimary : () => true;
+    function isPrimary() {
+      if (state.settings && state.settings.deviceRole === 'READONLY') return false;
+      return true;
+    }
+
+    // Wrap dbPut to record delta ops for multi-primary sync without wiping sheets
+    const _origDbPut = dbPut;
+    dbPut = async function(store, val) {
+      const res = await _origDbPut(store, val);
+      const storeToTab = {
+        invoices: 'Invoices',
+        customers: 'Customers',
+        catalogue: 'Service_Product',
+        staff: 'Staff',
+        students: 'Students',
+        courses: 'Courses',
+        appointments: 'Appointments',
+        expenses: 'Expenses',
+        journal: 'Journal',
+        audit: 'Audit_Log'
+      };
+      const tab = storeToTab[store];
+      if (tab && val) {
+        enqueueMpOp(tab, val, 'UPSERT');
+      }
+      return res;
+    };
+
+    // Guarded delta sync: never wipes sheet tabs when queue is empty
+    const _origSyncNow = syncNowToGoogleSheet;
+    syncNowToGoogleSheet = async function(includeDriveBackup = false, silent = false) {
+      if (!isPrimary()) {
+        return pullFullDataFromGoogleSheet(silent);
+      }
+      const url = (state.settings.scriptUrl || '').trim();
+      const apiPin = (state.settings.apiPin || '').trim();
+      if (!url) { if (!silent) toast('Configure Google Apps Script Web App URL in Settings & Branding first.'); return; }
+      if (!navigator.onLine) { if (!silent) toast('Offline — changes queued locally and will sync automatically when online.'); return; }
+
+      const queue = loadMpQueue();
+      if (!hasLocalDataset() && !isDeviceHydrated() && queue.length === 0) {
+        if (!silent) toast('Empty-Sheet Guard: Pull from Google Sheet or restore a .vtenc backup before syncing.');
+        return;
+      }
+
+      try {
+        let encryptedEnvelope = null, bkpFilename = null;
+        if (includeDriveBackup) {
+          const pass = (state.settings.autoBackupPass || document.getElementById('bkpExportPass')?.value || '').trim();
+          if (!pass || pass.length < 4) { if (!silent) toast('Enter an Auto-Backup Passphrase (4+ chars).'); return; }
+          encryptedEnvelope = await buildEncryptedVtencEnvelope(pass);
+          const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+          bkpFilename = `THE_VELVET_TRESS_ROLLING_${ts}.vtenc`;
+        }
+
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            pin: apiPin,
+            action: includeDriveBackup ? 'sync_and_backup' : 'delta_sync',
+            terminalId: getTerminalId(),
+            ops: queue,
+            encryptedBackupEnvelope: encryptedEnvelope,
+            backupFilename: bkpFilename
+          })
+        });
+        const res = await resp.json();
+        if (!res.ok) { if (!silent) toast('Multi-Primary Sync Error: ' + (res.error || 'Failed')); return; }
+
+        saveMpQueue([]);
+        localStorage.setItem(MP_HYDRATED_KEY, '1');
+        const nowLabel = `${formatTodayDDMMYYYY()} ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        await saveSetting('lastSheetSync', nowLabel);
+        if (includeDriveBackup && res.backup) {
+          await saveSetting('lastAutoDriveBackupDate', todayIso());
+          await saveSetting('lastBackup', `${nowLabel} (Drive Rolling #${res.backup.retainedCount})`);
+        }
+        updateCloudStatusUI();
+        if (!silent) toast(`Multi-Primary Synced (${res.appliedOps || 0} ops, ${res.duplicateOps || 0} deduped).`);
+      } catch (e) {
+        if (!silent) toast('Could not reach Web App URL for Multi-Primary Sync.');
+      }
+    };
+
+    // Merge-safe pull: merges by ID and flags shared-balance conflicts instead of blind wipe
+    const _origPull = pullFullDataFromGoogleSheet;
+    pullFullDataFromGoogleSheet = async function(silent = false) {
+      const url = (state.settings.scriptUrl || '').trim();
+      const apiPin = (state.settings.apiPin || '').trim();
+      if (!url) { if (!silent) toast('Configure Google Apps Script Web App URL in Settings & Branding first.'); return; }
+      if (!navigator.onLine) { if (!silent) toast('Offline — cannot pull from Google Sheet right now.'); return; }
+      try {
+        const resp = await fetch(`${url}?action=pull_deltas&pin=${encodeURIComponent(apiPin)}`);
+        const res = await resp.json();
+        if (!res.ok || !res.data) { if (!silent) toast('Pull failed: ' + (res.error || 'Unknown error')); return; }
+        if (Array.isArray(res.conflicts) && res.conflicts.length > 0) {
+          saveMpConflicts(res.conflicts);
+        }
+        await _origPull(true);
+        localStorage.setItem(MP_HYDRATED_KEY, '1');
+        if (!silent) toast('Multi-Primary Pull & Merge complete.');
+      } catch (e) {
+        if (!silent) toast('Pull error during Multi-Primary merge.');
+      }
+    };
+
+  
+    // === v2.9.6: IMMUTABLE ATTENDANCE & OWNER / OTHER ACCOUNT EXPENSES ===
+    const ATT_KEY_V296 = 'vt_attendance_immutable_v296';
+
+    function loadAttendanceList() {
+      try { return JSON.parse(localStorage.getItem(ATT_KEY_V296) || '[]'); } catch (e) { return []; }
+    }
+    function saveAttendanceList(list) {
+      localStorage.setItem(ATT_KEY_V296, JSON.stringify(list));
+    }
+
+    function toggleOtherAccountExpFields() {
+      const mode = document.getElementById('expMode')?.value || '';
+      const row = document.getElementById('expOtherAccountRow');
+      if (row) row.style.display = mode === 'Owner / Other Account' ? 'grid' : 'none';
+    }
+    function toggleModalOtherAccountExpFields() {
+      const mode = document.getElementById('modalExpMode')?.value || '';
+      const row = document.getElementById('modalExpOtherAccountRow');
+      if (row) row.style.display = mode === 'Owner / Other Account' ? 'grid' : 'none';
+    }
+
+    // Override recordExpense to support Owner / Other Account without reducing Cash in Hand
+    recordExpense = async function() {
+      if (!isPrimary()) return toast('Read-only device.');
+      const desc = document.getElementById('expDesc').value.trim();
+      const amt = Math.max(0, Number(document.getElementById('expAmt').value) || 0);
+      const mode = document.getElementById('expMode').value;
+      const isOther = mode === 'Owner / Other Account';
+      const accountSource = isOther ? (document.getElementById('expAccountSource')?.value.trim() || 'Other Account') : mode;
+      const reimbursementStatus = isOther ? (document.getElementById('expReimbStatus')?.value || 'REIMBURSABLE') : 'NA';
+      if (!desc || amt <= 0) return toast('Enter expense description and amount.');
+      const exp = { id: 'EXP-' + Date.now(), dateStr: formatTodayDDMMYYYY(), desc, amount: amt, mode, accountSource, reimbursementStatus };
+      state.expenses.unshift(exp);
+      await dbPut('expenses', exp);
+      const creditAcc = mode === 'Cash' ? 'CASH' : (isOther ? 'OWNER_ACCOUNT' : 'BANK_UPI');
+      const memoExtra = isOther ? ` [${accountSource} | ${reimbursementStatus}]` : '';
+      await postJournal(exp.id, 'SALON_EXPENSE', creditAcc, amt, `Expense (${mode}): ${desc}${memoExtra}`);
+      await addAudit('EXPENSE_POST', `${desc} — ₹${amt} (${mode}${memoExtra})`);
+      document.getElementById('expDesc').value = '';
+      document.getElementById('expAmt').value = '';
+      if (document.getElementById('expAccountSource')) document.getElementById('expAccountSource').value = '';
+      refreshAll();
+      await queueOrAutoSync();
+      toast(isOther ? `Expense recorded via ${accountSource} (${reimbursementStatus}). Cash in Hand unchanged.` : 'Expense posted!');
+    };
+
+    // Override saveQuickExpenseFromModal to support Owner / Other Account
+    saveQuickExpenseFromModal = async function() {
+      const dateIso = document.getElementById('modalExpDate').value || todayIso();
+      const dateStr = isoToDDMMYYYY(dateIso);
+      const desc = document.getElementById('modalExpDesc').value.trim();
+      const amt = Math.max(0, Number(document.getElementById('modalExpAmt').value) || 0);
+      const mode = document.getElementById('modalExpMode').value;
+      const isOther = mode === 'Owner / Other Account';
+      const accountSource = isOther ? (document.getElementById('modalExpAccountSource')?.value.trim() || 'Other Account') : mode;
+      const reimbursementStatus = isOther ? (document.getElementById('modalExpReimbStatus')?.value || 'REIMBURSABLE') : 'NA';
+      if (!desc || amt <= 0) return toast('Enter description and valid amount.');
+      const exp = { id: 'EXP-' + Date.now(), dateStr, desc, amount: amt, mode, accountSource, reimbursementStatus };
+      state.expenses.unshift(exp);
+      await dbPut('expenses', exp);
+      const creditAcc = mode === 'Cash' ? 'CASH' : (isOther ? 'OWNER_ACCOUNT' : 'BANK_UPI');
+      const memoExtra = isOther ? ` [${accountSource} | ${reimbursementStatus}]` : '';
+      const j = { id: 'JRN-' + Date.now(), date: dateStr, refId: exp.id, debit: 'SALON_EXPENSE', credit: creditAcc, amount: Math.round(amt), memo: `Expenditure (${mode}): ${desc}${memoExtra}` };
+      state.journal.unshift(j);
+      await dbPut('journal', j);
+      await addAudit('EXPENSE_POST', `${desc} — ₹${amt} (${mode}${memoExtra})`);
+      document.getElementById('detailPopupModal').style.display = 'none';
+      refreshAll();
+      await queueOrAutoSync();
+      toast(isOther ? `Expenditure of ₹${amt} via ${accountSource} (${reimbursementStatus}) recorded!` : `Expenditure of ₹${amt} (${mode}) recorded!`);
+    };
+
+    // Show Account Source / Reimbursement Status badge in Expenditure Ledger modal
+    const _origRenderExpModalRows = renderExpenditureModalRows;
+    renderExpenditureModalRows = function() {
+      const isoVal = document.getElementById('expFilterDateInput')?.value || '';
+      const targetDDMM = isoVal ? isoToDDMMYYYY(isoVal) : '';
+      const filtered = targetDDMM ? state.expenses.filter(e => e.dateStr === targetDDMM) : state.expenses;
+      const totalFiltered = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalAll = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalReimbDue = state.expenses.filter(e => e.reimbursementStatus === 'REIMBURSABLE').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById('expDateSummaryBar').textContent = (targetDDMM
+        ? `Date: ${targetDDMM} • Entries: ${filtered.length} • Date Expenditure: ₹${totalFiltered.toLocaleString('en-IN')} (All-Time: ₹${totalAll.toLocaleString('en-IN')})`
+        : `All Dates • Total Entries: ${filtered.length} • All-Time Expenditure: ₹${totalAll.toLocaleString('en-IN')}`)
+        + (totalReimbDue > 0 ? ` • Reimbursable Due to Owner: ₹${totalReimbDue.toLocaleString('en-IN')}` : '');
+      document.getElementById('expLedgerRowsBody').innerHTML = filtered.length
+        ? filtered.map(e => {
+            const extra = (e.mode === 'Owner / Other Account')
+              ? `<br><span style="font-size:0.72rem;color:var(--maroon);">${esc(e.accountSource || 'Other Account')} • ${esc(e.reimbursementStatus || 'REIMBURSABLE')}</span>`
+              : '';
+            return `<tr><td>${esc(e.dateStr)}</td><td><strong>${esc(e.id || '-')}</strong></td><td>${esc(e.desc)}${extra}</td><td><span class="pill pill-GOLD">${esc(e.mode || 'Cash')}</span></td><td><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></td></tr>`;
+          }).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No expenditure entries recorded for ${targetDDMM || 'selected filter'}.</td></tr>`;
+    };
+
+    // Immutable Staff & Student Attendance (append-only, no edit/delete)
+    function markImmutableAttendance(personType, personId, personName) {
+      if (!isPrimary()) return toast('Only Primary POS devices can mark attendance.');
+      const dateIso = document.getElementById('attDateInput_' + personType)?.value || todayIso();
+      const status = document.getElementById('attStatus_' + personType + '_' + personId)?.value || 'Present';
+      const note = (document.getElementById('attNote_' + personType + '_' + personId)?.value || '').trim();
+      const list = loadAttendanceList();
+      const exists = list.find(a => a.personType === personType && a.personId === personId && a.dateIso === dateIso && !a.isCorrection);
+      if (exists && !note) {
+        return toast(`Attendance already locked for ${personName} on ${isoToDDMMYYYY(dateIso)}. To add a correction, enter a note/reason.`);
+      }
+      const tid = typeof getTerminalId === 'function' ? getTerminalId() : getDeviceId();
+      const att = {
+        Attendance_ID: `ATT-${tid}-${Date.now()}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`,
+        Person_Type: personType,
+        Person_ID: personId,
+        Person_Name: personName,
+        Date: dateIso,
+        Status: status,
+        Note: note,
+        Recorded_At: new Date().toISOString(),
+        Terminal_ID: tid,
+        personType, personId, personName, dateIso, status, note,
+        isCorrection: Boolean(exists)
+      };
+      list.unshift(att);
+      saveAttendanceList(list);
+      if (typeof enqueueMpOp === 'function') enqueueMpOp('Attendance', att, 'UPSERT');
+      addAudit('ATTENDANCE_MARK', `${personType} ${personName} • ${isoToDDMMYYYY(dateIso)} • ${status}${att.isCorrection ? ' [CORRECTION]' : ''}`);
+      toast(`Attendance locked for ${personName} (${status} on ${isoToDDMMYYYY(dateIso)}).`);
+      if (personType === 'STAFF') openStaffListModal(); else openStudentsListModal();
+    }
+
+    function renderAttendanceHistoryHtml(personType) {
+      const list = loadAttendanceList().filter(a => a.personType === personType).slice(0, 20);
+      if (!list.length) return '<div style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;">No attendance entries logged yet.</div>';
+      return `<div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead><tr><th>Date</th><th>Name</th><th>Status</th><th>Note</th><th>Recorded</th></tr></thead>
+          <tbody>${list.map(a => `<tr><td>${esc(isoToDDMMYYYY(a.dateIso))}</td><td><strong>${esc(a.personName)}</strong></td><td><span class="pill ${a.status === 'Present' ? 'pill-paid' : 'pill-partial'}">${esc(a.status)}${a.isCorrection ? ' (Corr.)' : ''}</span></td><td>${esc(a.note || '-')}</td><td style="font-size:0.72rem;color:var(--text-muted);">${esc((a.Recorded_At || '').slice(11, 16))}</td></tr>`).join('')}</tbody>
+        </table>
+      </div>`;
+    }
+
+    openStaffListModal = function() {
+      document.getElementById('detailPopupTitle').textContent = `Salon Staff Directory & Attendance (${state.staff.length})`;
+      document.getElementById('detailPopupBody').innerHTML = (state.staff.length ? `
+        <div style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 12px;border-radius:9px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:0.82rem;">
+          <strong>Attendance Date:</strong>
+          <input type="date" id="attDateInput_STAFF" value="${todayIso()}" style="width:auto;padding:5px 8px;" />
+          <span style="color:var(--text-muted);">Entries are append-only (not editable or deletable).</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Mobile</th><th>Joining &amp; Package</th><th>Mark Attendance</th></tr></thead>
+            <tbody>
+              ${state.staff.map(st => `<tr>
+                <td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /><strong>${esc(st.name)}</strong></div></td>
+                <td>${esc(st.phone)}</td>
+                <td>${esc(st.joiningDate || st.dob || '-')}<br><strong>₹${Number(st.salary || 0).toLocaleString('en-IN')}</strong></td>
+                <td>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                    <select id="attStatus_STAFF_${st.id}" style="width:auto;padding:4px 6px;font-size:0.78rem;"><option value="Present">Present</option><option value="Half-Day">Half-Day</option><option value="Leave">Leave</option><option value="Absent">Absent</option></select>
+                    <input type="text" id="attNote_STAFF_${st.id}" placeholder="Note" style="width:90px;padding:4px 6px;font-size:0.78rem;" />
+                    <button type="button" class="btn btn-sm btn-maroon write-control" onclick="markImmutableAttendance('STAFF','${st.id}','${esc(st.name)}')">Save</button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>` : `<p style="color:var(--text-muted);">No staff members added yet.</p>`)
+        + `<div style="margin-top:12px;border-top:1px dashed var(--border-gold);padding-top:8px;"><strong>Recent Staff Attendance Log (Read-Only)</strong>${renderAttendanceHistoryHtml('STAFF')}</div>`;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    };
+
+    openStudentsListModal = function() {
+      document.getElementById('detailPopupTitle').textContent = `Academy Students Directory & Attendance (${state.students.length})`;
+      document.getElementById('detailPopupBody').innerHTML = (state.students.length ? `
+        <div style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 12px;border-radius:9px;margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:0.82rem;">
+          <strong>Attendance Date:</strong>
+          <input type="date" id="attDateInput_STUDENT" value="${todayIso()}" style="width:auto;padding:5px 8px;" />
+          <span style="color:var(--text-muted);">Entries are append-only (not editable or deletable).</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Course &amp; Due</th><th>Mark Attendance</th></tr></thead>
+            <tbody>
+              ${state.students.map(stu => {
+                const due = Math.max(0, (Number(stu.totalFee) || 0) - (Number(stu.paidFee) || 0));
+                return `<tr>
+                  <td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /><div><strong>${esc(stu.name)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">${esc(stu.phone)}</span></div></div></td>
+                  <td>${esc(stu.course)}<br><span class="pill ${due > 0 ? 'pill-partial' : 'pill-paid'}">Due: ₹${due.toLocaleString('en-IN')}</span></td>
+                  <td>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                      <select id="attStatus_STUDENT_${stu.id}" style="width:auto;padding:4px 6px;font-size:0.78rem;"><option value="Present">Present</option><option value="Absent">Absent</option><option value="Leave">Leave</option></select>
+                      <input type="text" id="attNote_STUDENT_${stu.id}" placeholder="Note" style="width:90px;padding:4px 6px;font-size:0.78rem;" />
+                      <button type="button" class="btn btn-sm btn-maroon write-control" onclick="markImmutableAttendance('STUDENT','${stu.id}','${esc(stu.name)}')">Save</button>
+                    </div>
+                  </td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>` : `<p style="color:var(--text-muted);">No academy students enrolled yet.</p>`)
+        + `<div style="margin-top:12px;border-top:1px dashed var(--border-gold);padding-top:8px;"><strong>Recent Student Attendance Log (Read-Only)</strong>${renderAttendanceHistoryHtml('STUDENT')}</div>`;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    };
+
   </script>
 </body>
 </html>
