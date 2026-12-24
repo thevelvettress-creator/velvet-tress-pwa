@@ -32,7 +32,7 @@
     .nav-item:hover { background: rgba(212, 175, 55, 0.14); }
     .nav-item.active { background: linear-gradient(90deg, #f3d79e 0%, #d4a656 100%); color: #2b0911; }
     .sidebar-footer { padding: 10px 14px 42px; text-align: center; border-top: 1px solid rgba(212, 175, 55, 0.2); font-family: Georgia, serif; font-style: italic; font-size: 0.82rem; color: #e4c589; }
-    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-bottom: 44px; }
+    .workspace { flex: 1; display: flex; flex-direction: column; min-width: 0; padding-bottom: 84px; }
     .top-banner { background: linear-gradient(105deg, #4b1120 0%, #6d1b30 55%, #3d0c18 100%); color: #fff; padding: 14px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid var(--gold); }
     .banner-brand-wrap { display: flex; align-items: center; gap: 12px; }
     .banner-logo-hd { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); background: #380b16; flex-shrink: 0; }
@@ -143,7 +143,7 @@
     @media print { aside.sidebar, .top-banner, .content-area, footer.status-bar, #toast, #detailPopupModal { display: none !important; } #billModal { display: block !important; position: static; background: #fff; padding: 0; } .modal-box { max-width: 100%; border: none; box-shadow: none; padding: 0; } .no-print { display: none !important; } }
 
     /* ====== v2.9.4 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
-    body.is-dashboard aside.sidebar {
+    aside.sidebar {
       display: none !important;
     }
     body.is-dashboard .top-banner .top-meta,
@@ -180,7 +180,7 @@
       flex-direction: column;
       max-height: 55vh;
     }
-    body.is-dashboard #bottomDock {
+    #bottomDock {
       display: flex;
     }
     #bottomDock.dock-open {
@@ -529,13 +529,13 @@
                   </div>
                 </div>
                 <div class="orbit-node" style="--i:3;">
-                  <button type="button" class="orbit-node-inner action-node write-control" onclick="openQuickExpenseModal()">
+                  <div class="orbit-node-inner write-control" onclick="openQuickExpenseModal()">
                     <div class="orbit-node-icon">➕</div>
                     <div class="orbit-node-label">Add Expenditure</div>
                   </button>
                 </div>
                 <div class="orbit-node" style="--i:4;">
-                  <button type="button" class="orbit-node-inner action-node write-control" onclick="openAddAppointmentModal()">
+                  <div class="orbit-node-inner write-control" onclick="openAddAppointmentModal()">
                     <div class="orbit-node-icon">📅</div>
                     <div class="orbit-node-label">Add Appointment</div>
                   </button>
@@ -1017,6 +1017,7 @@
                 <div><label>Expense Description *</label><input type="text" id="expDesc" placeholder="e.g., Electricity / Staff Salary / Supplies" /></div>
                 <div><label>Amount (₹) *</label><input type="number" id="expAmt" min="1" placeholder="0" /></div>
                 <div><label>Payment Mode *</label><select id="expMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
+                <div><label>Done By *</label><select id="expDoneBy"><option value="Salon">Salon</option><option value="Owner">Owner</option></select></div>
               </div>
               <button type="button" class="btn btn-maroon write-control" onclick="recordExpense()">Post Expenditure Entry</button>
             </div>
@@ -1784,15 +1785,24 @@
     function openExpenditureLedgerModal() {
       const todayIsoStr = todayIso();
       const totalAllExp = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      document.getElementById('detailPopupTitle').textContent = `Expenditure Ledger — All-Time Total: ₹${totalAllExp.toLocaleString('en-IN')}`;
+      const totalOwnerExp = state.expenses.filter(e => (e.doneBy || 'Salon') === 'Owner').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      document.getElementById('detailPopupTitle').textContent = `Expenditure Ledger — Total: ₹${totalAllExp.toLocaleString('en-IN')} (Owner: ₹${totalOwnerExp.toLocaleString('en-IN')})`;
       document.getElementById('detailPopupBody').innerHTML = `
         <div class="form-grid" style="align-items:end;margin-bottom:12px;">
           <div>
             <label>Filter by Particular Date (Defaults to Today)</label>
             <input type="date" id="expFilterDateInput" value="${todayIsoStr}" onchange="renderExpenditureModalRows()" />
           </div>
+          <div>
+            <label>Done By Filter</label>
+            <select id="expFilterDoneByInput" onchange="renderExpenditureModalRows()">
+              <option value="ALL">All (Salon + Owner)</option>
+              <option value="Owner">Owner Only</option>
+              <option value="Salon">Salon Only</option>
+            </select>
+          </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-maroon" onclick="renderExpenditureModalRows()">Show Selected Date</button>
+            <button type="button" class="btn btn-sm btn-maroon" onclick="renderExpenditureModalRows()">Show Selected</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('expFilterDateInput').value='${todayIsoStr}';renderExpenditureModalRows()">Today</button>
             <button type="button" class="btn btn-sm btn-outline" onclick="document.getElementById('expFilterDateInput').value='';renderExpenditureModalRows()">All Dates</button>
             <button type="button" class="btn btn-sm btn-gold write-control" onclick="openQuickExpenseModal()">+ Add Expenditure</button>
@@ -1801,7 +1811,7 @@
         <div id="expDateSummaryBar" style="background:#fbf4e6;border:1px solid var(--border-gold);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.85rem;font-weight:700;"></div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Date</th><th>Expense ID</th><th>Description</th><th>Payment Mode</th><th>Amount</th></tr></thead>
+            <thead><tr><th>Date</th><th>Expense ID</th><th>Description</th><th>Done By</th><th>Payment Mode</th><th>Amount</th></tr></thead>
             <tbody id="expLedgerRowsBody"></tbody>
           </table>
         </div>
@@ -1812,18 +1822,21 @@
 
     function renderExpenditureModalRows() {
       const isoVal = document.getElementById('expFilterDateInput')?.value || '';
+      const doneByFilter = document.getElementById('expFilterDoneByInput')?.value || 'ALL';
       const targetDDMM = isoVal ? isoToDDMMYYYY(isoVal) : '';
-      const filtered = targetDDMM ? state.expenses.filter(e => e.dateStr === targetDDMM) : state.expenses;
+      let filtered = targetDDMM ? state.expenses.filter(e => e.dateStr === targetDDMM) : state.expenses.slice();
+      if (doneByFilter !== 'ALL') filtered = filtered.filter(e => (e.doneBy || 'Salon') === doneByFilter);
       const totalFiltered = filtered.reduce((s, e) => s + (Number(e.amount) || 0), 0);
       const totalAll = state.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const totalOwnerAll = state.expenses.filter(e => (e.doneBy || 'Salon') === 'Owner').reduce((s, e) => s + (Number(e.amount) || 0), 0);
 
       document.getElementById('expDateSummaryBar').textContent = targetDDMM
-        ? `Date: ${targetDDMM} • Entries: ${filtered.length} • Date Expenditure: ₹${totalFiltered.toLocaleString('en-IN')} (All-Time Expenditure: ₹${totalAll.toLocaleString('en-IN')})`
-        : `All Dates • Total Entries: ${filtered.length} • All-Time Expenditure: ₹${totalAll.toLocaleString('en-IN')}`;
+        ? `Date: ${targetDDMM} • Filter: ${doneByFilter} • Shown: ₹${totalFiltered.toLocaleString('en-IN')} • All-Time Owner Expenditure: ₹${totalOwnerAll.toLocaleString('en-IN')} (Total: ₹${totalAll.toLocaleString('en-IN')})`
+        : `All Dates • Filter: ${doneByFilter} • Shown: ₹${totalFiltered.toLocaleString('en-IN')} • All-Time Owner Expenditure: ₹${totalOwnerAll.toLocaleString('en-IN')} (Total: ₹${totalAll.toLocaleString('en-IN')})`;
 
       document.getElementById('expLedgerRowsBody').innerHTML = filtered.length
-        ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><strong>${esc(e.id || '-')}</strong></td><td>${esc(e.desc)}</td><td><span class="pill pill-GOLD">${esc(e.mode || 'Cash')}</span></td><td><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('')
-        : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No expenditure entries recorded for ${targetDDMM || 'selected filter'}.</td></tr>`;
+        ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><strong>${esc(e.id || '-')}</strong></td><td>${esc(e.desc)}</td><td><span class="pill ${(e.doneBy || 'Salon') === 'Owner' ? 'pill-DIAMOND' : 'pill-NONE'}">${esc(e.doneBy || 'Salon')}</span></td><td><span class="pill pill-GOLD">${esc(e.mode || 'Cash')}</span></td><td><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('')
+        : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No expenditure entries recorded for ${targetDDMM || 'selected filter'}.</td></tr>`;
     }
 
     /* ================= QUICK EXPENDITURE POPUP ================= */
@@ -1834,6 +1847,7 @@
         <div class="form-grid">
           <div><label>Date</label><input type="date" id="modalExpDate" value="${todayIso()}" /></div>
           <div><label>Payment Mode *</label><select id="modalExpMode"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Card">Card / Bank</option></select></div>
+          <div><label>Done By *</label><select id="modalExpDoneBy"><option value="Salon">Salon</option><option value="Owner">Owner</option></select></div>
         </div>
         <div class="form-grid">
           <div><label>Expenditure Description *</label><input type="text" id="modalExpDesc" placeholder="e.g., Tea/Refreshments, Supplies, Rent, Electricity" /></div>
@@ -1850,8 +1864,9 @@
       const desc = document.getElementById('modalExpDesc').value.trim();
       const amt = Math.max(0, Number(document.getElementById('modalExpAmt').value) || 0);
       const mode = document.getElementById('modalExpMode').value;
+      const doneBy = (document.getElementById('modalExpDoneBy')?.value || 'Salon');
       if (!desc || amt <= 0) return toast('Enter description and valid amount.');
-      const exp = { id: 'EXP-' + Date.now(), dateStr, desc, amount: amt, mode };
+      const exp = { id: 'EXP-' + Date.now(), dateStr, desc, amount: amt, mode, doneBy };
       state.expenses.unshift(exp);
       await dbPut('expenses', exp);
       const j = { id: 'JRN-' + Date.now(), date: dateStr, refId: exp.id, debit: 'SALON_EXPENSE', credit: mode === 'Cash' ? 'CASH' : 'BANK_UPI', amount: Math.round(amt), memo: `Expenditure: ${desc}` };
@@ -2388,7 +2403,8 @@
           dateStr: String(r.Date || ''),
           desc: String(r.Description || ''),
           amount: Number(r.Amount) || 0,
-          mode: String(r.Payment_Mode || 'Cash')
+          mode: String(r.Payment_Mode || 'Cash'),
+          doneBy: String(r.Entered_By_Role || r.Done_By || 'Salon')
         }));
 
         const mappedJournal = (d.Journal || []).map(r => ({
@@ -3924,9 +3940,9 @@
 
     async function recordExpense() {
       if (!isPrimary()) return toast('Read-only device.');
-      const desc = document.getElementById('expDesc').value.trim(), amt = Math.max(0, Number(document.getElementById('expAmt').value) || 0), mode = document.getElementById('expMode').value;
+      const desc = document.getElementById('expDesc').value.trim(), amt = Math.max(0, Number(document.getElementById('expAmt').value) || 0), mode = document.getElementById('expMode').value, doneBy = (document.getElementById('expDoneBy')?.value || 'Salon');
       if (!desc || amt <= 0) return toast('Enter expense description and amount.');
-      const exp = { id: 'EXP-' + Date.now(), dateStr: formatTodayDDMMYYYY(), desc, amount: amt, mode };
+      const exp = { id: 'EXP-' + Date.now(), dateStr: formatTodayDDMMYYYY(), desc, amount: amt, mode, doneBy };
       state.expenses.unshift(exp); await dbPut('expenses', exp); await postJournal(exp.id, 'SALON_EXPENSE', mode === 'Cash' ? 'CASH' : 'BANK_UPI', amt, `Expense: ${desc}`);
       await addAudit('EXPENSE_POST', `${desc} — ₹${amt} (${mode})`); document.getElementById('expDesc').value = ''; document.getElementById('expAmt').value = ''; refreshAll(); await queueOrAutoSync(); toast('Expense posted!');
     }
@@ -4077,8 +4093,8 @@
       document.getElementById('studentsTableBody').innerHTML = state.students.length ? state.students.map(stu => { const totalFee = Number(stu.totalFee || 0), paidFee = Number(stu.paidFee || 0), remFee = Math.max(0, totalFee - paidFee); return `<tr><td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid #d4af37;" /><strong>${esc(stu.name)}</strong></div></td><td>${esc(stu.phone)}</td><td><strong>${esc(stu.course)}</strong><br><span style="font-size:0.74rem;color:var(--text-muted);">End: ${esc(stu.endDate || '-')}</span></td><td>Fees: ₹${totalFee.toLocaleString('en-IN')}<br>Paid: ₹${paidFee.toLocaleString('en-IN')} (${esc(stu.paymentMode || 'Cash')})<br><span class="pill ${remFee > 0 ? 'pill-partial' : 'pill-paid'}">Due: ₹${remFee.toLocaleString('en-IN')}</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="editStudent('${stu.id}')">Edit</button></td></tr>`; }).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No student records yet.</td></tr>';
       document.getElementById('allInvoicesLedgerBody').innerHTML = state.invoices.length ? state.invoices.map(inv => `<tr><td><strong>${inv.id}</strong></td><td>${inv.dateStr}</td><td>${esc(inv.customerName)}</td><td>${inv.membershipNumber ? `${inv.membershipTier} (${inv.membershipNumber})` : 'MEMBERSHIP: NO'}</td><td><strong>₹${inv.grossBill}</strong></td><td><span class="pill pill-paid">₹${inv.amountPaid} (${inv.payMode})</span></td><td><button type="button" class="btn btn-sm btn-outline" onclick="openSavedInvoiceModal('${inv.id}')">Bill / PDF</button></td></tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">No invoices recorded yet.</td></tr>';
 
-      const totalExp = state.expenses.reduce((s, e) => s + (e.amount || 0), 0), totalPaid = state.invoices.reduce((s, i) => s + (i.amountPaid || 0), 0);
-      document.getElementById('accountingSummaryBox').innerHTML = `<div class="sum-row"><span>Cash in Hand (Net):</span><strong>₹${totalCash.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Invoice Receipts:</span><strong>₹${totalPaid.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Recorded Expenditure:</span><strong>₹${totalExp.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Journal Entries Posted:</span><strong>${state.journal.length}</strong></div>`;
+      const totalExp = state.expenses.reduce((s, e) => s + (e.amount || 0), 0), totalOwnerExp = state.expenses.filter(e => (e.doneBy || 'Salon') === 'Owner').reduce((s, e) => s + (e.amount || 0), 0), totalPaid = state.invoices.reduce((s, i) => s + (i.amountPaid || 0), 0);
+      document.getElementById('accountingSummaryBox').innerHTML = `<div class="sum-row"><span>Cash in Hand (Net):</span><strong>₹${totalCash.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Invoice Receipts:</span><strong>₹${totalPaid.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Total Recorded Expenditure:</span><strong>₹${totalExp.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Expenditure Done by Owner:</span><strong>₹${totalOwnerExp.toLocaleString('en-IN')}</strong></div><div class="sum-row"><span>Journal Entries Posted:</span><strong>${state.journal.length}</strong></div>`;
       document.getElementById('auditBody').innerHTML = state.audit.length ? state.audit.slice(0, 30).map(a => `<tr><td>${a.time}</td><td><strong>${esc(a.event)}</strong></td><td>${esc(a.details)}</td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);">No audit entries yet.</td></tr>';
 
       renderComparisonCharts(); renderBillLines(); renderMembershipView(); renderAiSeoAdvisorUI();
