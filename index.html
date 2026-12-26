@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.7</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.8</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -142,7 +142,7 @@
     #toast { position: fixed; bottom: 48px; right: 20px; background: #380b16; color: #f8e3ba; border: 1px solid var(--gold); padding: 11px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; z-index: 9999; }
     @media print { aside.sidebar, .top-banner, .content-area, footer.status-bar, #toast, #detailPopupModal { display: none !important; } #billModal { display: block !important; position: static; background: #fff; padding: 0; } .modal-box { max-width: 100%; border: none; box-shadow: none; padding: 0; } .no-print { display: none !important; } }
 
-    /* ====== v2.9.7 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
+    /* ====== v2.9.8 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
     aside.sidebar {
       display: none !important;
     }
@@ -440,7 +440,7 @@
     }
 
 
-    /* ====== v2.9.7 INVOICE SCREEN-FIT & CLICKABLE DETAIL ROWS ====== */
+    /* ====== v2.9.8 INVOICE SCREEN-FIT & CLICKABLE DETAIL ROWS ====== */
     #billModal { padding: 10px; }
     #billModal .modal-box {
       max-width: 680px;
@@ -499,7 +499,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.7</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.8</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -1467,7 +1467,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.7</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.8</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1616,7 +1616,6 @@
         return [
           'Minimum Deposit: Rs. 5,000 | Fixed Wallet Credit: Rs. 14,000.',
           'Spend Threshold: Rs. 10,000 (including initial deposit). Wallet deducts on eligible services before & after threshold; customer pays out-of-pocket until Rs. 10,000 threshold is crossed.',
-          'Service Discount & Quotas: 0% automatic service discount; 10-month free service quotas; lifetime wallet validity; renewable from Rs. 5,000.',
           'Products & Packages: Treated identically — membership rules and wallet deductions do not apply to Products or Packages.',
           'Membership is not transferable.',
           'No refund on cancellation.'
@@ -1625,7 +1624,6 @@
       return [
         'Minimum Deposit: Rs. 5,000 | Fixed Wallet Credit: Rs. 30,000.',
         'Spend Threshold: Rs. 20,000 (including initial deposit). Wallet deducts on eligible services before & after threshold; customer pays out-of-pocket until Rs. 20,000 threshold is crossed.',
-        'Service Discount & Quotas: 0% automatic service discount; 10-month free service quotas; lifetime wallet validity; renewable from Rs. 5,000.',
         'Products & Packages: Treated identically — membership rules and wallet deductions do not apply to Products or Packages.',
         'Membership is not transferable.',
         'No refund on cancellation.'
@@ -1652,7 +1650,7 @@
           tierLabel,
           memberNumber: memObj.number,
           startDate: isoToDDMMYYYY(memObj.startDateIso),
-          expiryDate: isoToDDMMYYYY(memObj.expiryDate),
+          expiryDate: (memObj.tier === 'PLATINUM' || memObj.tier === 'DIAMOND') ? 'Lifetime' : isoToDDMMYYYY(memObj.expiryDate),
           depositPaid: depositAmt,
           payMode,
           walletCredited: totalWallet,
@@ -3796,7 +3794,7 @@
         ? `<div style="margin-top:10px;padding:10px 12px;background:#fbf4e6;border:1.5px solid #d4af37;border-radius:8px;font-size:0.76rem;">
             <div style="font-weight:800;color:#4a1220;margin-bottom:6px;">${esc((inv.membershipPaymentDetails && inv.membershipPaymentDetails.tierLabel) || inv.membershipTier)} Membership Payment Details &amp; Rules</div>
             ${inv.membershipPaymentDetails ? `<div style="margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #d5c3a6;">
-              <strong>Membership No.:</strong> ${esc(inv.membershipPaymentDetails.memberNumber)} • <strong>Valid:</strong> ${esc(inv.membershipPaymentDetails.startDate)} to ${esc(inv.membershipPaymentDetails.expiryDate)}<br/>
+              <strong>Membership No.:</strong> ${esc(inv.membershipPaymentDetails.memberNumber)} • <strong>Valid:</strong> ${esc(inv.membershipPaymentDetails.startDate)} to ${(inv.membershipTier === 'PLATINUM' || inv.membershipTier === 'DIAMOND') ? 'Lifetime' : esc(inv.membershipPaymentDetails.expiryDate)}<br/>
               <strong>Deposit Paid:</strong> ₹${Number(inv.membershipPaymentDetails.depositPaid || 0).toLocaleString('en-IN')} (${esc(inv.membershipPaymentDetails.payMode)}) • <strong>Wallet Credited:</strong> ₹${Number(inv.membershipPaymentDetails.walletCredited || 0).toLocaleString('en-IN')} • <strong>Spend Threshold:</strong> ₹${Number(inv.membershipPaymentDetails.spendThreshold || 0).toLocaleString('en-IN')}
             </div>` : ''}
             <ul style="margin:0;padding-left:18px;color:#261217;">
@@ -4028,7 +4026,8 @@
         addText(44, y, 9, 'F2', (mp.tierLabel || inv.membershipTier || '') + ' Membership Details & Terms:');
         y -= 13;
         if (mp.memberNumber) {
-          addText(44, y, 8, 'F1', 'No: ' + mp.memberNumber + ' | Valid: ' + (mp.startDate || '') + ' to ' + (mp.expiryDate || '') + ' | Wallet: Rs.' + (mp.walletCredited || 0) + ' | Threshold: Rs.' + (mp.spendThreshold || 0));
+          var pdfValidEnd = (inv.membershipTier === 'PLATINUM' || inv.membershipTier === 'DIAMOND') ? 'Lifetime' : (mp.expiryDate || '');
+          addText(44, y, 8, 'F1', 'No: ' + mp.memberNumber + ' | Valid: ' + (mp.startDate || '') + ' to ' + pdfValidEnd + ' | Wallet: Rs.' + (mp.walletCredited || 0) + ' | Threshold: Rs.' + (mp.spendThreshold || 0));
           y -= 13;
         }
         for (var ri = 0; ri < inv.membershipRuleLines.length; ri++) {
