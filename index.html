@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.4</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.6</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -142,7 +142,7 @@
     #toast { position: fixed; bottom: 48px; right: 20px; background: #380b16; color: #f8e3ba; border: 1px solid var(--gold); padding: 11px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; z-index: 9999; }
     @media print { aside.sidebar, .top-banner, .content-area, footer.status-bar, #toast, #detailPopupModal { display: none !important; } #billModal { display: block !important; position: static; background: #fff; padding: 0; } .modal-box { max-width: 100%; border: none; box-shadow: none; padding: 0; } .no-print { display: none !important; } }
 
-    /* ====== v2.9.4 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
+    /* ====== v2.9.6 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
     aside.sidebar {
       display: none !important;
     }
@@ -446,7 +446,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.4</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.6</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -935,9 +935,28 @@
       <!-- MEMBERSHIP (WITH LOOKUP + OK POPUP WITH PASSPORT PHOTO & DETAILS + PAYMENT MODE) -->
       <section id="view-membership" class="view-section">
         <div class="panel">
-          <div class="panel-header"><span>Membership Lookup, Enrollment, Edit & Renewal</span></div>
+          <div class="panel-header">
+            <span>Membership Lookup, Add New, Enrollment, Edit & Renewal</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" id="memModeNewBtn" class="btn btn-sm btn-gold write-control" onclick="setMembershipMode('NEW')">+ Add New Membership</button>
+              <button type="button" id="memModeExistingBtn" class="btn btn-sm btn-outline" onclick="setMembershipMode('EXISTING')">Enroll / Edit Existing Customer</button>
+            </div>
+          </div>
           <div class="panel-body">
-            <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
+            <div id="memNewCustomerBox" style="display:none;background:#fbf4e6;border:1.5px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:12px;">
+              <div style="font-size:0.84rem;font-weight:800;color:var(--maroon);margin-bottom:8px;">New Customer Details (Creates Customer + Membership + Invoice Together)</div>
+              <div class="form-grid">
+                <div><label>Customer Name *</label><input type="text" id="memNewName" placeholder="Full Name" /></div>
+                <div><label>Mobile Number *</label><input type="tel" id="memNewPhone" maxlength="15" placeholder="10-digit mobile" /></div>
+                <div><label>Address (Optional)</label><input type="text" id="memNewAddress" placeholder="Sector / Locality, Rewari" /></div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="flex:1;min-width:190px;"><label>Customer Photo From Gallery (~10 KB)</label><input type="file" id="memNewPhotoInput" accept="image/*" onchange="handleMemNewPhoto(event)" /></div>
+                <img id="memNewPhotoPreview" class="avatar-hd" src="" alt="Member" />
+                <button type="button" class="btn btn-sm btn-outline" onclick="clearMemNewPhoto()">Clear</button>
+              </div>
+            </div>
+            <div id="memExistingLookupRow" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
               <div style="flex:1;min-width:240px;" class="lookup-wrap">
                 <label>Search Member / Customer (By Name, Mobile No., or Membership No.)</label>
                 <input type="text" id="memLookupInput" placeholder="Type mobile no., customer name, or VT-GOLD / PLAT / DIA..." oninput="filterMembershipLookup()" onfocus="filterMembershipLookup()" />
@@ -986,7 +1005,7 @@
           </div>
         </div>
 
-        <div id="memDetailCard" class="panel" style="display:none;">
+        <div id="memDetailCard" class="panel" style="display:none;cursor:pointer;" onclick="if(selectedMembershipCustomerId) openMembershipProfilePopupById(selectedMembershipCustomerId)">
           <div class="panel-header"><span>Member Profile, Wallet Validity & Free Services Status</span></div>
           <div class="panel-body" id="memDetailBody"></div>
         </div>
@@ -1395,7 +1414,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.4</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.6</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -2020,9 +2039,10 @@
       ]);
     }
 
-    function openSelectedMembershipProfilePopup() {
-      const c = state.customers.find(x => x.id === selectedMembershipCustomerId);
-      if (!c) return toast('Search and select a member in the lookup box first.');
+    function openMembershipProfilePopupById(custId) {
+      const c = state.customers.find(x => x.id === custId);
+      if (!c) return toast('Member record not found.');
+      selectedMembershipCustomerId = c.id;
       const m = c.membership;
       if (!m) {
         return showPassportProfileModal(`Customer Profile — ${c.name}`, c.photo, [
@@ -2032,6 +2052,15 @@
         ]);
       }
       const wBal = isWalletActive(m) ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
+      const freeValid = areFreeServicesValid(m);
+      const usedMap = m.freeServicesUsed || {};
+      const freeSummary = state.catalogue.filter(it => it.type === 'Service').map(it => {
+        const allowed = m.tier === 'GOLD' ? (it.freeGold || 0) : (m.tier === 'GOLD_ALPHA' ? (it.freeGoldAlpha || 0) : (m.tier === 'PLATINUM' ? (it.freePlatinum || 0) : (it.freeDiamond || 0)));
+        if (allowed <= 0) return null;
+        const used = usedMap[it.name] || 0;
+        const rem = freeValid ? Math.max(0, allowed - used) : 0;
+        return `${it.name}: ${rem}/${allowed}`;
+      }).filter(Boolean).join(', ') || 'None';
       showPassportProfileModal(`Member Passport Card — ${c.name}`, c.photo, [
         ['Member Name', c.name],
         ['Mobile Number', c.phone],
@@ -2040,8 +2069,19 @@
         ['Start Date', m.startDateIso || '-'],
         ['Expiry Date', m.expiryDate || '-'],
         ['Wallet Balance', `₹${wBal.toLocaleString('en-IN')}`],
-        ['Threshold Progress', `₹${(m.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(m.thresholdTarget || 0).toLocaleString('en-IN')}`]
+        ['Threshold Progress', `₹${(m.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(m.thresholdTarget || 0).toLocaleString('en-IN')}`],
+        ['Free Services Left', freeSummary]
       ]);
+    }
+
+    function openSelectedMembershipProfilePopup() {
+      const q = (document.getElementById('memLookupInput')?.value || '').trim().toLowerCase();
+      let c = state.customers.find(x => x.id === selectedMembershipCustomerId);
+      if (!c && q) {
+        c = state.customers.find(x => x.name.toLowerCase().includes(q) || (x.phone || '').includes(q) || ((x.membership && x.membership.number) || '').toLowerCase().includes(q));
+      }
+      if (!c) return toast('Search and select a member in the lookup box first.');
+      return openMembershipProfilePopupById(c.id);
     }
 
     function filterStaffQuickLookup() {
@@ -3248,22 +3288,128 @@
       renderMembershipView();
     }
 
+    let membershipMode = 'EXISTING';
+    let pendingMemNewPhoto = '';
+
+    function setMembershipMode(mode) {
+      membershipMode = (mode === 'NEW') ? 'NEW' : 'EXISTING';
+      const newBox = document.getElementById('memNewCustomerBox');
+      const lookupRow = document.getElementById('memExistingLookupRow');
+      const editBox = document.getElementById('memEditFieldsBox');
+      const editBtn = document.getElementById('btnSaveMemEdits');
+      const newBtn = document.getElementById('memModeNewBtn');
+      const exBtn = document.getElementById('memModeExistingBtn');
+      const card = document.getElementById('memDetailCard');
+
+      if (newBox) newBox.style.display = membershipMode === 'NEW' ? 'block' : 'none';
+      if (lookupRow) lookupRow.style.display = membershipMode === 'EXISTING' ? 'flex' : 'none';
+      if (newBtn) newBtn.className = membershipMode === 'NEW' ? 'btn btn-sm btn-gold write-control' : 'btn btn-sm btn-outline write-control';
+      if (exBtn) exBtn.className = membershipMode === 'EXISTING' ? 'btn btn-sm btn-gold' : 'btn btn-sm btn-outline';
+
+      if (membershipMode === 'NEW') {
+        if (editBox) editBox.style.display = 'none';
+        if (editBtn) editBtn.style.display = 'none';
+        if (card) card.style.display = 'none';
+        document.getElementById('memStartDateInput').value = todayIso();
+        document.getElementById('memExpiryDateInput').value = addMonthsIso(todayIso(), 10);
+        onMemPlanSelectChange();
+        const prev = document.getElementById('memNewPhotoPreview');
+        if (prev && !prev.getAttribute('src')) prev.src = DEFAULT_AVATAR;
+      } else {
+        if (selectedMembershipCustomerId) {
+          selectCustomerInMembershipTab(selectedMembershipCustomerId);
+        } else {
+          if (editBox) editBox.style.display = 'none';
+          if (editBtn) editBtn.style.display = 'none';
+          if (card) card.style.display = 'none';
+        }
+      }
+      applyDeviceRoleUI();
+    }
+
+    function handleMemNewPhoto(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      compressImageToDataUrl(f, 150, 0.65, (url) => {
+        pendingMemNewPhoto = url;
+        const img = document.getElementById('memNewPhotoPreview');
+        if (img) img.src = url;
+        toast('Member photo selected.');
+      });
+    }
+
+    function clearMemNewPhoto() {
+      pendingMemNewPhoto = '';
+      const inp = document.getElementById('memNewPhotoInput');
+      if (inp) inp.value = '';
+      const img = document.getElementById('memNewPhotoPreview');
+      if (img) img.src = DEFAULT_AVATAR;
+    }
+
     function onMemPlanSelectChange() { const plan = document.getElementById('memPlanSelect').value; document.getElementById('memDepositInput').value = (plan === 'GOLD' || plan === 'GOLD_ALPHA') ? 3000 : 5000; }
     function autoSetMemExpiryFromStart() { const s = document.getElementById('memStartDateInput').value; if (s) document.getElementById('memExpiryDateInput').value = addMonthsIso(s, 10); }
 
     async function enrollNewMembership() {
       if (!isPrimary()) return toast('Read-only device.');
-      const c = state.customers.find(x => x.id === selectedMembershipCustomerId); if (!c) return toast('Search and select a customer first.');
-      const plan = document.getElementById('memPlanSelect').value, deposit = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0), payMode = document.getElementById('memPayModeSelect').value || 'Cash';
-      const startIso = document.getElementById('memStartDateInput').value || todayIso(), expiryIso = document.getElementById('memExpiryDateInput').value || addMonthsIso(startIso, 10);
+      const plan = document.getElementById('memPlanSelect').value;
+      const deposit = Math.max(0, Number(document.getElementById('memDepositInput').value) || 0);
+      const payMode = document.getElementById('memPayModeSelect').value || 'Cash';
+      const startIso = document.getElementById('memStartDateInput').value || todayIso();
+      const expiryIso = document.getElementById('memExpiryDateInput').value || addMonthsIso(startIso, 10);
       if ((plan === 'GOLD' || plan === 'GOLD_ALPHA') && deposit < 3000) return toast(`${plan.replace('_', ' ')} minimum deposit is ₹3,000.`);
       if ((plan === 'PLATINUM' || plan === 'DIAMOND') && deposit < 5000) return toast(`${plan} minimum deposit is ₹5,000.`);
-      if (!confirm(`Confirm New ${plan} Membership Enrollment for ${c.name} with ₹${deposit} (${payMode})?`)) return;
+
+      let c = null;
+      if (membershipMode === 'NEW') {
+        const name = (document.getElementById('memNewName')?.value || '').trim();
+        const phone = (document.getElementById('memNewPhone')?.value || '').trim();
+        const address = (document.getElementById('memNewAddress')?.value || '').trim();
+        if (!name || !phone) return toast('Enter new customer name and mobile number.');
+        const dup = state.customers.find(x => x.phone === phone);
+        if (dup && !confirm(`Mobile ${phone} already exists for "${dup.name}". Create another record anyway?`)) return;
+        c = {
+          id: 'CID-' + (1001 + state.customers.length),
+          name,
+          phone,
+          address,
+          regDate: formatTodayDDMMYYYY(),
+          photo: pendingMemNewPhoto || '',
+          membership: null,
+          creditEntries: [],
+          totalSpend: 0,
+          fySpend: 0
+        };
+        state.customers.push(c);
+      } else {
+        c = state.customers.find(x => x.id === selectedMembershipCustomerId);
+        if (!c) return toast('Search and select a customer first, or click "+ Add New Membership".');
+      }
+
+      if (!confirm(`Confirm New ${plan} Membership Enrollment for ${c.name} with ₹${deposit} (${payMode})?`)) {
+        if (membershipMode === 'NEW') state.customers = state.customers.filter(x => x.id !== c.id);
+        return;
+      }
+
       c.membership = buildMembershipObject(plan, deposit, startIso, expiryIso, null);
-      c.totalSpend = (c.totalSpend || 0) + deposit; c.fySpend = (c.fySpend || 0) + deposit;
-      await dbPut('customers', c); await postJournal(c.membership.number, payMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', deposit, `${plan} enrollment (${payMode})`);
+      c.totalSpend = (c.totalSpend || 0) + deposit;
+      c.fySpend = (c.fySpend || 0) + deposit;
+      await dbPut('customers', c);
+      await postJournal(c.membership.number, payMode === 'Cash' ? 'CASH' : 'BANK_UPI', 'MEMBERSHIP_LIABILITY', deposit, `${plan} enrollment (${payMode})`);
       const memInv = await createMembershipEnrollmentInvoice(c, c.membership, deposit, payMode, false);
-      await addAudit('MEMBERSHIP_ENROLL', `Enrolled ${c.name} in ${plan} (${payMode}) • Invoice ${memInv.id}`); selectCustomerInMembershipTab(c.id); refreshAll(); await queueOrAutoSync(); openSavedInvoiceModal(memInv.id); toast(`${plan.replace('_', ' ')} activated & Invoice ${memInv.id} generated!`);
+      await addAudit('MEMBERSHIP_ENROLL', `Enrolled ${c.name} in ${plan} (${payMode}) • Invoice ${memInv.id}`);
+
+      if (membershipMode === 'NEW') {
+        document.getElementById('memNewName').value = '';
+        document.getElementById('memNewPhone').value = '';
+        document.getElementById('memNewAddress').value = '';
+        clearMemNewPhoto();
+        setMembershipMode('EXISTING');
+      }
+      selectCustomerInMembershipTab(c.id);
+      refreshAll();
+      await queueOrAutoSync();
+      openSavedInvoiceModal(memInv.id);
+      toast(`${plan.replace('_', ' ')} activated & Invoice ${memInv.id} generated!`);
     }
 
     async function saveEditedMembership() {
@@ -3823,8 +3969,33 @@
       var pdfBytes = generatePurePdfBytes(inv);
       var pdfFileName = inv.dateStr + '_' + inv.id + '_THE_VELVET_TRESS.pdf';
       var pdfBlob = new Blob([pdfBytes], { type: 'application/pdf' });
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(navigator.userAgent);
 
-      // 1. Save real binary %PDF-1.4 file to Downloads so it can be attached manually in WhatsApp Business
+      // Primary path for iPhone/iPad & modern mobile browsers: native Share Sheet with real File([pdfBytes])
+      // Allows "Save to Files" and sharing to WhatsApp Business without cancelling the download.
+      try {
+        if (typeof File !== 'undefined' && typeof navigator.share === 'function') {
+          var pdfFile = new File([pdfBytes], pdfFileName, { type: 'application/pdf' });
+          var canShareFiles = !navigator.canShare || navigator.canShare({ files: [pdfFile] });
+          if (canShareFiles) {
+            await navigator.share({
+              files: [pdfFile],
+              title: inv.id + ' - THE VELVET TRESS',
+              text: 'Invoice ' + inv.id + ' (' + (inv.dateStr || '') + ') for ' + (inv.customerName || 'Customer')
+            });
+            toast('PDF ready in Share Sheet (' + pdfFileName + '). Choose Save to Files or WhatsApp Business.');
+            return;
+          }
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          toast('Share cancelled. Tap SAVE/WHATS APP again to save or share.');
+          return;
+        }
+      }
+
+      // Fallback download (do NOT immediately redirect away on iOS, which aborts Blob downloads)
       try {
         var dlUrl = URL.createObjectURL(pdfBlob);
         var a = document.createElement('a');
@@ -3835,10 +4006,9 @@
         setTimeout(function() {
           document.body.removeChild(a);
           URL.revokeObjectURL(dlUrl);
-        }, 1000);
+        }, 2500);
       } catch (e) {}
 
-      // 2. Build pre-typed WhatsApp message with customer name, bill details & PDF attachment note
       var memSummary = inv.membershipNumber
         ? (inv.membershipTier + ' (' + inv.membershipNumber + ') | Wallet Left: Rs.' + (inv.walletAfter ?? 0))
         : 'MEMBERSHIP: NO';
@@ -3863,19 +4033,24 @@
       var phoneDigits = (inv.customerPhone || '').replace(/\D/g, '');
       var waPhone = phoneDigits.length === 10 ? ('91' + phoneDigits) : phoneDigits;
       var encoded = encodeURIComponent(preTypedLines.filter(Boolean).join('\n'));
-      var isAndroid = /Android/i.test(navigator.userAgent);
+
+      if (isIOS) {
+        toast('PDF download triggered (' + pdfFileName + '). Check Files > Downloads before opening WhatsApp Business.');
+        return;
+      }
 
       if (isAndroid) {
-        window.location.href = waPhone
-          ? ('intent://send?phone=' + waPhone + '&text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end')
-          : ('intent://send?text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end');
+        setTimeout(function() {
+          window.location.href = waPhone
+            ? ('intent://send?phone=' + waPhone + '&text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end')
+            : ('intent://send?text=' + encoded + '#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end');
+        }, 400);
+      } else {
         setTimeout(function() {
           window.location.href = waPhone ? ('whatsapp://send?phone=' + waPhone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
-        }, 700);
-      } else {
-        window.location.href = waPhone ? ('whatsapp://send?phone=' + waPhone + '&text=' + encoded) : ('whatsapp://send?text=' + encoded);
+        }, 400);
       }
-      toast('Pre-typed message opened in WhatsApp Business & real PDF saved (' + pdfFileName + ')!');
+      toast('PDF saved (' + pdfFileName + ') & opening WhatsApp Business...');
     }
 
     function shareBillPdfOnWhatsAppBusiness() {
@@ -4059,7 +4234,7 @@
 
       const cq = (document.getElementById('custSearchInput').value || '').toLowerCase();
       const filteredCusts = state.customers.filter(c => c.name.toLowerCase().includes(cq) || (c.phone || '').includes(cq) || c.id.toLowerCase().includes(cq) || ((c.membership && c.membership.number) || '').toLowerCase().includes(cq));
-      document.getElementById('customersBody').innerHTML = filteredCusts.length ? filteredCusts.map(c => { const hasMem = c.membership && !c.membership.closed, wBal = (hasMem && isWalletActive(c.membership)) ? ((c.membership.walletBalance || 0) + (c.membership.carryWallet || 0)) : 0, fySpend = c.fySpend || 0, highTag = fySpend > 25000 ? '<span class="pill pill-DIAMOND">&gt;₹25k</span>' : (fySpend > 20000 ? '<span class="pill pill-GOLD">&gt;₹20k</span>' : ''); return `<tr style="${fySpend > 20000 ? 'background:#fef3c7;' : ''}"><td><strong>${esc(c.name)}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${esc(c.phone)} • ${esc(c.id)}</span></td><td>${hasMem ? `<span class="pill pill-${c.membership.tier}">${c.membership.tier}</span><br><span style="font-size:0.72rem;">${c.membership.number}</span>` : '<span class="pill pill-NONE">NO</span>'}</td><td>₹${wBal.toLocaleString('en-IN')}</td><td>${hasMem ? `₹${(c.membership.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(c.membership.thresholdTarget || 0).toLocaleString('en-IN')}` : '-'}</td><td><strong>₹${fySpend.toLocaleString('en-IN')}</strong><br>${highTag}</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editCustomer('${c.id}')">Edit</button></td></tr>`; }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No matching customers.</td></tr>';
+      document.getElementById('customersBody').innerHTML = filteredCusts.length ? filteredCusts.map(c => { const hasMem = c.membership && !c.membership.closed, wBal = (hasMem && isWalletActive(c.membership)) ? ((c.membership.walletBalance || 0) + (c.membership.carryWallet || 0)) : 0, fySpend = c.fySpend || 0, highTag = fySpend > 25000 ? '<span class="pill pill-DIAMOND">&gt;₹25k</span>' : (fySpend > 20000 ? '<span class="pill pill-GOLD">&gt;₹20k</span>' : ''); return `<tr style="${fySpend > 20000 ? 'background:#fef3c7;' : ''}"><td><strong>${esc(c.name)}</strong><br><span style="font-size:0.75rem;color:var(--text-muted);">${esc(c.phone)} • ${esc(c.id)}</span></td><td>${hasMem ? `<span class="pill pill-${c.membership.tier}" style="cursor:pointer;" onclick="event.stopPropagation();openMembershipProfilePopupById('${c.id}')">${c.membership.tier}</span><br><span style="font-size:0.72rem;">${c.membership.number}</span>` : '<span class="pill pill-NONE">NO</span>'}</td><td>₹${wBal.toLocaleString('en-IN')}</td><td>${hasMem ? `₹${(c.membership.thresholdProgress || 0).toLocaleString('en-IN')} / ₹${(c.membership.thresholdTarget || 0).toLocaleString('en-IN')}` : '-'}</td><td><strong>₹${fySpend.toLocaleString('en-IN')}</strong><br>${highTag}</td><td><button type="button" class="btn btn-sm btn-outline" onclick="editCustomer('${c.id}')">Edit</button></td></tr>`; }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No matching customers.</td></tr>';
 
       const stuCourseSel = document.getElementById('stuCourseSelect'), pStuCrs = stuCourseSel.value;
       stuCourseSel.innerHTML = '<option value="">-- Select Course --</option>' + state.courses.map(crs => `<option value="${esc(crs.name)}">${esc(crs.name)} (₹${crs.fees} • ${crs.durationMonths}M)</option>`).join('');
