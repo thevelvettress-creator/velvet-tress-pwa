@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#380b16" />
-  <title>THE VELVET TRESS — Salon & Academy POS v2.9.6</title>
+  <title>THE VELVET TRESS — Salon & Academy POS v2.9.7</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
@@ -142,7 +142,7 @@
     #toast { position: fixed; bottom: 48px; right: 20px; background: #380b16; color: #f8e3ba; border: 1px solid var(--gold); padding: 11px 18px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; box-shadow: 0 10px 25px rgba(0,0,0,0.3); display: none; z-index: 9999; }
     @media print { aside.sidebar, .top-banner, .content-area, footer.status-bar, #toast, #detailPopupModal { display: none !important; } #billModal { display: block !important; position: static; background: #fff; padding: 0; } .modal-box { max-width: 100%; border: none; box-shadow: none; padding: 0; } .no-print { display: none !important; } }
 
-    /* ====== v2.9.6 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
+    /* ====== v2.9.7 ORBITAL DASHBOARD & PULL-UP BOTTOM DOCK ====== */
     aside.sidebar {
       display: none !important;
     }
@@ -439,6 +439,59 @@
       }
     }
 
+
+    /* ====== v2.9.7 INVOICE SCREEN-FIT & CLICKABLE DETAIL ROWS ====== */
+    #billModal { padding: 10px; }
+    #billModal .modal-box {
+      max-width: 680px;
+      width: calc(100vw - 20px);
+      max-height: 92dvh;
+      padding: 12px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    #billSheetContainer.bill-sheet {
+      width: 100%;
+      max-width: 100%;
+      padding: 12px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    #billSheetContainer table {
+      width: 100%;
+      table-layout: fixed;
+      font-size: 0.72rem;
+    }
+    #billSheetContainer th,
+    #billSheetContainer td {
+      padding: 5px 4px;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    #billModal .no-print {
+      position: sticky;
+      bottom: 0;
+      background: #fffdf9;
+      padding-top: 8px;
+      margin-top: 8px;
+      z-index: 2;
+    }
+    #view-invoice .panel-body { padding: 12px; }
+    #view-invoice .grid-invoice { gap: 12px; }
+    @media (max-width: 600px) {
+      #billModal .modal-box { width: calc(100vw - 12px); padding: 10px; border-radius: 12px; }
+      #billSheetContainer.bill-sheet { padding: 8px; font-size: 0.74rem; }
+      #billSheetContainer table { font-size: 0.66rem; }
+      #billSheetContainer th, #billSheetContainer td { padding: 4px 3px; }
+      #view-invoice input, #view-invoice select { padding: 8px 10px; font-size: 0.85rem; }
+      #view-invoice .customer-strip { padding: 10px 12px; gap: 10px; }
+    }
+    tr.clickable-row { cursor: pointer; transition: background 0.12s ease; }
+    tr.clickable-row:hover { background: #f8eedc !important; }
   </style>
 </head>
 <body class="is-dashboard">
@@ -446,7 +499,7 @@
     <div class="lock-box">
       <img id="lockLogoImg" class="brand-logo-img" style="width:68px;height:68px;" src="" alt="Logo" />
       <div class="lock-title">THE VELVET TRESS</div>
-      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.6</div>
+      <div class="lock-sub">Women's Beauty Salon & Academy • v2.9.7</div>
       <input type="password" id="unlockPinInput" class="pin-field" maxlength="8" inputmode="numeric" placeholder="••••" />
       <button type="button" class="btn btn-maroon btn-block" onclick="attemptUnlock()">Unlock Salon POS</button>
       <div id="lockHint" style="margin-top:10px;font-size:0.78rem;color:#6e5259;"></div>
@@ -1414,7 +1467,7 @@
 
   <footer class="status-bar">
     <div><span class="dot-green" id="netDot"></span><span id="netStatusText">Offline Ready</span> • <span id="footerSyncStatus">Sheet Sync: Pending</span></div>
-    <div><strong>THE VELVET TRESS</strong> v2.9.6</div>
+    <div><strong>THE VELVET TRESS</strong> v2.9.7</div>
     <div><span id="footerBackupStatus">Last Backup: None</span></div>
   </footer>
 
@@ -1722,7 +1775,7 @@
         ? `Date: ${targetDDMM} • Transactions: ${filtered.length} • Net Cash Movement: ₹${netSelected.toLocaleString('en-IN')} (Overall Cash in Hand: ₹${totalCash.toLocaleString('en-IN')})`
         : `All Dates • Total Cash Transactions: ${filtered.length} • Overall Cash in Hand: ₹${totalCash.toLocaleString('en-IN')}`;
       document.getElementById('cashLedgerRowsBody').innerHTML = filtered.length
-        ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><span class="pill ${e.signed >= 0 ? 'pill-paid' : 'pill-partial'}">${e.type}</span></td><td>${esc(e.source)}</td><td>${esc(e.mode)}</td><td><strong>${e.signed >= 0 ? '+' : '-'}₹${e.amount.toLocaleString('en-IN')}</strong></td></tr>`).join('')
+        ? filtered.map((e, idx) => `<tr class="clickable-row" onclick="openCashEntryDetailPopup(${idx})" title="Tap for transaction details"><td>${esc(e.dateStr)}</td><td><span class="pill ${e.signed >= 0 ? 'pill-paid' : 'pill-partial'}">${e.type}</span></td><td>${esc(e.source)}</td><td>${esc(e.mode)}</td><td><strong>${e.signed >= 0 ? '+' : '-'}₹${e.amount.toLocaleString('en-IN')}</strong></td></tr>`).join('')
         : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No cash transactions found for ${targetDDMM || 'selected filter'}.</td></tr>`;
     }
 
@@ -1783,7 +1836,7 @@
           <table>
             <thead><tr><th>Invoice #</th><th>Time</th><th>Customer</th><th>Payment Mode</th><th>Gross Bill</th><th>Paid</th></tr></thead>
             <tbody>
-              ${todayInvoices.length ? todayInvoices.map(inv => `<tr><td><strong>${esc(inv.id)}</strong></td><td>${esc(inv.timeStr || '')}</td><td>${esc(inv.customerName)}</td><td><span class="pill pill-GOLD">${esc(inv.payMode || 'Cash')}</span></td><td>₹${(inv.grossBill || 0).toLocaleString('en-IN')}</td><td><strong>₹${(inv.amountPaid || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No sales recorded today yet.</td></tr>'}
+              ${todayInvoices.length ? todayInvoices.map(inv => `<tr class="clickable-row" onclick="document.getElementById('detailPopupModal').style.display='none';openSavedInvoiceModal('${inv.id}')" title="Tap to open invoice bill / PDF"><td><strong>${esc(inv.id)}</strong></td><td>${esc(inv.timeStr || '')}</td><td>${esc(inv.customerName)}</td><td><span class="pill pill-GOLD">${esc(inv.payMode || 'Cash')}</span></td><td>₹${(inv.grossBill || 0).toLocaleString('en-IN')}</td><td><strong>₹${(inv.amountPaid || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No sales recorded today yet.</td></tr>'}
             </tbody>
           </table>
         </div>
@@ -1845,7 +1898,7 @@
         : `All Dates • Filter: ${doneByFilter} • Shown: ₹${totalFiltered.toLocaleString('en-IN')} • All-Time Owner Expenditure: ₹${totalOwnerAll.toLocaleString('en-IN')} (Total: ₹${totalAll.toLocaleString('en-IN')})`;
 
       document.getElementById('expLedgerRowsBody').innerHTML = filtered.length
-        ? filtered.map(e => `<tr><td>${esc(e.dateStr)}</td><td><strong>${esc(e.id || '-')}</strong></td><td>${esc(e.desc)}</td><td><span class="pill ${(e.doneBy || 'Salon') === 'Owner' ? 'pill-DIAMOND' : 'pill-NONE'}">${esc(e.doneBy || 'Salon')}</span></td><td><span class="pill pill-GOLD">${esc(e.mode || 'Cash')}</span></td><td><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('')
+        ? filtered.map(e => `<tr class="clickable-row" onclick="openExpenseDetailPopupById('${esc(e.id || '')}')" title="Tap for expenditure details"><td>${esc(e.dateStr)}</td><td><strong>${esc(e.id || '-')}</strong></td><td>${esc(e.desc)}</td><td><span class="pill ${(e.doneBy || 'Salon') === 'Owner' ? 'pill-DIAMOND' : 'pill-NONE'}">${esc(e.doneBy || 'Salon')}</span></td><td><span class="pill pill-GOLD">${esc(e.mode || 'Cash')}</span></td><td><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></td></tr>`).join('')
         : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No expenditure entries recorded for ${targetDDMM || 'selected filter'}.</td></tr>`;
     }
 
@@ -1914,7 +1967,7 @@
               ${list.map(c => {
                 const m = c.membership;
                 const wBal = isWalletActive(m) ? ((m.walletBalance || 0) + (m.carryWallet || 0)) : 0;
-                return `<tr>
+                return `<tr class="clickable-row" onclick="openMembershipProfilePopupById('${c.id}')" title="Tap for full membership details">
                   <td><img src="${c.photo || DEFAULT_AVATAR}" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /></td>
                   <td><strong>${esc(c.name)}</strong><br><span style="font-size:0.76rem;color:var(--text-muted);">${esc(c.phone)}</span></td>
                   <td><span class="pill pill-${m.tier}">${m.tier}</span><br><span style="font-size:0.75rem;">${esc(m.number)}</span></td>
@@ -1935,7 +1988,7 @@
           <table>
             <thead><tr><th>Name</th><th>Mobile No.</th><th>Date of Joining</th><th>Package</th></tr></thead>
             <tbody>
-              ${state.staff.map(st => `<tr>
+              ${state.staff.map(st => `<tr class="clickable-row" onclick="openStaffProfilePopupById('${st.id}')" title="Tap for full staff details">
                 <td><div style="display:flex;align-items:center;gap:8px;"><img src="${st.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /><strong>${esc(st.name)}</strong></div></td>
                 <td>${esc(st.phone)}</td>
                 <td>${esc(st.joiningDate || st.dob || '-')}</td>
@@ -1956,7 +2009,7 @@
             <tbody>
               ${state.students.map(stu => {
                 const due = Math.max(0, (Number(stu.totalFee) || 0) - (Number(stu.paidFee) || 0));
-                return `<tr>
+                return `<tr class="clickable-row" onclick="openStudentProfilePopupById('${stu.id}')" title="Tap for full student details">
                   <td><div style="display:flex;align-items:center;gap:8px;"><img src="${stu.photo || DEFAULT_AVATAR}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);" /><strong>${esc(stu.name)}</strong></div></td>
                   <td>${esc(stu.phone)}</td>
                   <td>${esc(stu.course)}</td>
@@ -1980,7 +2033,7 @@
             <tbody>
               ${list.map(c => {
                 const hasMem = c.membership && !c.membership.closed;
-                return `<tr>
+                return `<tr class="clickable-row" onclick="openMembershipProfilePopupById('${c.id}')" title="Tap for full customer & membership details">
                   <td><strong>${esc(c.name)}</strong></td>
                   <td>${esc(c.phone)}</td>
                   <td>${hasMem ? `${c.membership.tier} (${c.membership.number})` : 'Non-Member'}</td>
@@ -1994,6 +2047,93 @@
     }
 
     /* ================= PASSPORT SIZE PHOTO & PROFILE POPUPS (CUSTOMERS, MEMBERSHIP, STAFF, STUDENTS) ================= */
+    function openCashEntryDetailPopup(filteredIdx) {
+      const { entries } = computeCashLedger();
+      const isoVal = document.getElementById('cashFilterDateInput')?.value || '';
+      const targetDDMM = isoVal ? isoToDDMMYYYY(isoVal) : '';
+      const filtered = targetDDMM ? entries.filter(e => e.dateStr === targetDDMM) : entries;
+      const e = filtered[filteredIdx];
+      if (!e) return;
+      document.getElementById('detailPopupTitle').textContent = 'Cash Transaction Details';
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div style="background:#fbf4e6;border:1.5px solid var(--gold);border-radius:12px;padding:14px;">
+          <div class="sum-row"><span>Date:</span><strong>${esc(e.dateStr)}</strong></div>
+          <div class="sum-row"><span>Type:</span><strong>${esc(e.type)}</strong></div>
+          <div class="sum-row"><span>Details:</span><strong>${esc(e.source)}</strong></div>
+          <div class="sum-row"><span>Payment Mode:</span><strong>${esc(e.mode)}</strong></div>
+          <div class="sum-row" style="border-bottom:none;"><span>Amount:</span><strong>${e.signed >= 0 ? '+' : '-'}₹${e.amount.toLocaleString('en-IN')}</strong></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="openCashInHandModal()">Back to Cash Ledger</button>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    function openExpenseDetailPopupById(expId) {
+      const e = state.expenses.find(x => x.id === expId);
+      if (!e) return toast('Expenditure record not found.');
+      document.getElementById('detailPopupTitle').textContent = `Expenditure Details — ${e.id}`;
+      document.getElementById('detailPopupBody').innerHTML = `
+        <div style="background:#fbf4e6;border:1.5px solid var(--gold);border-radius:12px;padding:14px;">
+          <div class="sum-row"><span>Expense ID:</span><strong>${esc(e.id || '-')}</strong></div>
+          <div class="sum-row"><span>Date:</span><strong>${esc(e.dateStr || '-')}</strong></div>
+          <div class="sum-row"><span>Description:</span><strong>${esc(e.desc || '-')}</strong></div>
+          <div class="sum-row"><span>Done By:</span><strong>${esc(e.doneBy || 'Salon')}</strong></div>
+          <div class="sum-row"><span>Payment Mode:</span><strong>${esc(e.mode || 'Cash')}</strong></div>
+          <div class="sum-row" style="border-bottom:none;"><span>Amount:</span><strong>₹${Number(e.amount || 0).toLocaleString('en-IN')}</strong></div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-outline" onclick="openExpenditureLedgerModal()">Back to Expenditure Ledger</button>
+        </div>
+      `;
+      document.getElementById('detailPopupModal').style.display = 'flex';
+    }
+
+    function openStaffProfilePopupById(staffId) {
+      const s = state.staff.find(x => x.id === staffId);
+      if (!s) return toast('Staff record not found.');
+      ensureStaffSalaryBook(s);
+      const ym = currentYearMonth();
+      const target = getStaffMonthTarget(s, ym);
+      const paid = getStaffMonthPaid(s, ym);
+      const rem = Math.max(0, target - paid);
+      const isFin = Boolean(s.settledMonths && s.settledMonths[ym]);
+      showPassportProfileModal(`Staff Profile — ${s.name}`, s.photo, [
+        ['Staff ID', s.id],
+        ['Full Name', s.name],
+        ['Mobile Number', s.phone],
+        ['Emergency Contact', s.emergencyPhone || '-'],
+        ['Address', s.address || '-'],
+        ['Date of Joining', s.joiningDate || '-'],
+        ['Date of Birth', s.dob || '-'],
+        ['Salary Package', `₹${Number(s.salary || 0).toLocaleString('en-IN')}`],
+        [`${ym} Target / Paid / Due`, `₹${target.toLocaleString('en-IN')} / ₹${paid.toLocaleString('en-IN')} / ₹${rem.toLocaleString('en-IN')}`],
+        [`${ym} Status`, isFin ? 'FINAL SETTLED' : (paid > 0 ? 'PARTIAL' : 'PENDING')],
+        ['Last Payment', `${s.paymentDoneOn || 'Pending'} (${s.paymentMode || 'Cash'})`]
+      ]);
+    }
+
+    function openStudentProfilePopupById(stuId) {
+      const s = state.students.find(x => x.id === stuId);
+      if (!s) return toast('Student record not found.');
+      ensureStudentFeeHistory(s);
+      const due = Math.max(0, (Number(s.totalFee) || 0) - (Number(s.paidFee) || 0));
+      const instCount = (s.feePayments || []).length;
+      showPassportProfileModal(`Student Profile — ${s.name}`, s.photo, [
+        ['Student ID', s.id],
+        ['Full Name', s.name],
+        ['Mobile Number', s.phone],
+        ['Emergency Contact', s.emergencyPhone || '-'],
+        ['Address', s.address || '-'],
+        ['Course Enrolled', s.course],
+        ['Start / End Date', `${s.startDate || '-'} to ${s.endDate || '-'}`],
+        ['Total Fees / Paid', `₹${Number(s.totalFee || 0).toLocaleString('en-IN')} / ₹${Number(s.paidFee || 0).toLocaleString('en-IN')}`],
+        ['Payment Due', `₹${due.toLocaleString('en-IN')}`],
+        ['Installments Recorded', String(instCount)]
+      ]);
+    }
+
     function showPassportProfileModal(title, photoUrl, rows) {
       document.getElementById('detailPopupTitle').textContent = title;
       document.getElementById('detailPopupBody').innerHTML = `
@@ -3982,7 +4122,7 @@
             await navigator.share({
               files: [pdfFile],
               title: inv.id + ' - THE VELVET TRESS',
-              text: 'Invoice ' + inv.id + ' (' + (inv.dateStr || '') + ') for ' + (inv.customerName || 'Customer')
+              text: 'To view your bill/membership download the pdf. Invoice ' + inv.id + ' (' + (inv.dateStr || '') + ') for ' + (inv.customerName || 'Customer')
             });
             toast('PDF ready in Share Sheet (' + pdfFileName + '). Choose Save to Files or WhatsApp Business.');
             return;
@@ -4018,6 +4158,7 @@
       var preTypedLines = [
         'Namaste ' + (inv.customerName || 'Customer') + ',',
         'Thank you for visiting THE VELVET TRESS (PhoneX Mall, Rewari).',
+        'To view your bill/membership download the pdf.',
         'Invoice: ' + inv.id + ' (' + (inv.dateStr || '') + ' ' + (inv.timeStr || '') + ')',
         'Customer: ' + (inv.customerName || '') + (inv.customerPhone ? ' (' + inv.customerPhone + ')' : ''),
         'Membership: ' + memSummary,
