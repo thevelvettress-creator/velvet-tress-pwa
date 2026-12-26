@@ -1,0 +1,1409 @@
+import {
+  openDB, requestPersistentStorage, putRecord, getAll, getSetting, setSetting
+} from './db.js';
+import { uuid, queueOperation, runSync } from './sync.js';
+
+const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+let syncStatus = navigator.onLine ? 'Setup Required' : 'Offline';
+let activeTab = 'dashboard';
+let monitorMode = 'makeup'; // 'makeup' | 'membership'
+let bookingFilter = 'ALL'; // ALL | Green | Red | Yellow | Completed | NotInterested
+let bookingViewMode = 'full'; // 'full' | 'single' | 'hub'
+let membershipFilter = 'ALL'; // ALL | Green | Red | Yellow | NotInterested | Completed
+let membershipListOpen = false;
+let calMonthDate = new Date();
+calMonthDate.setDate(1);
+let selectedCalDate = localTodayIso();
+let idleTimerId = null;
+let isScreenLocked = false;
+
+function localTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function formatDateShort(val) {
+  if (!val) return 'No date';
+  const m = String(val).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(val);
+  const year2 = m[1].slice(-2);
+  const monthName = MONTHS_SHORT[Number(m[2]) - 1] || m[2];
+  const day = String(Number(m[3])).padStart(2, '0');
+  return `${day} ${monthName} ${year2}`;
+}
+
+function showBanner(msg) {
+  const w = document.getElementById('storageWarn');
+  if (!w) return;
+  w.classList.remove('hidden');
+  w.textContent = msg;
+}
+
+function updatePill(status) {
+  syncStatus = status;
+  const pill = document.getElementById('syncPill');
+  if (pill) pill.textContent = status;
+}
+
+function waLink(phone, text) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  const intl = digits.length === 10 ? '91' + digits : digits;
+  return `https://wa.me/${intl}?text=${encodeURIComponent(text)}`;
+}
+
+async function isOwner() {
+  try {
+    return Boolean(await getSetting('owner_token', ''));
+  } catch (_) {
+    return false;
+  }
+}
+
+async function triggerIdleSessionTimeout() {
+  isScreenLocked = true;
+  try {
+    await setSetting('owner_token', '');
+  } catch (_) {}
+  updatePill('Session Timed Out');
+  const lockModal = document.getElementById('lockScreenModal');
+  if (lockModal) lockModal.classList.remove('hidden');
+}
+
+function resetIdleTimer() {
+  if (isScreenLocked) return;
+  if (idleTimerId) clearTimeout(idleTimerId);
+  idleTimerId = setTimeout(triggerIdleSessionTimeout, IDLE_TIMEOUT_MS);
+}
+
+function initIdleWatcher() {
+  ['pointerdown', 'keydown', 'touchstart', 'scroll', 'mousemove'].forEach(ev => {
+    window.addEventListener(ev, resetIdleTimer, { passive: true });
+  });
+  const unlockBtn = document.getElementById('unlockScreenBtn');
+  if (unlockBtn) {
+    unlockBtn.onclick = () => {
+      isScreenLocked = false;
+      const lockModal = document.getElementById('lockScreenModal');
+      if (lockModal) lockModal.classList.add('hidden');
+      resetIdleTimer();
+      switchTab('sync');
+    };
+  }
+  resetIdleTimer();
+}
+
+function sortByDateAsc(list) {
+  return [...list].sort((a, b) =>
+    String(a.date || '').localeCompare(String(b.date || '')) ||
+    String(a.start_time || '').localeCompare(String(b.start_time || ''))
+  );
+}
+
+function isMembershipRecord(b) { return b && b.service === 'Membership'; }
+function isMakeupRecord(b) { return !b || b.service !== 'Membership'; }
+function isCompletedBooking(b) { return b.stage === 'Completed'; }
+function isNotInterestedBooking(b) { return b.stage === 'Not Interested'; }
+function isConfirmedBooking(b) {
+  return b.stage !== 'Completed' && b.stage !== 'Not Interested' && b.stage !== 'Cancelled' && (b.stage === 'Booked' || b.probability === 'Green');
+}
+function isLikelyBooking(b) {
+  return b.stage !== 'Booked' && b.stage !== 'Completed' && b.stage !== 'Not Interested' && b.stage !== 'Cancelled' && b.probability === 'Red';
+}
+function isLessPossibleBooking(b) {
+  return b.stage !== 'Booked' && b.stage !== 'Completed' && b.stage !== 'Not Interested' && b.stage !== 'Cancelled' && b.probability === 'Yellow';
+}
+
+function bookingCardClass(b) {
+  if (isCompletedBooking(b)) return 'booking-card-Completed';
+  if (isNotInterestedBooking(b)) return 'booking-card-NotInterested';
+  return `booking-card-${b.probability || 'Green'}`;
+}
+
+function calDotClass(b) {
+  if (isCompletedBooking(b)) return 'prob-Completed';
+  if (isNotInterestedBooking(b)) return 'prob-NotInterested';
+  return `prob-${b.probability || 'Green'}`;
+}
+
+function formatTimeOpt(t) { return t ? t : 'Not set'; }
+function formatDurOpt(d) { return d ? `${d}m` : 'Optional'; }
+
+async function autoCompletePastConfirmed() {
+  const bookings = await getAll('bookings');
+  const today = localTodayIso();
+  const now = new Date().toISOString();
+  let changed = false;
+  for (const b of bookings) {
+    if (!b.is_deleted && b.service !== 'Membership' && isConfirmedBooking(b) && b.date && String(b.date) < today) {
+      const baseRev = Number(b.revision) || 1;
+      const discussions = Array.isArray(b.discussions) ? [...b.discussions] : [];
+      discussions.push({
+        id: uuid(),
+        date: today,
+        time: new Date().toTimeString().slice(0, 5),
+        note: 'Automatically shifted to Completed after booking date'
+      });
+      const updated = {
+        ...b,
+        stage: 'Completed',
+        discussions,
+        revision: baseRev + 1,
+        updated_at: now,
+        source: 'PWA'
+      };
+      await putRecord('bookings', updated);
+      await queueOperation('bookings', b.record_id, baseRev, updated);
+      changed = true;
+    }
+  }
+  if (changed) {
+    updatePill('Pending Sync');
+    runSync(updatePill);
+  }
+}
+
+async function updateBookingShift(recordId, nextStage, nextProb, label) {
+  const ok = window.confirm(`Are you sure you want to change status to "${label || nextStage}"?`);
+  if (!ok) return;
+
+  const bookings = await getAll('bookings');
+  const existing = bookings.find(b => b.record_id === recordId);
+  if (!existing) return;
+  const now = new Date().toISOString();
+  const baseRev = Number(existing.revision) || 1;
+  const discussions = Array.isArray(existing.discussions) ? [...existing.discussions] : [];
+  discussions.push({
+    id: uuid(),
+    date: localTodayIso(),
+    time: new Date().toTimeString().slice(0, 5),
+    note: `Shifted status to ${nextStage}${nextProb ? ' (' + nextProb + ')' : ''}`
+  });
+  const updated = {
+    ...existing,
+    stage: nextStage,
+    probability: nextProb || existing.probability,
+    discussions,
+    revision: baseRev + 1,
+    updated_at: now,
+    source: 'PWA'
+  };
+  await putRecord('bookings', updated);
+  await queueOperation('bookings', recordId, baseRev, updated);
+  updatePill('Pending Sync');
+  await runSync(updatePill);
+  renderActive();
+}
+
+async function deleteBooking(recordId) {
+  const ok = window.confirm('Are you sure you want to delete this booking?');
+  if (!ok) return;
+  const bookings = await getAll('bookings');
+  const existing = bookings.find(b => b.record_id === recordId);
+  if (!existing) return;
+  const now = new Date().toISOString();
+  const baseRev = Number(existing.revision) || 1;
+  const updated = { ...existing, is_deleted: true, revision: baseRev + 1, updated_at: now, source: 'PWA' };
+  await putRecord('bookings', updated);
+  await queueOperation('bookings', recordId, baseRev, updated);
+  updatePill('Pending Sync');
+  await runSync(updatePill);
+  renderActive();
+}
+
+function renderShiftButtons(b, owner) {
+  if (!owner) return '';
+  const btns = [];
+  if (isLessPossibleBooking(b)) {
+    btns.push(`<button class="btn btn-sm prob-Red" data-shift="${b.record_id}|New Enquiry|Red|Likely to Confirm">→ Likely</button>`);
+    btns.push(`<button class="btn btn-sm prob-Green" data-shift="${b.record_id}|Booked|Green|Confirmed">→ Confirm</button>`);
+    btns.push(`<button class="btn btn-sm btn-grey" data-shift="${b.record_id}|Not Interested||Not Interested">→ Not Interested</button>`);
+  } else if (isLikelyBooking(b)) {
+    btns.push(`<button class="btn btn-sm prob-Green" data-shift="${b.record_id}|Booked|Green|Confirmed">→ Confirm</button>`);
+    btns.push(`<button class="btn btn-sm btn-grey" data-shift="${b.record_id}|Not Interested||Not Interested">→ Not Interested</button>`);
+  } else if (isConfirmedBooking(b)) {
+    btns.push(`<button class="btn btn-sm" style="background:var(--purple)" data-shift="${b.record_id}|Completed|Green|Completed">→ Completed</button>`);
+  } else if (b.service === 'Membership' && !isCompletedBooking(b)) {
+    btns.push(`<button class="btn btn-sm" style="background:var(--purple)" data-shift="${b.record_id}|Completed|Green|Completed">→ Completed</button>`);
+  }
+  btns.push(`<button class="btn btn-sm btn-danger" data-del="${b.record_id}">Delete</button>`);
+  return btns.join('');
+}
+
+async function openNewBookingModal() {
+  const [bookings, owner] = await Promise.all([getAll('bookings'), isOwner()]);
+  if (!owner) {
+    alert('Unlock Owner Mode in Sync & Settings to create bookings.');
+    return;
+  }
+  let uploadedCustomerPhoto = '';
+  const modal = document.getElementById('newBookingModal');
+  const body = document.getElementById('newBookingModalBody');
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">New Booking</h3>
+      <button class="btn btn-sm btn-outline" id="closeNewBookingBtn">Close</button>
+    </div>
+    <form id="newBookingForm">
+      <input name="customer_name" placeholder="Customer name *" required />
+      <input name="phone" placeholder="Phone number *" required />
+      <label style="font-size:12px;color:var(--muted)">Customer Photo (Optional)</label>
+      <input id="newBookingPhotoInput" type="file" accept="image/*" />
+      <img id="newBookingPhotoPreview" class="cust-photo-preview hidden" alt="Customer preview" />
+      <label style="font-size:12px;color:var(--muted)">Service *</label>
+      <select name="service" id="newBookingServiceSelect" required>
+        <option value="Bridal booking">Bridal booking</option>
+        <option value="Party makeup">Party makeup</option>
+        <option value="Others">Others</option>
+      </select>
+      <div id="newBookingDateWrap">
+        <label style="font-size:12px;color:var(--muted)">Date *</label>
+        <input name="date" id="newBookingDateInput" type="date" value="${selectedCalDate || localTodayIso()}" required />
+      </div>
+      <label style="font-size:12px;color:var(--muted)">Follow-up Date *</label>
+      <input name="followup_date" id="newBookingFollowupInput" type="date" value="${localTodayIso()}" required />
+      <div class="grid-2">
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Time (Optional)</label>
+          <input name="start_time" type="time" />
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Duration in mins (Optional)</label>
+          <input name="duration_min" type="number" placeholder="Optional" />
+        </div>
+      </div>
+      <input name="staff" placeholder="Staff member (Optional)" />
+      <div class="grid-2">
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Stage</label>
+          <select name="stage">
+            <option>Booked</option>
+            <option>New Enquiry</option>
+            <option>Completed</option>
+            <option>Not Interested</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Booking Type / Colour</label>
+          <select name="probability">
+            <option value="Green">Green — Confirmed</option>
+            <option value="Red">Red — Likely to confirm</option>
+            <option value="Yellow">Yellow — Less possible</option>
+          </select>
+        </div>
+      </div>
+      <textarea name="notes" placeholder="Notes (Optional)"></textarea>
+      <button class="btn btn-gold" type="submit" style="width:100%;padding:11px">Save Booking</button>
+    </form>
+  `;
+  modal.classList.remove('hidden');
+  document.getElementById('closeNewBookingBtn').onclick = () => modal.classList.add('hidden');
+  modal.onclick = e => { if (e.target === modal) modal.classList.add('hidden'); };
+
+  const photoInput = document.getElementById('newBookingPhotoInput');
+  const photoPreview = document.getElementById('newBookingPhotoPreview');
+  photoInput.onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      uploadedCustomerPhoto = reader.result;
+      photoPreview.src = uploadedCustomerPhoto;
+      photoPreview.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const serviceSelect = document.getElementById('newBookingServiceSelect');
+  const dateWrap = document.getElementById('newBookingDateWrap');
+  const dateInput = document.getElementById('newBookingDateInput');
+  const syncServiceDateField = () => {
+    const isMembership = serviceSelect.value === 'Membership';
+    if (isMembership) {
+      dateWrap.classList.add('hidden');
+      dateInput.required = false;
+      dateInput.value = '';
+    } else {
+      dateWrap.classList.remove('hidden');
+      dateInput.required = true;
+      if (!dateInput.value) dateInput.value = selectedCalDate || localTodayIso();
+    }
+  };
+  serviceSelect.onchange = syncServiceDateField;
+  syncServiceDateField();
+
+  document.getElementById('newBookingForm').onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const serviceVal = fd.get('service');
+    const isMembership = serviceVal === 'Membership';
+    const followupDate = String(fd.get('followup_date') || '').trim();
+    if (!followupDate) {
+      alert('Follow-up date is mandatory for all bookings.');
+      return;
+    }
+    const id = uuid();
+    const code = 'VT-BK-' + String(bookings.length + 1).padStart(5, '0');
+    const now = new Date().toISOString();
+    const durVal = fd.get('duration_min');
+    const bookingDate = isMembership ? '' : (fd.get('date') || '');
+    const record = {
+      record_id: id,
+      booking_code: code,
+      revision: 1,
+      customer_name: fd.get('customer_name'),
+      phone: fd.get('phone'),
+      customer_photo: uploadedCustomerPhoto || '',
+      service: serviceVal,
+      date: bookingDate,
+      followup_date: followupDate,
+      start_time: fd.get('start_time') || '',
+      duration_min: durVal ? Number(durVal) : '',
+      staff: fd.get('staff') || '',
+      stage: fd.get('stage'),
+      probability: fd.get('probability'),
+      notes: fd.get('notes') || '',
+      discussions: [],
+      photos: [],
+      created_at: now,
+      updated_at: now,
+      source: 'PWA',
+      is_deleted: false
+    };
+    await putRecord('bookings', record);
+    await queueOperation('bookings', id, 0, record);
+
+    const fuId = uuid();
+    const fuRecord = {
+      record_id: fuId,
+      revision: 1,
+      customer_name: record.customer_name,
+      phone: record.phone,
+      scheduled_date: followupDate,
+      scheduled_time: record.start_time || '11:00',
+      staff: record.staff || '',
+      status: 'Pending',
+      linked_booking_id: id,
+      notes: record.notes || `${serviceVal} follow-up`,
+      created_at: now,
+      updated_at: now,
+      is_deleted: false
+    };
+    await putRecord('followups', fuRecord);
+    await queueOperation('followups', fuId, 0, fuRecord);
+
+    modal.classList.add('hidden');
+    updatePill('Pending Sync');
+    await runSync(updatePill);
+    await autoCompletePastConfirmed();
+    renderActive();
+  };
+}
+
+async function openBookingPopup(recordId) {
+  const [bookings, followups, owner] = await Promise.all([getAll('bookings'), getAll('followups'), isOwner()]);
+  const b = bookings.find(item => item.record_id === recordId);
+  if (!b) return;
+
+  const today = localTodayIso();
+  const discussions = Array.isArray(b.discussions) ? [...b.discussions] : [];
+  followups
+    .filter(f => !f.is_deleted && f.linked_booking_id === b.record_id && String(f.scheduled_date || '') <= today && f.notes)
+    .forEach(f => {
+      const exists = discussions.some(d => d.date === f.scheduled_date && d.note === f.notes);
+      if (!exists) {
+        discussions.push({ id: f.record_id, date: f.scheduled_date, time: f.scheduled_time || '', note: f.notes });
+      }
+    });
+  discussions.sort((x, y) => String(x.date || '').localeCompare(String(y.date || '')));
+
+  const photos = Array.isArray(b.photos) ? b.photos : [];
+  const modal = document.getElementById('bookingModal');
+  const body = document.getElementById('bookingModalBody');
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+      <h3 style="margin:0">${b.booking_code || 'Booking'} — ${b.customer_name}</h3>
+      <button class="btn btn-sm btn-outline" id="closeModalBtn">Close</button>
+    </div>
+    ${b.customer_photo ? `<img src="${b.customer_photo}" class="cust-photo-detail" alt="${b.customer_name}" />` : ''}
+    ${owner ? `
+      <div style="margin-bottom:8px">
+        <label style="font-size:12px;color:var(--muted)">${b.customer_photo ? 'Change Customer Photo' : 'Add Customer Photo'}</label>
+        <input type="file" id="editCustomerPhotoInput" accept="image/*" />
+      </div>
+    ` : ''}
+    <div class="card ${bookingCardClass(b)}" style="margin-bottom:10px">
+      <p style="font-size:13px;margin:0;line-height:1.5">
+        <strong>Phone:</strong> ${b.phone || '-'}<br>
+        <strong>Service:</strong> ${b.service || '-'}<br>
+        <strong>Booking Date:</strong> ${formatDateShort(b.date)}<br>
+        <strong>Follow-up Date:</strong> ${b.followup_date ? formatDateShort(b.followup_date) : '-'}<br>
+        <strong>Time:</strong> ${formatTimeOpt(b.start_time)} • <strong>Duration:</strong> ${formatDurOpt(b.duration_min)}<br>
+        <strong>Staff:</strong> ${b.staff || 'Unassigned'}<br>
+        <strong>Stage:</strong> ${b.stage || 'Booked'}<br>
+        <strong>Notes:</strong> ${b.notes || '-'}
+      </p>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <a class="btn btn-sm btn-outline" href="tel:${b.phone}">Call</a>
+      <a class="btn btn-sm btn-gold" target="_blank" href="${waLink(b.phone, `Hello ${b.customer_name}, regarding your ${b.service}${b.date ? ' appointment at THE VELVET TRESS on ' + formatDateShort(b.date) : ' with THE VELVET TRESS'}.`)}">WhatsApp</a>
+      ${renderShiftButtons(b, owner)}
+    </div>
+    ${isCompletedBooking(b) ? `
+      <div class="card" style="margin-top:8px">
+        <strong>Completed Booking Photos (${photos.length})</strong>
+        ${owner ? `<input type="file" id="completedPhotoInput" accept="image/*" style="margin-top:6px" />` : ''}
+        <div class="photo-grid">
+          ${photos.map(src => `<img src="${src}" alt="Completed work" />`).join('') || '<div style="font-size:12px;color:var(--muted)">No photos added yet.</div>'}
+        </div>
+      </div>
+    ` : ''}
+    ${owner ? `
+      <form id="modalFollowForm" style="border-top:1px solid var(--border);padding-top:10px;margin-top:8px">
+        <strong>Add Follow-up Date & Discussion</strong>
+        <input type="date" name="followup_date" value="${b.followup_date || today}" ${['Booked', 'Not Interested'].includes(b.stage) ? '' : 'required'} />
+        <textarea name="discussion" placeholder="What was discussed with the customer?" required></textarea>
+        <button class="btn btn-gold btn-sm" type="submit">Save Follow-up & Discussion</button>
+      </form>
+    ` : ''}
+    <div style="margin-top:12px">
+      <strong>Conversation History Till Today (${formatDateShort(today)})</strong>
+      <div style="margin-top:6px">
+        ${discussions.map(d => `
+          <div class="disc-item">
+            <strong>${formatDateShort(d.date)} ${d.time || ''}</strong>
+            <div>${d.note || ''}</div>
+          </div>
+        `).join('') || '<div style="font-size:12px;color:var(--muted)">No conversations recorded yet.</div>'}
+      </div>
+    </div>
+  `;
+  modal.classList.remove('hidden');
+  document.getElementById('closeModalBtn').onclick = () => modal.classList.add('hidden');
+  modal.onclick = e => { if (e.target === modal) modal.classList.add('hidden'); };
+
+  const editCustPhoto = document.getElementById('editCustomerPhotoInput');
+  if (editCustPhoto) {
+    editCustPhoto.onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const now = new Date().toISOString();
+        const baseRev = Number(b.revision) || 1;
+        const updatedBooking = { ...b, customer_photo: reader.result, revision: baseRev + 1, updated_at: now, source: 'PWA' };
+        await putRecord('bookings', updatedBooking);
+        openBookingPopup(b.record_id);
+        renderActive();
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  body.querySelectorAll('[data-shift]').forEach(btn => {
+    btn.onclick = () => {
+      const [id, st, pr, lbl] = btn.dataset.shift.split('|');
+      modal.classList.add('hidden');
+      updateBookingShift(id, st, pr, lbl);
+    };
+  });
+  body.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => {
+      modal.classList.add('hidden');
+      deleteBooking(btn.dataset.del);
+    };
+  });
+
+  const photoInput = document.getElementById('completedPhotoInput');
+  if (photoInput) {
+    photoInput.onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const now = new Date().toISOString();
+        const baseRev = Number(b.revision) || 1;
+        const nextPhotos = [...photos, reader.result];
+        const updatedBooking = { ...b, photos: nextPhotos, revision: baseRev + 1, updated_at: now, source: 'PWA' };
+        await putRecord('bookings', updatedBooking);
+        openBookingPopup(b.record_id);
+        renderActive();
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+
+  const fuForm = document.getElementById('modalFollowForm');
+  if (fuForm) {
+    fuForm.onsubmit = async e => {
+      e.preventDefault();
+      const fd = new FormData(fuForm);
+      const fuDate = String(fd.get('followup_date') || '').trim();
+      const exemptFromFuDate = ['Booked', 'Not Interested'].includes(b.stage);
+      if (!fuDate && !exemptFromFuDate) {
+        alert('Follow-up date is mandatory unless the booking is Booked or Not Interested.');
+        return;
+      }
+      const note = fd.get('discussion');
+      const now = new Date().toISOString();
+      const baseRev = Number(b.revision) || 1;
+      const nextDisc = [...discussions, { id: uuid(), date: today, time: new Date().toTimeString().slice(0, 5), note }];
+      const updatedBooking = { ...b, followup_date: fuDate || b.followup_date || '', discussions: nextDisc, revision: baseRev + 1, updated_at: now, source: 'PWA' };
+      await putRecord('bookings', updatedBooking);
+      await queueOperation('bookings', b.record_id, baseRev, updatedBooking);
+
+      if (fuDate) {
+        const fuId = uuid();
+        const fuRecord = {
+          record_id: fuId,
+          revision: 1,
+          customer_name: b.customer_name,
+          phone: b.phone,
+          scheduled_date: fuDate,
+          scheduled_time: '11:00',
+          staff: b.staff || '',
+          status: 'Pending',
+          linked_booking_id: b.record_id,
+          notes: note,
+          created_at: now,
+          updated_at: now,
+          is_deleted: false
+        };
+        await putRecord('followups', fuRecord);
+        await queueOperation('followups', fuId, 0, fuRecord);
+      }
+
+      updatePill('Pending Sync');
+      await runSync(updatePill);
+      openBookingPopup(b.record_id);
+      renderActive();
+    };
+  }
+}
+
+
+async function openNewMembershipModal() {
+  const [bookings, owner] = await Promise.all([getAll('bookings'), isOwner()]);
+  if (!owner) {
+    alert('Unlock Owner Mode in Sync & Settings to create memberships.');
+    return;
+  }
+  const modal = document.getElementById('newBookingModal');
+  const body = document.getElementById('newBookingModalBody');
+  body.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="margin:0">New Membership Customer</h3>
+      <button class="btn btn-sm btn-outline" id="closeNewMembershipBtn">Close</button>
+    </div>
+    <form id="newMembershipForm">
+      <input name="customer_name" placeholder="Customer name *" required />
+      <input name="phone" placeholder="Phone number *" required />
+      <label style="font-size:12px;color:var(--muted)">Follow-up Date *</label>
+      <input name="followup_date" type="date" value="${localTodayIso()}" required />
+      <input name="staff" placeholder="Staff member (Optional)" />
+      <div class="grid-2">
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Stage</label>
+          <select name="stage">
+            <option value="New Enquiry">New Enquiry</option>
+            <option value="Booked">Booked</option>
+            <option value="Not Interested">Not Interested</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:12px;color:var(--muted)">Likelihood</label>
+          <select name="probability">
+            <option value="Green">Confirmed</option>
+            <option value="Red">Likely to book</option>
+            <option value="Yellow">Less likely to book</option>
+          </select>
+        </div>
+      </div>
+      <textarea name="notes" placeholder="Membership notes (Optional)"></textarea>
+      <button class="btn btn-gold" type="submit" style="width:100%;padding:11px">Save Membership</button>
+    </form>
+  `;
+  modal.classList.remove('hidden');
+  document.getElementById('closeNewMembershipBtn').onclick = () => modal.classList.add('hidden');
+  modal.onclick = e => { if (e.target === modal) modal.classList.add('hidden'); };
+
+  document.getElementById('newMembershipForm').onsubmit = async e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const followupDate = String(fd.get('followup_date') || '').trim();
+    if (!followupDate) {
+      alert('Follow-up date is mandatory for membership customers.');
+      return;
+    }
+    const id = uuid();
+    const code = 'VT-MB-' + String(bookings.length + 1).padStart(5, '0');
+    const now = new Date().toISOString();
+    const record = {
+      record_id: id,
+      booking_code: code,
+      revision: 1,
+      customer_name: fd.get('customer_name'),
+      phone: fd.get('phone'),
+      customer_photo: '',
+      service: 'Membership',
+      date: '',
+      followup_date: followupDate,
+      start_time: '',
+      duration_min: '',
+      staff: fd.get('staff') || '',
+      stage: fd.get('stage'),
+      probability: fd.get('probability'),
+      notes: fd.get('notes') || '',
+      discussions: [],
+      photos: [],
+      created_at: now,
+      updated_at: now,
+      source: 'PWA',
+      is_deleted: false
+    };
+    await putRecord('bookings', record);
+    await queueOperation('bookings', id, 0, record);
+
+    const fuId = uuid();
+    const fuRecord = {
+      record_id: fuId,
+      revision: 1,
+      customer_name: record.customer_name,
+      phone: record.phone,
+      scheduled_date: followupDate,
+      scheduled_time: '11:00',
+      staff: record.staff || '',
+      status: 'Pending',
+      linked_booking_id: id,
+      notes: record.notes || 'Membership follow-up',
+      created_at: now,
+      updated_at: now,
+      is_deleted: false
+    };
+    await putRecord('followups', fuRecord);
+    await queueOperation('followups', fuId, 0, fuRecord);
+
+    modal.classList.add('hidden');
+    updatePill('Pending Sync');
+    await runSync(updatePill);
+    renderActive();
+  };
+}
+
+async function renderMembershipList(containerId) {
+  const [bookings, owner] = await Promise.all([getAll('bookings'), isOwner()]);
+  const allMem = bookings.filter(b => !b.is_deleted && b.stage !== 'Cancelled' && isMembershipRecord(b));
+
+  let filtered = allMem;
+  let heading = 'All Memberships / Not Interested';
+  if (membershipFilter === 'Green') { filtered = allMem.filter(isConfirmedBooking); heading = 'Membership — Confirmed'; }
+  else if (membershipFilter === 'Red') { filtered = allMem.filter(isLikelyBooking); heading = 'Membership — Likely to Book'; }
+  else if (membershipFilter === 'Yellow') { filtered = allMem.filter(isLessPossibleBooking); heading = 'Membership — Less Likely to Book'; }
+  else if (membershipFilter === 'NotInterested') { filtered = allMem.filter(isNotInterestedBooking); heading = 'Membership — Not Interested'; }
+  else if (membershipFilter === 'Completed') { filtered = allMem.filter(isCompletedBooking); heading = 'Membership — Completed'; }
+
+  const filterBar = `
+    <div class="card">
+      <div class="filter-bar">
+        <button class="filter-btn ${membershipFilter === 'ALL' ? 'active' : ''}" data-mf="ALL">All / Not Interested</button>
+        <button class="filter-btn ${membershipFilter === 'Green' ? 'active' : ''}" data-mf="Green">Confirmed</button>
+        <button class="filter-btn ${membershipFilter === 'Red' ? 'active' : ''}" data-mf="Red">Likely</button>
+        <button class="filter-btn ${membershipFilter === 'Yellow' ? 'active' : ''}" data-mf="Yellow">Less Likely</button>
+        <button class="filter-btn ${membershipFilter === 'NotInterested' ? 'active' : ''}" data-mf="NotInterested">Not Interested</button>
+        <button class="filter-btn ${membershipFilter === 'Completed' ? 'active' : ''}" data-mf="Completed">Completed</button>
+      </div>
+    </div>
+  `;
+
+  const topBar = `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h3 style="margin:0">${heading} (${filtered.length})</h3>
+      <div style="display:flex;gap:6px;align-items:center">
+        ${owner ? `<button class="btn btn-gold btn-sm" id="openNewMembershipBtn">+ New Membership</button>` : ''}
+        <button class="btn btn-outline btn-sm" id="collapseMembershipListBtn">Back to Ring</button>
+      </div>
+    </div>
+  `;
+
+  const rowsHtml = filtered.map(b => `
+    <div class="card booking-card-Membership" style="cursor:pointer" data-open="${b.record_id}">
+      <strong>${b.customer_name} — Membership</strong>
+      <div style="font-size:13px;margin:4px 0">${b.booking_code || ''} • Follow-up: ${formatDateShort(b.followup_date)} • ${b.staff || 'Unassigned'}</div>
+      <div style="font-size:12px;opacity:0.85">Stage: ${b.stage || 'New Enquiry'} • No booking date</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()">
+        <a class="btn btn-sm btn-outline" href="tel:${b.phone}">Call</a>
+        <a class="btn btn-sm btn-gold" target="_blank" href="${waLink(b.phone, `Hello ${b.customer_name}, following up on your Membership with THE VELVET TRESS.`)}">WhatsApp</a>
+        ${renderShiftButtons(b, owner)}
+      </div>
+    </div>`).join('') || '<div class="card">No membership records in this category.</div>';
+
+  const target = document.getElementById(containerId);
+  target.innerHTML = filterBar + topBar + rowsHtml;
+
+  target.querySelectorAll('[data-mf]').forEach(btn => {
+    btn.onclick = () => { membershipFilter = btn.dataset.mf; renderMembershipList(containerId); };
+  });
+  const hideMemBtn = document.getElementById('collapseMembershipListBtn');
+  if (hideMemBtn) {
+    hideMemBtn.onclick = () => {
+      membershipListOpen = false;
+      renderDashboard();
+    };
+  }
+  const newMemBtn = document.getElementById('openNewMembershipBtn');
+  if (newMemBtn) newMemBtn.onclick = openNewMembershipModal;
+  target.querySelectorAll('[data-open]').forEach(card => {
+    card.onclick = () => openBookingPopup(card.dataset.open);
+  });
+  target.querySelectorAll('[data-shift]').forEach(btn => {
+    btn.onclick = () => {
+      const [id, st, pr, lbl] = btn.dataset.shift.split('|');
+      updateBookingShift(id, st, pr, lbl);
+    };
+  });
+  target.querySelectorAll('[data-del]').forEach(btn => {
+    btn.onclick = () => deleteBooking(btn.dataset.del);
+  });
+}
+
+async function renderDashboard() {
+  await autoCompletePastConfirmed();
+  const [bookings, followups] = await Promise.all([getAll('bookings'), getAll('followups')]);
+  const active = bookings.filter(b => !b.is_deleted && b.stage !== 'Cancelled' && isMakeupRecord(b));
+  const makeupActive = active.filter(isMakeupRecord);
+  const membershipActive = active.filter(isMembershipRecord);
+  const today = localTodayIso();
+
+  const confirmedCount = makeupActive.filter(isConfirmedBooking).length;
+  const likelyCount = makeupActive.filter(isLikelyBooking).length;
+  const lessCount = makeupActive.filter(isLessPossibleBooking).length;
+  const dueFollowCount = followups.filter(f => !f.is_deleted && !['Completed', 'Confirmed', 'Rejected', 'Rescheduled'].includes(f.status || '') && String(f.scheduled_date || '') === today).length;
+
+  const memConfirmed = membershipActive.filter(isConfirmedBooking).length;
+  const memLikely = membershipActive.filter(isLikelyBooking).length;
+  const memLess = membershipActive.filter(isLessPossibleBooking).length;
+
+  const switcherHtml = `
+    <div style="display:flex;gap:8px;margin-bottom:12px">
+      <button class="btn ${monitorMode === 'makeup' ? 'btn-gold' : 'btn-outline'}" style="flex:1" id="modeMakeupBtn">Makeup Monitoring</button>
+      <button class="btn ${monitorMode === 'membership' ? 'btn-gold' : 'btn-outline'}" style="flex:1" id="modeMembershipBtn">Membership Monitoring</button>
+    </div>
+  `;
+
+  if (monitorMode === 'membership') {
+    const ringCardHtml = membershipListOpen ? '' : `
+      <div class="card dashboard-card" style="display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 210px);padding:32px 8px">
+        <div style="position:relative;width:254px;height:254px;border-radius:50%;border:2px dashed rgba(212,175,55,0.55)">
+          <button id="mCenterBtn" title="All Membership / Not Interested" style="position:absolute;top:50%;left:50%;width:92px;height:92px;border-radius:50%;border:3px solid var(--gold);background:linear-gradient(145deg,#3c0d1b,#6e1a33);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;z-index:3;animation:vtSpinCCW 28s linear infinite">
+            <span style="font-size:21px;font-weight:800">${membershipActive.length}</span>
+            <span style="font-size:10px;font-weight:700;text-transform:uppercase">Membership</span>
+          </button>
+          <div style="position:absolute;inset:0;border-radius:50%;animation:vtOrbitCW 34s linear infinite">
+            <button id="mConfirmBtn" style="position:absolute;top:-39px;left:50%;transform:translateX(-50%);width:78px;height:78px;border-radius:50%;border:2px solid #fff;background:#1b7f4b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">
+              <span style="font-size:18px;font-weight:800">${memConfirmed}</span>
+              <span style="font-size:10px;font-weight:700">Confirmed</span>
+            </button>
+            <button id="mLikelyBtn" style="position:absolute;bottom:6px;left:-14px;width:78px;height:78px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">
+              <span style="font-size:18px;font-weight:800">${memLikely}</span>
+              <span style="font-size:10px;font-weight:700">Likely</span>
+            </button>
+            <button id="mLessBtn" style="position:absolute;bottom:6px;right:-14px;width:78px;height:78px;border-radius:50%;border:2px solid #fff;background:#b26a00;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer">
+              <span style="font-size:18px;font-weight:800">${memLess}</span>
+              <span style="font-size:10px;font-weight:700">Less Likely</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('view-dashboard').innerHTML = `
+      ${switcherHtml}
+      ${ringCardHtml}
+      <style>
+        @keyframes vtSpinCCW { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(-360deg); } }
+        @keyframes vtOrbitCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .booking-card-Membership { border-left: 5px solid #4a148c; background: #f6f0ff; }
+      </style>
+      <div id="membershipDashList"></div>
+    `;
+
+    document.getElementById('modeMakeupBtn').onclick = () => { monitorMode = 'makeup'; membershipListOpen = false; renderDashboard(); };
+    document.getElementById('modeMembershipBtn').onclick = () => { monitorMode = 'membership'; membershipListOpen = false; renderDashboard(); };
+
+    const focusMembershipCategory = async (filterKey) => {
+      membershipFilter = filterKey;
+      membershipListOpen = true;
+      renderDashboard();
+    };
+
+    if (!membershipListOpen) {
+      document.getElementById('mCenterBtn').onclick = () => focusMembershipCategory('ALL');
+      document.getElementById('mConfirmBtn').onclick = () => focusMembershipCategory('Green');
+      document.getElementById('mLikelyBtn').onclick = () => focusMembershipCategory('Red');
+      document.getElementById('mLessBtn').onclick = () => focusMembershipCategory('Yellow');
+    } else {
+      await renderMembershipList('membershipDashList');
+      const listEl = document.getElementById('membershipDashList');
+      if (listEl) listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return;
+  }
+
+  document.getElementById('view-dashboard').innerHTML = `
+    ${switcherHtml}
+    <div class="card dashboard-card">
+      <div class="circle-ring">
+        <button class="circle-center-logo" id="cLogoCompleted" title="View All / Completed / Not Interested">
+          <img src="vt-logo.png" alt="THE VELVET TRESS" onerror="this.alt='VT'" />
+        </button>
+        <button class="circle-btn c-green pos-0" id="cConfirm">
+          <span class="count">${confirmedCount}</span>
+          <span class="label">Confirm Booking</span>
+        </button>
+        <button class="circle-btn c-red pos-1" id="cLikely">
+          <span class="count">${likelyCount}</span>
+          <span class="label">Likely to Confirm</span>
+        </button>
+        <button class="circle-btn c-yellow pos-2" id="cLess">
+          <span class="count">${lessCount}</span>
+          <span class="label">Less Possible</span>
+        </button>
+        <button class="circle-btn c-calendar pos-3" id="cCalendar">
+          <span class="count">${makeupActive.length}</span>
+          <span class="label">Calendar</span>
+        </button>
+        <button class="circle-btn c-followup pos-4" id="cFollowup">
+          <span class="count">${dueFollowCount}</span>
+          <span class="label">Today's Follow-up</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('modeMakeupBtn').onclick = () => { monitorMode = 'makeup'; renderDashboard(); };
+  document.getElementById('modeMembershipBtn').onclick = () => { monitorMode = 'membership'; renderDashboard(); };
+
+  document.getElementById('cLogoCompleted').onclick = () => {
+    bookingFilter = 'ALL';
+    bookingViewMode = 'hub';
+    switchTab('bookings', false);
+  };
+  document.getElementById('cConfirm').onclick = () => {
+    bookingFilter = 'Green';
+    bookingViewMode = 'single';
+    switchTab('bookings', false);
+  };
+  document.getElementById('cLikely').onclick = () => {
+    bookingFilter = 'Red';
+    bookingViewMode = 'single';
+    switchTab('bookings', false);
+  };
+  document.getElementById('cLess').onclick = () => {
+    bookingFilter = 'Yellow';
+    bookingViewMode = 'single';
+    switchTab('bookings', false);
+  };
+  document.getElementById('cCalendar').onclick = () => switchTab('calendar');
+  document.getElementById('cFollowup').onclick = () => switchTab('followups');
+}
+
+async function renderBookings() {
+  await autoCompletePastConfirmed();
+  const [bookings, owner] = await Promise.all([getAll('bookings'), isOwner()]);
+  const active = bookings.filter(b => !b.is_deleted && b.stage !== 'Cancelled');
+
+  let filtered = active;
+  let heading = 'All Bookings';
+  if (bookingFilter === 'Green') { filtered = active.filter(isConfirmedBooking); heading = 'Confirmed Bookings'; }
+  else if (bookingFilter === 'Red') { filtered = active.filter(isLikelyBooking); heading = 'Likely to Confirm'; }
+  else if (bookingFilter === 'Yellow') { filtered = active.filter(isLessPossibleBooking); heading = 'Less Possible Bookings'; }
+  else if (bookingFilter === 'Completed') { filtered = active.filter(isCompletedBooking); heading = 'Completed Bookings'; }
+  else if (bookingFilter === 'NotInterested') { filtered = active.filter(isNotInterestedBooking); heading = 'Not Interested'; }
+  const list = sortByDateAsc(filtered);
+
+  let filterBar = '';
+  if (bookingViewMode === 'hub') {
+    filterBar = `
+      <div class="card">
+        <div class="filter-bar">
+          <button class="filter-btn ${bookingFilter === 'ALL' ? 'active' : ''}" data-f="ALL">All</button>
+          <button class="filter-btn ${bookingFilter === 'Completed' ? 'active' : ''}" data-f="Completed">Completed</button>
+          <button class="filter-btn ${bookingFilter === 'NotInterested' ? 'active' : ''}" data-f="NotInterested">Not Interested</button>
+        </div>
+      </div>
+    `;
+  } else if (bookingViewMode === 'full') {
+    filterBar = `
+      <div class="card">
+        <div class="filter-bar">
+          <button class="filter-btn ${bookingFilter === 'ALL' ? 'active' : ''}" data-f="ALL">All</button>
+          <button class="filter-btn ${bookingFilter === 'Green' ? 'active' : ''}" data-f="Green">Confirmed</button>
+          <button class="filter-btn ${bookingFilter === 'Red' ? 'active' : ''}" data-f="Red">Likely</button>
+          <button class="filter-btn ${bookingFilter === 'Yellow' ? 'active' : ''}" data-f="Yellow">Less Possible</button>
+          <button class="filter-btn ${bookingFilter === 'Completed' ? 'active' : ''}" data-f="Completed">Completed</button>
+          <button class="filter-btn ${bookingFilter === 'NotInterested' ? 'active' : ''}" data-f="NotInterested">Not Interested</button>
+        </div>
+      </div>
+    `;
+  }
+
+  const topBar = `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0">${heading} (${list.length})</h3>
+      ${owner ? `<button class="btn btn-gold btn-sm" id="openNewBookingBtn">+ New Booking</button>` : ''}
+    </div>
+  `;
+
+  const rowsHtml = list.map(b => `
+    <div class="card ${bookingCardClass(b)}" style="cursor:pointer" data-open="${b.record_id}">
+      <strong>${formatDateShort(b.date)} ${b.start_time ? '• ' + b.start_time : ''} — ${b.customer_name}</strong>
+      <div style="font-size:13px;margin:4px 0">${b.booking_code || ''} • ${b.service} • ${b.staff || 'Unassigned'}</div>
+      <div style="font-size:12px;opacity:0.85">Stage: ${b.stage || 'Booked'}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()">
+        <a class="btn btn-sm btn-outline" href="tel:${b.phone}">Call</a>
+        <a class="btn btn-sm btn-gold" target="_blank" href="${waLink(b.phone, `Hello ${b.customer_name}, confirming your ${b.service} appointment at THE VELVET TRESS on ${formatDateShort(b.date)}.`)}">WhatsApp</a>
+        ${renderShiftButtons(b, owner)}
+      </div>
+    </div>`).join('') || '<div class="card">No bookings in this category.</div>';
+
+  document.getElementById('view-bookings').innerHTML = filterBar + topBar + rowsHtml;
+
+  document.querySelectorAll('#view-bookings [data-f]').forEach(btn => {
+    btn.onclick = () => { bookingFilter = btn.dataset.f; renderBookings(); };
+  });
+  const newBtn = document.getElementById('openNewBookingBtn');
+  if (newBtn) newBtn.onclick = openNewBookingModal;
+
+  document.querySelectorAll('#view-bookings [data-open]').forEach(card => {
+    card.onclick = () => openBookingPopup(card.dataset.open);
+  });
+  document.querySelectorAll('#view-bookings [data-shift]').forEach(btn => {
+    btn.onclick = () => {
+      const [id, st, pr, lbl] = btn.dataset.shift.split('|');
+      updateBookingShift(id, st, pr, lbl);
+    };
+  });
+  document.querySelectorAll('#view-bookings [data-del]').forEach(btn => {
+    btn.onclick = () => deleteBooking(btn.dataset.del);
+  });
+}
+
+async function renderCalendar() {
+  const [bookings, owner] = await Promise.all([getAll('bookings'), isOwner()]);
+  const active = bookings.filter(b => !b.is_deleted && b.stage !== 'Cancelled');
+
+  const year = calMonthDate.getFullYear();
+  const month = calMonthDate.getMonth();
+  const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+  const firstDow = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const monthLabel = `${MONTHS_SHORT[month]} ${String(year).slice(-2)}`;
+
+  const monthBookings = active.filter(b => String(b.date || '').startsWith(monthPrefix));
+
+  let cells = '';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d => { cells += `<div class="cal-dow">${d}</div>`; });
+  for (let i = 0; i < firstDow; i++) cells += `<div class="cal-day" style="opacity:0.35"></div>`;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`;
+    const dayBookings = monthBookings.filter(b => b.date === iso);
+    const dots = dayBookings.slice(0, 3).map(b =>
+      `<div class="cal-dot ${calDotClass(b)}">${b.start_time ? b.start_time + ' ' : ''}${b.customer_name}</div>`
+    ).join('');
+    const more = dayBookings.length > 3 ? `<div style="font-size:9px;color:var(--muted)">+${dayBookings.length - 3} more</div>` : '';
+    cells += `
+      <div class="cal-day ${iso === selectedCalDate ? 'selected' : ''}" data-date="${iso}">
+        <div class="day-num">${day}</div>
+        ${dots}${more}
+      </div>`;
+  }
+
+  const dayList = sortByDateAsc(monthBookings.filter(b => b.date === selectedCalDate));
+  const dayCards = dayList.map(b => `
+    <div class="card ${bookingCardClass(b)}" style="cursor:pointer" data-open="${b.record_id}">
+      <strong>${b.start_time ? b.start_time + ' — ' : ''}${b.customer_name}</strong>
+      <div style="font-size:13px">${b.service} • ${b.staff || 'Unassigned'} • Stage: ${b.stage || 'Booked'}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()">
+        ${renderShiftButtons(b, owner)}
+      </div>
+    </div>`).join('') || '<div class="card">No bookings on this date.</div>';
+
+  document.getElementById('view-calendar').innerHTML = `
+    <div class="card cal-swipe-area" id="calSwipeBox">
+      <div class="cal-header">
+        <button class="btn btn-sm btn-outline" id="prevMonthBtn">Prev</button>
+        <strong>${monthLabel} (${monthBookings.length} bookings)</strong>
+        <button class="btn btn-sm btn-outline" id="nextMonthBtn">Next</button>
+      </div>
+      <div class="cal-hint">Swipe/scroll left for next month • Swipe/scroll right for previous month</div>
+      <div class="cal-grid">${cells}</div>
+    </div>
+    <div class="card"><h3 style="margin:0">Bookings on ${formatDateShort(selectedCalDate)} (${dayList.length})</h3></div>
+    ${dayCards}`;
+
+  document.getElementById('prevMonthBtn').onclick = () => { calMonthDate.setMonth(calMonthDate.getMonth() - 1); renderCalendar(); };
+  document.getElementById('nextMonthBtn').onclick = () => { calMonthDate.setMonth(calMonthDate.getMonth() + 1); renderCalendar(); };
+
+  const swipeBox = document.getElementById('calSwipeBox');
+  let touchStartX = null;
+  swipeBox.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; }, { passive: true });
+  swipeBox.addEventListener('touchend', e => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (dx < -45) { calMonthDate.setMonth(calMonthDate.getMonth() + 1); renderCalendar(); }
+    else if (dx > 45) { calMonthDate.setMonth(calMonthDate.getMonth() - 1); renderCalendar(); }
+  }, { passive: true });
+
+  let wheelLock = false;
+  swipeBox.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaX) > 30 && !wheelLock) {
+      wheelLock = true;
+      if (e.deltaX < 0) calMonthDate.setMonth(calMonthDate.getMonth() + 1);
+      else calMonthDate.setMonth(calMonthDate.getMonth() - 1);
+      renderCalendar();
+      setTimeout(() => { wheelLock = false; }, 350);
+    }
+  }, { passive: true });
+
+  document.querySelectorAll('#view-calendar .cal-day[data-date]').forEach(el => {
+    el.onclick = () => { selectedCalDate = el.dataset.date; renderCalendar(); };
+  });
+  document.querySelectorAll('#view-calendar [data-open]').forEach(el => {
+    el.onclick = () => openBookingPopup(el.dataset.open);
+  });
+  document.querySelectorAll('#view-calendar [data-shift]').forEach(btn => {
+    btn.onclick = () => {
+      const [id, st, pr, lbl] = btn.dataset.shift.split('|');
+      updateBookingShift(id, st, pr, lbl);
+    };
+  });
+  document.querySelectorAll('#view-calendar [data-del]').forEach(btn => {
+    btn.onclick = () => deleteBooking(btn.dataset.del);
+  });
+}
+
+async function renderFollowups() {
+  const [followups, bookings, owner] = await Promise.all([getAll('followups'), getAll('bookings'), isOwner()]);
+  const today = localTodayIso();
+
+  const list = followups
+    .filter(f => !f.is_deleted && !['Completed', 'Confirmed', 'Rejected', 'Rescheduled'].includes(f.status || '') && String(f.scheduled_date || '') === today)
+    .sort((a, b) => String(a.scheduled_date || '').localeCompare(String(b.scheduled_date || '')));
+
+  const cards = list.map(f => {
+    const linkedBooking = bookings.find(b => b.record_id === f.linked_booking_id);
+    const openId = linkedBooking ? linkedBooking.record_id : '';
+    return `
+      <div class="card" ${openId ? `style="cursor:pointer" data-open-booking="${openId}"` : ''}>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>${f.customer_name}</strong>
+          <span class="badge prob-Yellow">Today</span>
+        </div>
+        <div style="font-size:13px;margin:4px 0">Follow-up: ${formatDateShort(f.scheduled_date)} • Phone: ${f.phone || '-'}</div>
+        ${linkedBooking ? `<div style="font-size:12px;color:var(--muted)">Booking Date: ${formatDateShort(linkedBooking.date)} • ${linkedBooking.service || ''}</div>` : ''}
+        <div style="font-size:13px;color:var(--muted)">${f.notes || ''}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap" onclick="event.stopPropagation()">
+          <a class="btn btn-sm btn-outline" href="tel:${f.phone}">Call</a>
+          <a class="btn btn-sm btn-gold" target="_blank" href="${waLink(f.phone, `Hello ${f.customer_name}, following up from THE VELVET TRESS, Rewari.`)}">WhatsApp</a>
+          ${owner ? `
+            <button class="btn btn-sm prob-Green" data-fu-status="${f.record_id}|Confirmed">Confirm Booking</button>
+            <button class="btn btn-sm prob-Red" data-fu-status="${f.record_id}|Rejected">Reject</button>
+            <button class="btn btn-sm btn-outline" data-fu-next="${f.record_id}">Assign Next Follow-up</button>
+          ` : ''}
+        </div>
+        <div class="hidden" id="nextBox-${f.record_id}" style="margin-top:8px" onclick="event.stopPropagation()">
+          <input type="date" id="nextDate-${f.record_id}" value="${today}" />
+          <input type="text" id="nextNote-${f.record_id}" placeholder="Discussion note for next follow-up" />
+          <button class="btn btn-sm btn-gold" data-fu-save="${f.record_id}">Save Next Follow-up</button>
+        </div>
+      </div>`;
+  }).join('') || '<div class="card">No follow-ups scheduled for today.</div>';
+
+  document.getElementById('view-followups').innerHTML = `
+    <div class="card"><h3 style="margin:0">Today's Follow-ups (${list.length})</h3></div>
+    ${cards}`;
+
+  document.querySelectorAll('#view-followups [data-open-booking]').forEach(card => {
+    card.onclick = () => openBookingPopup(card.dataset.openBooking);
+  });
+
+  document.querySelectorAll('[data-fu-status]').forEach(btn => {
+    btn.onclick = async () => {
+      const [id, status] = btn.dataset.fuStatus.split('|');
+      const ok = window.confirm(`Are you sure you want to mark this follow-up as "${status}"?`);
+      if (!ok) return;
+      const fu = followups.find(x => x.record_id === id);
+      if (!fu) return;
+      const now = new Date().toISOString();
+      const baseRev = Number(fu.revision) || 1;
+      const updated = { ...fu, status, completed_at: now, updated_at: now, revision: baseRev + 1 };
+      await putRecord('followups', updated);
+      await queueOperation('followups', id, baseRev, updated);
+      await runSync(updatePill);
+      renderFollowups();
+    };
+  });
+
+  document.querySelectorAll('[data-fu-next]').forEach(btn => {
+    btn.onclick = () => {
+      const box = document.getElementById('nextBox-' + btn.dataset.fuNext);
+      if (box) box.classList.toggle('hidden');
+    };
+  });
+
+  document.querySelectorAll('[data-fu-save]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.fuSave;
+      const fu = followups.find(x => x.record_id === id);
+      if (!fu) return;
+      const nextDate = document.getElementById('nextDate-' + id).value;
+      const nextNote = document.getElementById('nextNote-' + id).value;
+      const now = new Date().toISOString();
+      const baseRev = Number(fu.revision) || 1;
+      const oldUpdated = { ...fu, status: 'Rescheduled', updated_at: now, revision: baseRev + 1 };
+      await putRecord('followups', oldUpdated);
+      await queueOperation('followups', id, baseRev, oldUpdated);
+
+      const newId = uuid();
+      const newFu = {
+        record_id: newId, revision: 1,
+        customer_name: fu.customer_name, phone: fu.phone,
+        scheduled_date: nextDate, scheduled_time: fu.scheduled_time || '11:00',
+        staff: fu.staff || '', status: 'Pending',
+        linked_booking_id: fu.linked_booking_id || '',
+        notes: nextNote || fu.notes || '',
+        created_at: now, updated_at: now, is_deleted: false
+      };
+      await putRecord('followups', newFu);
+      await queueOperation('followups', newId, 0, newFu);
+      await runSync(updatePill);
+      renderFollowups();
+    };
+  });
+}
+
+async function renderCustomers() {
+  const customers = (await getAll('customers')).filter(c => !c.is_deleted);
+  document.getElementById('view-customers').innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Customers (${customers.length})</h3>
+      ${customers.map(c => `<div style="padding:8px 0;border-bottom:1px solid var(--border)"><strong>${c.name}</strong> — ${c.phone}</div>`).join('') || 'No customers synced yet.'}
+    </div>`;
+}
+
+async function renderSync() {
+  const [url, lastSync, queue, owner] = await Promise.all([
+    getSetting('apps_script_url', ''), getSetting('last_sync_at', 'Never'),
+    getAll('sync_queue'), isOwner()
+  ]);
+
+  document.getElementById('view-sync').innerHTML = `
+    <div class="card">
+      <h3 style="margin-top:0">Synchronisation Status</h3>
+      <p><strong>Status:</strong> ${syncStatus}<br><strong>Last Sync:</strong> ${lastSync === 'Never' ? 'Never' : formatDateShort(lastSync)}<br><strong>Pending Operations:</strong> ${queue.length}</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-gold" id="syncNowBtn">Sync Now</button>
+        <button class="btn btn-outline" id="exportBtn">Export JSON Backup</button>
+        <button class="btn btn-outline" id="importBtn">Import JSON Backup</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+      </div>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">Connection & Owner Auth</h3>
+      <input id="apiUrlInput" value="${url}" placeholder="https://script.google.com/macros/s/.../exec" />
+      <input id="viewKeyInput" placeholder="View Key (optional)" />
+      <input id="ownerPinInput" type="password" placeholder="Owner Passphrase (primary device only)" />
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="saveConnBtn">Save URL</button>
+        <button class="btn btn-gold" id="loginOwnerBtn">${owner ? 'Re-authenticate Owner' : 'Unlock Owner Mode'}</button>
+      </div>
+    </div>`;
+
+  document.getElementById('syncNowBtn').onclick = () => runSync(updatePill).then(renderSync);
+  document.getElementById('exportBtn').onclick = async () => {
+    const snapshot = {
+      exported_at: new Date().toISOString(),
+      customers: await getAll('customers'),
+      bookings: await getAll('bookings'),
+      followups: await getAll('followups'),
+      communications: await getAll('communications'),
+      staff: await getAll('staff')
+    };
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `velvet-tress-backup-${localTodayIso()}.json`;
+    a.click();
+  };
+  document.getElementById('importBtn').onclick = () => {
+    const fileInput = document.getElementById('importFileInput');
+    if (fileInput) {
+      fileInput.value = '';
+      fileInput.click();
+    }
+  };
+  document.getElementById('importFileInput').onchange = async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const snapshot = JSON.parse(text);
+      const stores = ['customers', 'bookings', 'followups', 'communications', 'staff'];
+      let importedCount = 0;
+      for (const store of stores) {
+        const rows = snapshot[store];
+        if (!Array.isArray(rows)) continue;
+        for (const row of rows) {
+          if (!row || !row.record_id) continue;
+          await putRecord(store, row);
+          importedCount++;
+        }
+      }
+      alert(`Backup imported successfully (${importedCount} records restored).`);
+      renderSync();
+      renderActive();
+    } catch (err) {
+      alert('Failed to import JSON backup: ' + err.message);
+    }
+  };
+  document.getElementById('saveConnBtn').onclick = async () => {
+    await setSetting('apps_script_url', document.getElementById('apiUrlInput').value.trim());
+    await setSetting('view_key', document.getElementById('viewKeyInput').value.trim());
+    alert('Saved.');
+  };
+  document.getElementById('loginOwnerBtn').onclick = async () => {
+    const apiUrl = document.getElementById('apiUrlInput').value.trim();
+    const pin = document.getElementById('ownerPinInput').value.trim();
+    if (!apiUrl || !pin) return alert('Enter Apps Script URL and Owner Passphrase.');
+    await setSetting('apps_script_url', apiUrl);
+    const res = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'login_owner', pin })
+    });
+    const data = await res.json();
+    if (data.ok && data.token) {
+      await setSetting('owner_token', data.token);
+      alert('Owner access enabled.');
+      renderSync();
+    } else {
+      alert(data.error || 'Authentication failed.');
+    }
+  };
+}
+
+function switchTab(tab, resetMode = true) {
+  activeTab = tab;
+  if (tab !== 'dashboard') {
+    membershipListOpen = false;
+  }
+  if (tab !== 'bookings') {
+    bookingFilter = 'ALL';
+    bookingViewMode = 'full';
+  } else if (resetMode) {
+    bookingFilter = 'ALL';
+    bookingViewMode = 'full';
+  }
+  if (tab === 'calendar') {
+    const now = new Date();
+    calMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    selectedCalDate = localTodayIso();
+  }
+  document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+  const target = document.getElementById('view-' + activeTab);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('nav.bottom-nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === activeTab));
+  renderActive();
+}
+
+function renderActive() {
+  if (activeTab === 'dashboard') renderDashboard();
+  if (activeTab === 'bookings') renderBookings();
+  if (activeTab === 'calendar') renderCalendar();
+  if (activeTab === 'followups') renderFollowups();
+  if (activeTab === 'customers') renderCustomers();
+  if (activeTab === 'sync') renderSync();
+}
+
+document.querySelectorAll('nav.bottom-nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const nav = document.querySelector('nav.bottom-nav');
+    if (nav) nav.classList.add('pulled-up');
+    switchTab(btn.dataset.tab);
+  });
+});
+
+window.addEventListener('online', () => { updatePill('Syncing'); runSync(updatePill); });
+window.addEventListener('offline', () => updatePill('Offline'));
+
+(async function init() {
+  try { await openDB(); } catch (err) { showBanner('IndexedDB error: ' + err.message); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  try {
+    const storage = await requestPersistentStorage();
+    if (!storage.persisted) showBanner('Note: Persistent storage not granted. Install via Share -> Add to Home Screen.');
+  } catch (_) {}
+
+
+function injectGlobalNavStyles() {
+  if (document.getElementById('vtGlobalNavStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'vtGlobalNavStyle';
+  st.textContent = `
+    nav.bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      transform: translateY(calc(100% - 34px));
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 4px);
+    }
+    nav.bottom-nav::before {
+      content: '';
+      display: block;
+      grid-column: 1 / -1;
+      width: 46px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.75);
+      margin: 2px auto 6px;
+    }
+    nav.bottom-nav.pulled-up {
+      transform: translateY(0);
+    }
+  `;
+  document.head.appendChild(st);
+}
+
+function initBottomNavPullUp() {
+  const nav = document.querySelector('nav.bottom-nav');
+  if (!nav) return;
+  let startY = null;
+  nav.addEventListener('touchstart', e => {
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  nav.addEventListener('touchmove', e => {
+    if (startY === null) return;
+    const dy = startY - e.touches[0].clientY;
+    if (dy > 16) nav.classList.add('pulled-up');
+    else if (dy < -16) nav.classList.remove('pulled-up');
+  }, { passive: true });
+  nav.addEventListener('touchend', () => { startY = null; }, { passive: true });
+}
+
+  initIdleWatcher();
+  injectGlobalNavStyles();
+  initBottomNavPullUp();
+  await autoCompletePastConfirmed();
+  switchTab('dashboard');
+  runSync(updatePill);
+})();
